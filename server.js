@@ -1,0 +1,53 @@
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
+import connectDB from "./connection/databaseConnection.js";
+import errorHandler from "./middlewares/errorHandler.js";
+import path from "path";
+import { fileURLToPath } from "url";
+import cookieParser  from "cookie-parser";
+
+dotenv.config();
+
+const app = express();
+
+connectDB();
+
+
+//middleware
+app.use(
+  cors({
+    origin: "*", // Replace with your client's origin
+    credentials: true, // Allow credentials
+  })
+);
+app.use(cookieParser());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+
+//routes
+import authRouter from "./routes/auth.routes.js";
+import roleRouter from "./routes/role.routes.js";
+app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/role", roleRouter);
+// error handler middleware
+app.use(errorHandler);
+
+//Test route
+
+app.get("/", (req, res) => {
+  res.send(`JJ-SALES server is running successfully on ${process.env.NODE_ENV} mode`);
+})
+
+
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`server is running on the port ${PORT}`);
+  
+})
