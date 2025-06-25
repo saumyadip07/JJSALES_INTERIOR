@@ -42,23 +42,30 @@ export const registerEmployeeValidator = Joi.object({
 //login validator for employee login
 
 export const loginEmployeeValidator = Joi.object({
-  email: Joi.string().email().messages({
-    "string.email": "Invalid email format",
-  }),
-  phone: Joi.string()
-    .pattern(/^[0-9]{10}$/)
+  username: Joi.alternatives()
+    .try(
+      Joi.string().email().messages({
+        "string.email": "Username must be a valid email address",
+      }),
+      Joi.string()
+        .pattern(/^[0-9]{10}$/)
+        .messages({
+          "string.pattern.base":
+            "Username must be a valid 10-digit phone number",
+        })
+    )
+    .required()
     .messages({
-      "string.pattern.base": "Phone number must be a 10-digit number",
+      "alternatives.match":
+        "Username must be either a valid email or a 10-digit phone number",
+      "any.required": "Username is required",
     }),
   password: Joi.string().min(6).required().messages({
     "string.min": "Password must be at least 6 characters long",
     "string.empty": "Password is required",
   }),
-})
-  .or("email", "phone")
-  .messages({
-    "object.missing": "Either email or phone is required for login",
-  });
+});
+  
 
 export const forgotPasswordValidator = Joi.object({
   email: Joi.string().email().required().messages({

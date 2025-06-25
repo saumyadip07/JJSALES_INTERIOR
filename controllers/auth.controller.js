@@ -117,7 +117,9 @@ export const loginEmployee = asyncHandler(async (req, res) => {
 // Refresh the access token for an employee
 
 export const RefreshTokenEmployee = asyncHandler(async (req, res) => {
-  const { refreshToken } = req.body;
+  const { refreshToken } = req.cookies;
+  // console.log("Refresh Token:", refreshToken);
+  
 
   if (!refreshToken) {
     res.status(400);

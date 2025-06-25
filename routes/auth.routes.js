@@ -17,7 +17,7 @@ router.post(
   validateRequest(registerEmployeeValidator),
   registerEmployee
 );
-router.post("/login/employee", loginEmployee);
+router.post("/login/employee",validateRequest(loginEmployeeValidator), loginEmployee);
 router.post("/refresh-token", RefreshTokenEmployee);
 
 export default router;
