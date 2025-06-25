@@ -56,11 +56,11 @@ export const registerEmployee = asyncHandler(async (req, res) => {
 // Login an employee
 
 export const loginEmployee = asyncHandler(async (req, res) => {
-  const { email, phone, password } = req.body;
+  const { username, password } = req.body;
 
   // Check if the employee exists
   const employee = await EmployeeModel.findOne({
-    $or: [{ email }, { phone }],
+    $or: [{ email: username }, { phone: username }],
     isDeleted: false,
   }).select("+password");
 
@@ -92,7 +92,7 @@ export const loginEmployee = asyncHandler(async (req, res) => {
 
   res.cookie("refreshToken", refreshToken, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production" , // Use secure cookies in production
+    secure: process.env.NODE_ENV === "production", // Use secure cookies in production
     sameSite: "Strict", // Prevent CSRF attacks
     maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
   });
