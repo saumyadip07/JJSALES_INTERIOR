@@ -18,6 +18,7 @@ import {
 export const loginAPI = asyncHandler(async (req, res) => {
   //getting role from query
   const { role } = req.query;
+
   if (!role) {
     res.status(400);
     throw new Error("Role is required for login");
@@ -90,6 +91,8 @@ export const loginAPI = asyncHandler(async (req, res) => {
     })
       .select("+password")
       .populate("role");
+    
+ 
 
     if (!customer) {
       res.status(404);

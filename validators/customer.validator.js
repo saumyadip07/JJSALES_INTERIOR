@@ -77,6 +77,7 @@ export const addCustomerValidator = Joi.object({
   role: objectId().required().messages({
     "string.pattern.base": "Invalid ObjectId format for role",
   }),
+  isDeleted: Joi.boolean().optional(),
+  resetPasswordToken: Joi.string().optional(),
+  resetPasswordExpire: Joi.string().optional(),
 });
-
-

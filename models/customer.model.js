@@ -96,6 +96,10 @@ const customerSchema = new mongoose.Schema(
       ref: "RoleModel",
       default: null,
     },
+    isDeleted: {
+      type: Boolean,
+      default: false,
+    },
 
     resetPasswordToken: {
       type: String,
