@@ -1,23 +1,20 @@
 import express from "express";
 import { validateRequest } from "../middlewares/validator.js";
 import {
-  loginEmployeeValidator,
-  registerEmployeeValidator,
-} from "../validators/employee.validator.js";
+  loginValidator,
+ 
+} from "../validators/auth.validator.js";
 import {
-  loginEmployee,
-  RefreshTokenEmployee,
-  registerEmployee,
+  loginAPI,
+  RefreshTokenAPI,
+
 } from "../controllers/auth.controller.js";
 
 const router = express.Router();
 
-router.post(
-  "/register/employee",
-  validateRequest(registerEmployeeValidator),
-  registerEmployee
-);
-router.post("/login/employee",validateRequest(loginEmployeeValidator), loginEmployee);
-router.post("/refresh-token", RefreshTokenEmployee);
+
+router.post("/login", validateRequest(loginValidator), loginAPI);
+
+router.post("/refresh-token", RefreshTokenAPI);
 
 export default router;

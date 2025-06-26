@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import crypto from "crypto";
 
 const customerSchema = new mongoose.Schema(
   {
@@ -22,7 +23,7 @@ const customerSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: true,
+      default: null,
     },
     address: {
       street: {
@@ -39,7 +40,7 @@ const customerSchema = new mongoose.Schema(
       },
       map_location: {
         type: String,
-        required: true,
+        
       },
       site_address: {
         type: String,
@@ -73,25 +74,53 @@ const customerSchema = new mongoose.Schema(
     },
     family_members: [
       {
-        name: {
+        family_member_name: {
           type: String,
           required: true,
         },
-        phone: {
+        family_member_phone: {
           type: String,
           required: true,
         },
-        category: {
+        family_member_category: {
           type: String,
         },
       },
     ],
+    created_by: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "EmployeeModel",
+    },
+    role:{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "RoleModel",
+      default: null,
+    },
+
+    resetPasswordToken: {
+      type: String,
+    },
+    resetPasswordExpire: {
+      type: String,
+    },
   },
+
   {
     timestamps: true,
     versionKey: false,
   }
 );
+customerSchema.methods.getResetPasswordToken = function () {
+  const resetToken = crypto.randomBytes(20).toString("hex");
+
+  this.resetPasswordToken = crypto
+    .createHash("sha256")
+    .update(resetToken)
+    .digest("hex");
+
+  this.resetPasswordExpire = Date.now() + 15 * 60 * 1000;
+  return resetToken;
+};
 
 const CustomerModel = mongoose.model("CustomerModel", customerSchema);
 export default CustomerModel;

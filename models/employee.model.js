@@ -35,7 +35,7 @@ const employeeSchema = new mongoose.Schema(
     },
     role: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Role",
+      ref: "RoleModel",
       default: null,
     },
     resetPasswordToken: {
