@@ -5,8 +5,9 @@ import RoleModel from "../models/role.model.js";
 //POST
 // add customer
 export const addCustomer = asyncHandler(async (req, res) => {
+  const { id} = req.user;
   let {
-    fullName,
+    full_name,
     email,
     phone,
     password,
@@ -22,60 +23,78 @@ export const addCustomer = asyncHandler(async (req, res) => {
     reference,
     alternate_phone,
     interior_desiger_name,
-    family_member_name,
-    family_member_phone,
-    family_member_category,
-    role
+    // "    family_member_name,
+    //     family_member_phone,
+    //     family_member_category,"
+
+    family_members,
   } = req.body;
 
   // Check if the customer already exists
+  // const existedCustomer = await CustomerModel.findOne({
+  //   email: email,
+  //   phone: phone,
+  //   isDeleted: false,
+  // });
   const existedCustomer = await CustomerModel.findOne({
-    email: email,
-    phone: phone,
-    isDeleted: false,
+    $or: [
+      { email: email, isDeleted: false },
+      { phone: phone, isDeleted: false },
+    ],
   });
   if (existedCustomer) {
     res.status(400);
     throw new Error("Customer already exists with this email or phone number");
-}
-  
-//hash the password
-let hashedPassword;
-if (password) {
-   hashedPassword = await hashPassword(password);
-}
-  
+  }
+
+  //hash the password
+  let hashedPassword;
+  if (password) {
+    hashedPassword = await hashPassword(password);
+  }
+
+
+
+  // Validate family members array
+  // if (!Array.isArray(family_members) || family_members.length === 0) {
+  //   res.status(400);
+  //   throw new Error("Family members must be an array and cannot be empty");
+  // }
+
+  // if( family_members.some(member => 
+  //   !member.family_member_name ||
+  //   !member.family_member_phone ||
+  //   !member.family_member_category
+  // )){
+  //   res.status(400);
+  //   throw new Error("Each family member must have a name, phone, and category");
+  // }
+
   // Create a new customer
-const newCustomer = await CustomerModel.create({
-  fullName: fullName,
-  email: email,
-  phone: phone,
-  password: hashedPassword,
-  address: {
-    street: street,
-    block_no: block_no,
-    flat_no: flat_no,
-    map_location: map_location,
-    site_address: site_address,
-    city: city,
-    state: state,
-    pinCode: pinCode,
-  },
-  age: age,
-  reference: reference,
-  alternate_phone: alternate_phone,
-  interior_desiger_name: interior_desiger_name,
-  family_members: [
-    {
-      family_member_name: family_member_name,
-      family_member_phone: family_member_phone,
-      family_member_category: family_member_category,
+  const newCustomer = await CustomerModel.create({
+    full_name: full_name,
+    email: email,
+    phone: phone,
+    password: hashedPassword,
+    address: {
+      street: street,
+      block_no: block_no,
+      flat_no: flat_no,
+      map_location: map_location,
+      site_address: site_address,
+      city: city,
+      state: state,
+      pinCode: pinCode,
     },
-  ],
-  created_by: req.user.id,
-  role: role,
-});
+    age: age,
+    reference: reference,
+    alternate_phone: alternate_phone,
+    interior_desiger_name: interior_desiger_name,
+    family_members: family_members,
+    created_by: id,
   
+  });
+
   if (!newCustomer) {
     res.status(400);
     throw new Error("Failed to add customer");
@@ -87,11 +106,3 @@ const newCustomer = await CustomerModel.create({
     customer: newCustomer,
   });
 });
-  
-  
-  
-  
-  
-  
-  
-  

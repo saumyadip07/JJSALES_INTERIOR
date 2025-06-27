@@ -1,24 +1,25 @@
 import mongoose from "mongoose";
 import crypto from "crypto";
 
+
 const customerSchema = new mongoose.Schema(
   {
-    fullName: {
+    full_name: {
       type: String,
-      required: true,
+      
       trim: true,
     },
     email: {
       type: String,
-      required: true,
-      unique: true,
+   
+      // unique: true,
       trim: true,
       lowercase: true,
     },
     phone: {
       type: String,
-      required: true,
-      unique: true,
+     
+      // unique: true,
       trim: true,
     },
     password: {
@@ -28,15 +29,15 @@ const customerSchema = new mongoose.Schema(
     address: {
       street: {
         type: String,
-        required: true,
+       
       },
       block_no: {
         type: String,
-        required: true,
+        
       },
       flat_no: {
         type: String,
-        required: true,
+       
       },
       map_location: {
         type: String,
@@ -44,24 +45,24 @@ const customerSchema = new mongoose.Schema(
       },
       site_address: {
         type: String,
-        required: true,
+      
       },
       city: {
         type: String,
-        required: true,
+      
       },
       state: {
         type: String,
-        required: true,
+        
       },
       pinCode: {
         type: Number,
-        required: true,
+      
       },
     },
     age: {
       type: Number,
-      required: true,
+     
     },
     reference: {
       type: String,
@@ -76,14 +77,15 @@ const customerSchema = new mongoose.Schema(
       {
         family_member_name: {
           type: String,
-          required: true,
+          
         },
         family_member_phone: {
           type: String,
-          required: true,
+         
         },
         family_member_category: {
           type: String,
+         
         },
       },
     ],
@@ -91,11 +93,7 @@ const customerSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Employee",
     },
-    role:{
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Role",
-      default: null,
-    },
+  
     isDeleted: {
       type: Boolean,
       default: false,

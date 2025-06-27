@@ -78,7 +78,7 @@ export const loginAPI = asyncHandler(async (req, res) => {
       message: "Login successful",
 
       employee: {
-        fullName: employee.fullName,
+        full_name: employee.full_name,
         email: employee.email,
         phone: employee.phone,
         role: employee.role.name,
@@ -93,7 +93,7 @@ export const loginAPI = asyncHandler(async (req, res) => {
       isDeleted: false,
     })
       .select("+password")
-      .populate("role");
+      // .populate("role");
     
  
 
@@ -130,10 +130,10 @@ export const loginAPI = asyncHandler(async (req, res) => {
       message: "Login successful",
 
       customer: {
-        fullName: customer.fullName,
+        full_name: customer.full_name,
         email: customer.email,
         phone: customer.phone,
-        role: customer.role.name,
+        // role: customer.role.name,
         status: customer.status,
       },
       accessToken: accessToken,
@@ -236,6 +236,13 @@ export const changePassword = asyncHandler(async (req, res) => {
       message: "Password changed successfully",
     });
   } else if (role === "customer") {
+    const { oldPassword, newPassword } = req.body;
+
+    if (!oldPassword || !newPassword) {
+      res.status(400);
+      throw new Error("Old password and new password are required");
+    }
+  
     //finding customer
     const customer = await CustomerModel.findById(req.user.id).select("+password");
     if (!customer) {

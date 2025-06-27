@@ -9,13 +9,14 @@ import RoleModel from "../models/role.model.js";
 // create a new employee
 export const registerEmployee = expressAsyncHandler(async (req, res) => {
   // Destructure the request body
-  const { fullName, email, phone, password, role, status } = req.body;
+  const { full_name, email, phone, password, role, status } = req.body;
 
   //check if the employee already exists
   const existedEmployee = await EmployeeModel.findOne({
-    email: email,
-    phone: phone,
-    isDeleted: false,
+    $or: [
+      { email: email, isDeleted: false },
+      { phone: phone, isDeleted: false },
+    ],
   });
   if (existedEmployee) {
     res.status(400);
@@ -27,7 +28,7 @@ export const registerEmployee = expressAsyncHandler(async (req, res) => {
 
   // Create a new employee
   const newEmployee = await EmployeeModel.create({
-    fullName,
+    full_name,
     email,
     phone,
     password: hashedPassword,

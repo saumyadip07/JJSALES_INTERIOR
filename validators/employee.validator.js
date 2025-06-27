@@ -7,7 +7,7 @@ const objectId = joiObjectId(Joi);
 
 //register validator for employee registration
 export const registerEmployeeValidator = Joi.object({
-  fullName: Joi.string().required().messages({
+  full_name: Joi.string().required().messages({
     "string.empty": "Full name is required",
   }),
   email: Joi.string().email().required().messages({

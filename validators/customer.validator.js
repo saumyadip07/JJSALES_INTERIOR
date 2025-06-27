@@ -5,7 +5,7 @@ const objectId = joiObjectId(Joi);
 
 // validation for customer adding
 export const addCustomerValidator = Joi.object({
-  fullName: Joi.string().required().messages({
+  full_name: Joi.string().required().messages({
     "string.empty": "Full name is required",
   }),
   email: Joi.string().email().required().messages({
@@ -21,7 +21,7 @@ export const addCustomerValidator = Joi.object({
       "string.pattern.base": "Phone number must be a 10-digit number",
     }),
 
-  password: Joi.string().min(6).optional().messages({
+  password: Joi.string().min(6).required().messages({
     "string.min": "Password must be at least 6 characters long",
   }),
 
@@ -58,25 +58,34 @@ export const addCustomerValidator = Joi.object({
   }),
 
   reference: Joi.string().optional(),
-  interior_desiger_name: Joi.string().optional(),
-  alternate_phone: Joi.number().integer().optional().messages({
+  interior_desiger_name: Joi.string().required(),
+  alternate_phone: Joi.number().integer().required().messages({
     "number.base": "Alternative phone must be a number",
     "number.integer": "Alternative phone must be an integer",
     "any.required": "Alternative phone is required",
   }),
 
-  family_member_name: Joi.string().required(),
-  family_member_phone: Joi.string().required(),
-  family_member_category: Joi.string().optional(),
+  family_members: Joi.array().items(Joi.object({
+    family_member_name: Joi.string().required().messages({
+      "string.empty": "Family member name is required",
+    }),
+    family_member_phone: Joi.string().pattern(/^[0-9]{10}$/).required().messages({
+      "string.empty": "Family member phone is required",
+    }),
+    family_member_category: Joi.string().required().messages({
+      "string.empty": "Family member category is required",
+    })
+    })),
 
-  created_by: objectId().required().messages({
-    "any.required": "Created by is required",
-    "string.pattern.base": "Invalid ObjectId format for created_by",
-  }),
 
-  role: objectId().required().messages({
-    "string.pattern.base": "Invalid ObjectId format for role",
-  }),
+  // created_by: objectId().required().messages({
+  //   "any.required": "Created by is required",
+  //   "string.pattern.base": "Invalid ObjectId format for created_by",
+  // }),
+
+  // role: objectId().required().messages({
+  //   "string.pattern.base": "Invalid ObjectId format for role",
+  // }),
   isDeleted: Joi.boolean().optional(),
   resetPasswordToken: Joi.string().optional(),
   resetPasswordExpire: Joi.string().optional(),
