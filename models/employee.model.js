@@ -35,7 +35,7 @@ const employeeSchema = new mongoose.Schema(
     },
     role: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "RoleModel",
+      ref: "Role",
       default: null,
     },
     resetPasswordToken: {
@@ -63,5 +63,5 @@ employeeSchema.methods.getResetPasswordToken = function () {
   return resetToken;
 };
 
-const EmployeeModel = mongoose.model("EmployeeModel", employeeSchema);
+const EmployeeModel = mongoose.model("Employee", employeeSchema);
 export default EmployeeModel;

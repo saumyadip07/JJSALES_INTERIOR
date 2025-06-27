@@ -19,5 +19,5 @@ const roleSchema = new mongoose.Schema(
   }
 );
 
-const RoleModel = mongoose.model("RoleModel", roleSchema);
+const RoleModel = mongoose.model("Role", roleSchema);
 export default RoleModel;

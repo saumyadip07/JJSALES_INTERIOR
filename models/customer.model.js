@@ -89,11 +89,11 @@ const customerSchema = new mongoose.Schema(
     ],
     created_by: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "EmployeeModel",
+      ref: "Employee",
     },
     role:{
       type: mongoose.Schema.Types.ObjectId,
-      ref: "RoleModel",
+      ref: "Role",
       default: null,
     },
     isDeleted: {
@@ -126,5 +126,5 @@ customerSchema.methods.getResetPasswordToken = function () {
   return resetToken;
 };
 
-const CustomerModel = mongoose.model("CustomerModel", customerSchema);
+const CustomerModel = mongoose.model("Customer", customerSchema);
 export default CustomerModel;

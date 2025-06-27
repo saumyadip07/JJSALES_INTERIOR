@@ -12,6 +12,9 @@ import {
   verifyToken,
 } from "../helper/authHelper.js";
 
+import dotenv from "dotenv";
+dotenv.config();
+
 // POST
 // Login an employee or customer
 
@@ -191,3 +194,122 @@ export const RefreshTokenAPI = asyncHandler(async (req, res) => {
     accessToken: newAccessToken,
   });
 });
+
+
+
+// PUT
+// Change password for an employee or customer
+export const changePassword = asyncHandler(async (req, res) => {
+  const { role } = req.query;
+  if (!role) {
+    res.status(400);
+    throw new Error("Role is required for changing password");
+  }
+  const { oldPassword, newPassword } = req.body;
+
+  if (!oldPassword || !newPassword) {
+    res.status(400);
+    throw new Error("Old password and new password are required");
+  }
+
+  if (role === "employee") {
+    //finding employee
+    const employee =await EmployeeModel.findById(req.user.id).select("+password");
+    if (!employee) {
+      res.status(404);
+      throw new Error("Employee not found");
+    }
+
+    //checking if old password is correct
+    const isPasswordCorrect = await comparePassword(oldPassword, employee.password);
+    if (!isPasswordCorrect) {
+      res.status(401);
+      throw new Error("Old password is incorrect");
+    }
+
+    //saving new password by hashing it
+    employee.password = await hashPassword(newPassword);
+    await employee.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Password changed successfully",
+    });
+  } else if (role === "customer") {
+    //finding customer
+    const customer = await CustomerModel.findById(req.user.id).select("+password");
+    if (!customer) {
+      res.status(404);
+      throw new Error("Customer not found");
+    }
+
+    //checking if old password is correct
+    const isPasswordCorrect = await comparePassword(oldPassword, customer.password);
+    if (!isPasswordCorrect) {
+      res.status(401);
+      throw new Error("Old password is incorrect");
+    }
+
+    //saving new password by hashing it
+    customer.password = await hashPassword(newPassword);
+    await customer.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Password changed successfully",
+    });
+  } else {
+    res.status(400);
+    throw new Error("Invalid role");
+  }
+})
+
+//POST
+// Forgot password for an employee or customer
+// export const forgotPassword = asyncHandler(async (req, res) => {
+//   const { role } = req.query;
+//   if (!role) {
+//     res.status(400);
+//     throw new Error("Role is required for forgot password");
+//   }
+
+//   const { email } = req.body;
+//   if (!email) {
+//     res.status(400);
+//     throw new Error("Email is required for forgot password");
+//   }
+
+//   if (role === "employee") {
+//     //finding employee
+//     const employee = await EmployeeModel.findOne({
+//       email: email,
+//       isDeleted: false,
+//     }).select("+password"); 
+
+//     if(!employee) {
+//       res.status(404);
+//       throw new Error("Employee not found with this email");
+//     }
+
+//     //generating reset password token
+//     const resetToken = await employee.getResetPasswordToken();
+//     console.log("Reset Token:", resetToken);
+
+//     //frontend url
+//     let resetURL = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;    
+    
+//     const data = {
+//       to: employee.email,
+//       resetURL: resetURL,
+//     };
+
+//     await sendResetPasswordEmail(data);
+//     await employee.save();
+//     res.status(200).json({
+//       success: true,
+//       message: `Reset password link sent to ${employee.email}`,
+//     });
+//   }
+
+
+// })
