@@ -24,7 +24,7 @@ export const isAuthenticated = asyncHandler(async (req, res, next) => {
       token = req.headers.authorization.split(" ")[1];
 
       const decoded = verifyToken(token);
-      console.log("Decoded token:", decoded);
+      // console.log("Decoded token:", decoded);
       req.user =
         (await EmployeeModel.findById(decoded.id).select(
           "-password -__v -createdAt -updatedAt"
