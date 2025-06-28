@@ -1,22 +1,31 @@
+//Packages
 import mongoose from "mongoose";
 
 import asyncHandler from "express-async-handler";
-import { hashPassword, comparePassword } from "../helper/passwordHelper.js";
+import dotenv from "dotenv";
+dotenv.config();
 
-import EmployeeModel from "../models/employee.model.js";
-import CustomerModel from "../models/customer.model.js";
-import RoleModel from "../models/role.model.js";
+//Helpers
+import { hashPassword, comparePassword } from "../helper/passwordHelper.js";
 import {
   generateAccessToken,
   generateRefreshToken,
   verifyToken,
 } from "../helper/authHelper.js";
 
-import dotenv from "dotenv";
-dotenv.config();
+//Models
+import EmployeeModel from "../models/employee.model.js";
+import CustomerModel from "../models/customer.model.js";
+import RoleModel from "../models/role.model.js";
 
-// POST
-// Login an employee or customer
+
+// ---------------------------------------------------------------------------
+
+/**
+ * @desc    Login API
+ * @route   POST /api/v1/auth/login?role=employee||customer
+ * @access  Public
+ */
 
 export const loginAPI = asyncHandler(async (req, res) => {
   //getting role from query
@@ -142,8 +151,12 @@ export const loginAPI = asyncHandler(async (req, res) => {
   }
 });
 
-//POST
-// Refresh the access token for an employee or customer
+
+/**
+ * @desc    Refresh Token API
+ * @route   POST /api/v1/auth/refresh-token
+ * @access  Public
+ */
 
 export const RefreshTokenAPI = asyncHandler(async (req, res) => {
   const { refreshToken } = req.cookies;
@@ -196,9 +209,12 @@ export const RefreshTokenAPI = asyncHandler(async (req, res) => {
 });
 
 
+/**
+ * @desc    Change Password API
+ * @route   POST /api/v1/auth/password/change?role=employee||customer
+ * @access  Private
+ */
 
-// PUT
-// Change password for an employee or customer
 export const changePassword = asyncHandler(async (req, res) => {
   const { role } = req.query;
   if (!role) {
@@ -214,6 +230,7 @@ export const changePassword = asyncHandler(async (req, res) => {
 
   if (role === "employee") {
     //finding employee
+    // console.log("req.user.id", req.user._id);
     const employee =await EmployeeModel.findById(req.user.id).select("+password");
     if (!employee) {
       res.status(404);

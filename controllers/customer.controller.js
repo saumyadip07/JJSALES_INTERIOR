@@ -1,11 +1,23 @@
-import { hashPassword } from "../helper/passwordHelper.js";
-import CustomerModel from "../models/customer.model.js";
+//Packages
 import asyncHandler from "express-async-handler";
+//Helpers
+import { hashPassword } from "../helper/passwordHelper.js";
+
+//Models
+import CustomerModel from "../models/customer.model.js";
 import RoleModel from "../models/role.model.js";
-//POST
-// add customer
+
+
+// ---------------------------------------------------------------------
+
+
+/**
+ * @desc    Add a new customer
+ * @route   POST /api/v1/customer/add
+ * @access  Private
+ */
 export const addCustomer = asyncHandler(async (req, res) => {
-  const { id} = req.user;
+  const { id } = req.user;
   let {
     full_name,
     email,
@@ -49,11 +61,9 @@ export const addCustomer = asyncHandler(async (req, res) => {
 
   //hash the password
   let hashedPassword;
-  if (password) {
-    hashedPassword = await hashPassword(password);
-  }
-
-
+  // if (password) {
+    hashedPassword = await hashPassword("123456");
+  // }
 
   // Validate family members array
   // if (!Array.isArray(family_members) || family_members.length === 0) {
@@ -61,7 +71,7 @@ export const addCustomer = asyncHandler(async (req, res) => {
   //   throw new Error("Family members must be an array and cannot be empty");
   // }
 
-  // if( family_members.some(member => 
+  // if( family_members.some(member =>
   //   !member.family_member_name ||
   //   !member.family_member_phone ||
   //   !member.family_member_category
@@ -92,7 +102,6 @@ export const addCustomer = asyncHandler(async (req, res) => {
     interior_desiger_name: interior_desiger_name,
     family_members: family_members,
     created_by: id,
-  
   });
 
   if (!newCustomer) {

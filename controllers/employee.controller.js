@@ -1,12 +1,24 @@
 
-
+//Packages
 import expressAsyncHandler from "express-async-handler";
-import EmployeeModel from "../models/employee.model.js";
+
+//Helpers
 import { hashPassword } from "../helper/passwordHelper.js";
+
+//Models
+import EmployeeModel from "../models/employee.model.js";
 import RoleModel from "../models/role.model.js";
 
-//POST
-// create a new employee
+
+// ---------------------------------------------------------------------------
+
+/**
+ * @desc    Add a new employee
+ * @route   POST /api/v1/employee/register
+ * @access  Public
+ */
+
+
 export const registerEmployee = expressAsyncHandler(async (req, res) => {
   // Destructure the request body
   const { full_name, email, phone, password, role, status } = req.body;

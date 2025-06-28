@@ -1,8 +1,27 @@
+import multer from "multer";
+
 const errorHandler = (err, req, res, next) => {
   // const statusCode = res.statusCode ? res.statusCode : 500;
   // const message = err.message ? err.message : "Internal Server Error";
 
   let statusCode, message;
+
+  // ✅ Multer file size error (LIMIT_FILE_SIZE)
+  if (err instanceof multer.MulterError) {
+    if (err.code === "LIMIT_FILE_SIZE") {
+      statusCode = 400;
+      message = "File too large. Maximum size allowed is 5MB.";
+    } else {
+      statusCode = 400;
+      message = err.message;
+    }
+  }
+  // ✅ Multer file type error (custom error from fileFilter)
+  else if (err.message && err.message.startsWith("Invalid file type")) {
+    statusCode = 400;
+    message = err.message;
+  }
+  
   // Error Handler
   if (err.name === "CastError") {
     statusCode = 400;

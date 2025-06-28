@@ -1,11 +1,20 @@
 
-
+//Packages
 import asyncHandler from "express-async-handler"; 
+
+//Models
 import RoleModel from "../models/role.model.js";
 
 
-//POST
-// Create a new role
+// ---------------------------------------------------------------------
+
+
+/**
+ * @desc    Create a new role
+ * @route   POST /api/v1/role/create
+ * @access  Private
+*/
+
 export const createRole = asyncHandler(async (req, res) => {
   const { name } = req.body;
   

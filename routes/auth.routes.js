@@ -1,10 +1,17 @@
+// Packages
 import express from "express";
+
+//Middlewares
 import { validateRequest } from "../middlewares/validator.js";
 import { isAuthenticated } from "../middlewares/auth.middleware.js";
+
+// Validators
 import {
   loginValidator,
   changePasswordValidator,
 } from "../validators/auth.validator.js";
+
+// Controllers
 import {
   loginAPI,
   RefreshTokenAPI,
@@ -12,11 +19,14 @@ import {
   // forgotPassword,
 } from "../controllers/auth.controller.js";
 
+
+// Routes
 const router = express.Router();
 
+// --------------------------------------------------------------------------------
 
 //POST
-//login
+// Login
 router.post("/login",
   validateRequest(loginValidator),
   loginAPI);

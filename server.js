@@ -32,10 +32,12 @@ import authRouter from "./routes/auth.routes.js";
 import roleRouter from "./routes/role.routes.js";
 import employeeRouter from "./routes/employee.routes.js";
 import customerRouter from "./routes/customer.routes.js";
+import categoryRouter from "./routes/category.routes.js";
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/role", roleRouter);
 app.use("/api/v1/employee", employeeRouter);
 app.use("/api/v1/customer", customerRouter);
+app.use("/api/v1/category", categoryRouter);
 // error handler middleware
 app.use(errorHandler);
 

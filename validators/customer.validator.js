@@ -4,6 +4,9 @@ import joiObjectId from "joi-objectid";
 const objectId = joiObjectId(Joi);
 
 // validation for customer adding
+/**
+ *  
+ */
 export const addCustomerValidator = Joi.object({
   full_name: Joi.string().required().messages({
     "string.empty": "Full name is required",
@@ -21,7 +24,7 @@ export const addCustomerValidator = Joi.object({
       "string.pattern.base": "Phone number must be a 10-digit number",
     }),
 
-  password: Joi.string().min(6).required().messages({
+  password: Joi.string().min(6).optional().messages({
     "string.min": "Password must be at least 6 characters long",
   }),
 
