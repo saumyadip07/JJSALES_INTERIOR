@@ -48,13 +48,34 @@ export const addCustomer = asyncHandler(async (req, res) => {
   //   phone: phone,
   //   isDeleted: false,
   // });
-  const existedCustomer = await CustomerModel.findOne({
-    $or: [
-      { email: email, isDeleted: false },
-      { phone: phone, isDeleted: false },
-    ],
-  });
-  if (existedCustomer) {
+
+  let query = [];
+  if (phone) {
+    query.push({phone:phone , isDeleted:false})
+  }
+
+  if(email){
+    query.push({email:email , isDeleted:false})
+  }
+
+  let existedCustomer = null;
+
+  if (query.length > 0) {
+    existedCustomer = await CustomerModel.findOne({
+      $or: query,
+    });
+  }
+
+
+  // const existedCustomer = await CustomerModel.findOne({
+  //   $or: [
+  //     { phone: phone, isDeleted: false },
+  //     { email: email, isDeleted: false },
+  //   ],
+  // });
+  console.log("Existing customer:", existedCustomer);
+  
+  if (existedCustomer ) {
     res.status(400);
     throw new Error("Customer already exists with this email or phone number");
   }

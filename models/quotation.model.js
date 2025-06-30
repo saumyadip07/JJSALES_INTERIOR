@@ -1,5 +1,23 @@
 import mongoose from "mongoose";
-import CategoryModel from "./category.model.js";
+
+// Base Schema for each Category item inside a Room
+const categoryBaseSchema = new mongoose.Schema(
+  {
+    categoryId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Category", // Refers to your master CategoryModel
+      required: true,
+    },
+    categoryType: {
+      type: String, // This will come from CategoryModel.name
+      required: true,
+    },
+    
+  },
+  { discriminatorKey: "categoryType", _id: false }
+);
+
+// ----- Discriminator Schemas -----
 
 // Roman Blinds Fields
 const romanBlindsSchema = new mongoose.Schema(
@@ -45,32 +63,29 @@ const curtainsSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// Temporary Model for applying discriminators
+const CategoryItem = mongoose.model("CategoryItem", categoryBaseSchema);
 
+CategoryItem.discriminator("Roman Blinds", romanBlindsSchema);
+CategoryItem.discriminator("Sofa", sofaSchema);
+CategoryItem.discriminator("Curtains", curtainsSchema);
+
+// ----- Room Schema -----
 const roomSchema = new mongoose.Schema(
   {
     roomName: String,
-    categories: {
-      type:mongoose.Schema.Types,
-      ref: "Category",
-    } // Will store discriminator subdocuments
+    categories: [categoryBaseSchema], // Subdocument Discriminators
   },
   { _id: false }
 );
 
-
-
-
-CategoryModel.discriminator("Roman Blinds", romanBlindsSchema);
-CategoryModel.discriminator("Sofa", sofaSchema);
-CategoryModel.discriminator("Curtains", curtainsSchema);
-
-
+// ----- Final Quotation Schema -----
 const quotationSchema = new mongoose.Schema(
   {
     customerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Customer",
-      required: true,
+      // required: true,
     },
     referenceNo: String,
     deliveryDate: Date,
@@ -83,5 +98,4 @@ const quotationSchema = new mongoose.Schema(
 );
 
 const Quotation = mongoose.model("Quotation", quotationSchema);
-
 export default Quotation;
