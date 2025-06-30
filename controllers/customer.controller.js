@@ -37,7 +37,7 @@ export const addCustomer = asyncHandler(async (req, res) => {
     interior_desiger_name,
     // "    family_member_name,
     //     family_member_phone,
-    //     family_member_category,"
+   
 
     family_members,
   } = req.body;

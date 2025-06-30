@@ -11,9 +11,9 @@ export const addCustomerValidator = Joi.object({
   full_name: Joi.string().required().messages({
     "string.empty": "Full name is required",
   }),
-  email: Joi.string().email().required().messages({
+  email: Joi.string().email().optional().messages({
     "string.email": "Invalid email format",
-    "string.empty": "Email is required",
+
   }),
 
   phone: Joi.string()
@@ -79,9 +79,7 @@ export const addCustomerValidator = Joi.object({
         .messages({
           "string.empty": "Family member phone is required",
         }),
-      family_member_category: Joi.string().required().messages({
-        "string.empty": "Family member category is required",
-      }),
+    
     }).optional()
   ),
 

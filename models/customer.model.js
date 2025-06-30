@@ -84,9 +84,7 @@ const customerSchema = new mongoose.Schema(
         family_member_phone: {
           type: String,
         },
-        family_member_category: {
-          type: String,
-        },
+      
       },
     ],
     created_by: {

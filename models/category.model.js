@@ -6,8 +6,8 @@ const categorySchema = new mongoose.Schema(
     name: {
       type: String,
     },
-    image: { //cloudinary image url
-      type: String,
+    image: {
+      type: String, //cloudinary image url
     },
     image_public_id: { type: String }, //cloudinary public id for deletion
     position: {
@@ -18,10 +18,12 @@ const categorySchema = new mongoose.Schema(
       default: false,
     },
   },
+
   {
     timestamps: true,
     versionKey: false,
-  }
+  },
+
 );
 
 
