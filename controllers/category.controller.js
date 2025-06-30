@@ -49,6 +49,6 @@ export const createCategory = asyncHandler(async (req, res) => {
 
   res.status(201).json({
     success: true,
-    category: savedCategory,
+    data: savedCategory,
   });
 });

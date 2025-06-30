@@ -56,6 +56,6 @@ export const registerEmployee = expressAsyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
     message: "Employee registered successfully",
-    employee: newEmployee,
+    data: newEmployee,
   });
 });

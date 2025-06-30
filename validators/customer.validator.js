@@ -28,32 +28,32 @@ export const addCustomerValidator = Joi.object({
     "string.min": "Password must be at least 6 characters long",
   }),
 
-  street: Joi.string().required().messages({
+  street: Joi.string().optional().messages({
     "string.empty": "Street address is required",
   }),
-  block_no: Joi.string().required().messages({
+  block_no: Joi.string().optional().messages({
     "string.empty": "Block number is required",
   }),
-  flat_no: Joi.string().required().messages({
+  flat_no: Joi.string().optional().messages({
     "string.empty": "Flat number is required",
   }),
   map_location: Joi.string().optional(),
-  site_address: Joi.string().required().messages({
+  site_address: Joi.string().optional().messages({
     "string.empty": "Site address is required",
   }),
-  city: Joi.string().required().messages({
+  city: Joi.string().optional().messages({
     "string.empty": "City is required",
   }),
-  state: Joi.string().required().messages({
+  state: Joi.string().optional().messages({
     "string.empty": "State is required",
   }),
-  pinCode: Joi.number().integer().required().messages({
+  pinCode: Joi.number().integer().optional().messages({
     "number.base": "Pin code must be a number",
     "number.integer": "Pin code must be an integer",
     "any.required": "Pin code is required",
   }),
 
-  age: Joi.number().integer().required().messages({
+  age: Joi.number().integer().optional().messages({
     "number.base": "Age must be a number",
     "number.integer": "Age must be an integer",
     "number.min": "Age must be a positive number",
@@ -61,25 +61,29 @@ export const addCustomerValidator = Joi.object({
   }),
 
   reference: Joi.string().optional(),
-  interior_desiger_name: Joi.string().required(),
-  alternate_phone: Joi.number().integer().required().messages({
+  interior_desiger_name: Joi.string().optional(),
+  alternate_phone: Joi.number().integer().optional().messages({
     "number.base": "Alternative phone must be a number",
     "number.integer": "Alternative phone must be an integer",
     "any.required": "Alternative phone is required",
   }),
 
-  family_members: Joi.array().items(Joi.object({
-    family_member_name: Joi.string().required().messages({
-      "string.empty": "Family member name is required",
-    }),
-    family_member_phone: Joi.string().pattern(/^[0-9]{10}$/).required().messages({
-      "string.empty": "Family member phone is required",
-    }),
-    family_member_category: Joi.string().required().messages({
-      "string.empty": "Family member category is required",
-    })
-    })),
-
+  family_members: Joi.array().items(
+    Joi.object({
+      family_member_name: Joi.string().required().messages({
+        "string.empty": "Family member name is required",
+      }),
+      family_member_phone: Joi.string()
+        .pattern(/^[0-9]{10}$/)
+        .required()
+        .messages({
+          "string.empty": "Family member phone is required",
+        }),
+      family_member_category: Joi.string().required().messages({
+        "string.empty": "Family member category is required",
+      }),
+    }).optional()
+  ),
 
   // created_by: objectId().required().messages({
   //   "any.required": "Created by is required",

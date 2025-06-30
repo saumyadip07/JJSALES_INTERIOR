@@ -86,7 +86,7 @@ export const loginAPI = asyncHandler(async (req, res) => {
       success: true,
       message: "Login successful",
 
-      employee: {
+      data: {
         full_name: employee.full_name,
         email: employee.email,
         phone: employee.phone,
@@ -138,7 +138,7 @@ export const loginAPI = asyncHandler(async (req, res) => {
       success: true,
       message: "Login successful",
 
-      customer: {
+      data: {
         full_name: customer.full_name,
         email: customer.email,
         phone: customer.phone,
@@ -204,7 +204,7 @@ export const RefreshTokenAPI = asyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
     message: "Access token refreshed successfully",
-    accessToken: newAccessToken,
+    data: newAccessToken,
   });
 });
 

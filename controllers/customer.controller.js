@@ -112,6 +112,6 @@ export const addCustomer = asyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
     message: "Customer added successfully",
-    customer: newCustomer,
+    data: newCustomer,
   });
 });

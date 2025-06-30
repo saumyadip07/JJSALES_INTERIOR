@@ -6,19 +6,19 @@ const customerSchema = new mongoose.Schema(
   {
     full_name: {
       type: String,
-      
+
       trim: true,
     },
     email: {
       type: String,
-   
+
       // unique: true,
       trim: true,
       lowercase: true,
     },
     phone: {
       type: String,
-     
+
       // unique: true,
       trim: true,
     },
@@ -29,63 +29,63 @@ const customerSchema = new mongoose.Schema(
     address: {
       street: {
         type: String,
-       
+        default: null,
       },
       block_no: {
         type: String,
-        
+        default: null,
       },
       flat_no: {
         type: String,
-       
+        default: null,
       },
       map_location: {
         type: String,
-        
+        default: null,
       },
       site_address: {
         type: String,
-      
+        default: null,
       },
       city: {
         type: String,
-      
+        default: null,
       },
       state: {
         type: String,
-        
+        default: null,
       },
       pinCode: {
         type: Number,
-      
+        default: null,
       },
     },
     age: {
       type: Number,
-     
+      default: null,
     },
     reference: {
       type: String,
+      default: null,
     },
     interior_desiger_name: {
       type: String,
+      default: null,
     },
     alternate_phone: {
       type: Number,
+      default: null,
     },
     family_members: [
       {
         family_member_name: {
           type: String,
-          
         },
         family_member_phone: {
           type: String,
-         
         },
         family_member_category: {
           type: String,
-         
         },
       },
     ],
@@ -93,7 +93,7 @@ const customerSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Employee",
     },
-  
+
     isDeleted: {
       type: Boolean,
       default: false,

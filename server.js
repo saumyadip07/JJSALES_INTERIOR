@@ -17,7 +17,7 @@ connectDB();
 app.use(
   cors({
     origin:
-      "http://localhost:5173||http://localhost:5174 || http://localhost:5175 || http://localhost:5176", // Replace with your client's origin
+      ["http://localhost:5173","http://localhost:5174" , "http://localhost:5175" ,"http://localhost:5176"], // Replace with your client's origin
     credentials: true, // Allow credentials
   })
 );
@@ -34,11 +34,16 @@ import roleRouter from "./routes/role.routes.js";
 import employeeRouter from "./routes/employee.routes.js";
 import customerRouter from "./routes/customer.routes.js";
 import categoryRouter from "./routes/category.routes.js";
+import brandRouter from "./routes/brand.routes.js";
+import typeRouter from "./routes/type.routes.js";
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/role", roleRouter);
 app.use("/api/v1/employee", employeeRouter);
 app.use("/api/v1/customer", customerRouter);
 app.use("/api/v1/category", categoryRouter);
+app.use("/api/v1/brand", brandRouter);
+app.use("/api/v1/type", typeRouter);
+
 // error handler middleware
 app.use(errorHandler);
 
