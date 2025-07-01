@@ -13,7 +13,6 @@ export const addCustomerValidator = Joi.object({
   }),
   email: Joi.string().email().optional().messages({
     "string.email": "Invalid email format",
-
   }),
 
   phone: Joi.string()
@@ -70,16 +69,11 @@ export const addCustomerValidator = Joi.object({
 
   family_members: Joi.array().items(
     Joi.object({
-      family_member_name: Joi.string().required().messages({
-        "string.empty": "Family member name is required",
-      }),
+      family_member_name: Joi.string().optional(),
       family_member_phone: Joi.string()
         .pattern(/^[0-9]{10}$/)
-        .required()
-        .messages({
-          "string.empty": "Family member phone is required",
-        }),
-    
+        .optional()
+       
     }).optional()
   ),
 

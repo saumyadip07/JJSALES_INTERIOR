@@ -3,21 +3,33 @@ import mongoose from "mongoose";
 // Base Schema for each Category item inside a Room
 const categoryBaseSchema = new mongoose.Schema(
   {
-    categoryId: {
+    category_id: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Category", // Refers to your master CategoryModel
       required: true,
     },
-    categoryType: {
+    category_type: {
       type: String, // This will come from CategoryModel.name
       required: true,
     },
-    
+    category_image: {
+      type: String,
+    },
+    category_image_public_id: {
+      type: String,
+    },
+    position: {
+      type: Number,
+    },
   },
-  { discriminatorKey: "categoryType", _id: false }
+  { discriminatorKey: "category_type", _id: false }
 );
 
 // ----- Discriminator Schemas -----
+
+//Mattress fields
+
+
 
 // Roman Blinds Fields
 const romanBlindsSchema = new mongoose.Schema(
@@ -97,5 +109,5 @@ const quotationSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-const Quotation = mongoose.model("Quotation", quotationSchema);
-export default Quotation;
+const QuotationModel = mongoose.model("Quotation", quotationSchema);
+export default QuotationModel;

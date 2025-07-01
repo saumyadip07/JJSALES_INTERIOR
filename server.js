@@ -36,6 +36,7 @@ import customerRouter from "./routes/customer.routes.js";
 import categoryRouter from "./routes/category.routes.js";
 import brandRouter from "./routes/brand.routes.js";
 import typeRouter from "./routes/type.routes.js";
+import quotationRouter from "./routes/quotation.routes.js";
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/role", roleRouter);
 app.use("/api/v1/employee", employeeRouter);
@@ -43,6 +44,7 @@ app.use("/api/v1/customer", customerRouter);
 app.use("/api/v1/category", categoryRouter);
 app.use("/api/v1/brand", brandRouter);
 app.use("/api/v1/type", typeRouter);
+app.use("/api/v1/quotation", quotationRouter);
 
 // error handler middleware
 app.use(errorHandler);

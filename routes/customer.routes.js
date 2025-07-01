@@ -2,7 +2,11 @@
 import express from 'express';
 
 //Controllers
-import { addCustomer } from '../controllers/customer.controller.js';
+import {
+  addCustomer,
+  getAllCustomers,
+  getCustomerBySearch,
+} from "../controllers/customer.controller.js";
 
 //Middlewares
 import { validateRequest } from '../middlewares/validator.js';
@@ -21,6 +25,13 @@ const router = express.Router();
 // add customer
 router.post("/add",isAuthenticated,isEmployee, validateRequest(addCustomerValidator), addCustomer)
 
+//GET
+//get all customer
+router.get("/get-all", isAuthenticated, isEmployee, getAllCustomers)
+
+//GET
+//get customer by name or phone
+router.get("/search/:nameOrphone", isAuthenticated, isEmployee, getCustomerBySearch)
 
 
 export default router;

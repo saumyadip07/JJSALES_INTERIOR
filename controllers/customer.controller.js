@@ -7,9 +7,7 @@ import { hashPassword } from "../helper/passwordHelper.js";
 import CustomerModel from "../models/customer.model.js";
 import RoleModel from "../models/role.model.js";
 
-
 // ---------------------------------------------------------------------
-
 
 /**
  * @desc    Add a new customer
@@ -37,7 +35,6 @@ export const addCustomer = asyncHandler(async (req, res) => {
     interior_desiger_name,
     // "    family_member_name,
     //     family_member_phone,
-   
 
     family_members,
   } = req.body;
@@ -51,11 +48,11 @@ export const addCustomer = asyncHandler(async (req, res) => {
 
   let query = [];
   if (phone) {
-    query.push({phone:phone , isDeleted:false})
+    query.push({ phone: phone, isDeleted: false });
   }
 
-  if(email){
-    query.push({email:email , isDeleted:false})
+  if (email) {
+    query.push({ email: email, isDeleted: false });
   }
 
   let existedCustomer = null;
@@ -66,16 +63,15 @@ export const addCustomer = asyncHandler(async (req, res) => {
     });
   }
 
-
   // const existedCustomer = await CustomerModel.findOne({
   //   $or: [
   //     { phone: phone, isDeleted: false },
   //     { email: email, isDeleted: false },
   //   ],
   // });
-  console.log("Existing customer:", existedCustomer);
-  
-  if (existedCustomer ) {
+  // console.log("Existing customer:", existedCustomer);
+
+  if (existedCustomer) {
     res.status(400);
     throw new Error("Customer already exists with this email or phone number");
   }
@@ -83,7 +79,7 @@ export const addCustomer = asyncHandler(async (req, res) => {
   //hash the password
   let hashedPassword;
   // if (password) {
-    hashedPassword = await hashPassword("123456");
+  hashedPassword = await hashPassword("123456");
   // }
 
   // Validate family members array
@@ -134,5 +130,122 @@ export const addCustomer = asyncHandler(async (req, res) => {
     success: true,
     message: "Customer added successfully",
     data: newCustomer,
+  });
+});
+
+/**
+ * @desc    Get all customers
+ * @route   GET /api/v1/customer/get-all
+ * @access  Private
+ */
+
+export const getAllCustomers = asyncHandler(async (req, res) => {
+  const query = {
+    isDeleted: false,
+  };
+
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 10;
+  const skip = (page - 1) * limit;
+  const total = await CustomerModel.countDocuments();
+  const count = await CustomerModel.countDocuments(query);
+
+  const customers = await CustomerModel.aggregate([
+    {
+      $match: {
+        isDeleted: false,
+      },
+    },
+    {
+      $project: {
+        _id: 1,
+        full_name: 1,
+        email: 1,
+        phone: 1,
+        age: 1,
+        interior_desiger_name: 1,
+        createAt: 1,
+      },
+    },
+    {
+      $skip: skip,
+    },
+    {
+      $limit: limit,
+    },
+  ]);
+
+  if (customers.length === 0) {
+    res.status(400);
+    throw new Error("Failed to fetch all customers");
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "All Customers fetched successfully",
+    data: customers,
+    total: total,
+    count: count,
+    page: page,
+    limit: limit,
+    totalPages: Math.ceil(total / limit),
+  });
+});
+
+/**
+ * @desc    Get a single customer
+ * @route   GET /api/v1/customer/get/:nameOrphone
+ * @access  Private
+ */
+
+export const getCustomerBySearch = asyncHandler(async (req, res) => {
+  const { nameOrphone } = req.params;
+  let limit = 5;
+  // console.log("nameOrphone", nameOrphone);
+  if (!nameOrphone) {
+    res.status(400);
+    throw new Error("Name or phone number is required");
+  }
+  // const customer = await CustomerModel.find({
+  //   $or: [
+  //     { full_name: { $regex: nameOrphone, $options: "i" } },
+
+  //     { phone: nameOrphone },
+  //   ],
+  //   isDeleted: false,
+  // }).select("_id full_name phone address");
+
+  const customer = await CustomerModel.aggregate([
+    {
+      $match: {
+        $or: [
+          { full_name: { $regex: nameOrphone, $options: "i" } },
+          { phone: nameOrphone },
+        ],
+        isDeleted: false,
+      },
+    },
+    {
+      $project: {
+        _id: 1,
+        full_name: 1,
+        phone: 1,
+        address: 1,
+      },
+    },
+    {
+      $limit: limit,
+    },
+  ]);
+
+  if (!customer || customer.length === 0) {
+    res.status(400);
+    throw new Error("Customer not found with this name or phone number");
+  }
+  res.status(200).json({
+    success: true,
+    message: "Customer fetched successfully",
+    data: customer,
+    limit: limit,
   });
 });
