@@ -1,7 +1,6 @@
 //Packages
 import mongoose from "mongoose";
 
-
 //chair fields
 export const chairSchema = new mongoose.Schema(
   {
@@ -10,12 +9,13 @@ export const chairSchema = new mongoose.Schema(
       ref: "Brand", // Referring Brand master
     },
     type: {
-      type: String,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Type",
     },
-    size_width: {
+    width: {
       type: Number,
     },
-    size_height: {
+    height: {
       type: Number,
     },
     unit: {
@@ -29,21 +29,23 @@ export const chairSchema = new mongoose.Schema(
     notes: {
       type: String,
     },
-    pharma_name: {
-      type: String,
-    },
-    pharma_photo: {
-      type: String,
-    },
-    pharma_photo_public_id: {
-      type: String,
+    pharma: {
+      name: {
+        type: String,
+      },
+      photo: {
+        type: String,
+      },
+      photo_public_id: {
+        type: String,
+      },
     },
     fabrics: [
       {
-        fabric_name: {type:String},
-        fabric_code: {type:String},
-        fabric_photo: {type:String},
-        fabric_photo_public_id: {type:String},
+        name: { type: String },
+        code: { type: String },
+        photo: { type: String },
+        photo_public_id: { type: String },
         quantity: {
           type: Number,
           default: 1,
@@ -67,6 +69,12 @@ export const chairSchema = new mongoose.Schema(
       type: String, // Flat / %
     },
     discount_on_product: {
+      type: Number,
+    },
+    discount_amount: {
+      type: Number,
+    },
+    total_amount: {
       type: Number,
     },
   },

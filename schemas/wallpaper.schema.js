@@ -9,10 +9,10 @@ export const wallpaperSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Brand", // Assuming Brand is a master collection
     },
-    size_width: {
+    width: {
       type: Number,
     },
-    size_height: {
+    height: {
       type: Number,
     },
     unit: {
@@ -29,21 +29,24 @@ export const wallpaperSchema = new mongoose.Schema(
     notes: {
       type: String,
     },
-    pharma_name: {
-      type: String,
+    pharma: {
+      name: {
+        type: String,
+      },
+      photo: {
+        type: String,
+      },
+      photo_public_id: {
+        type: String,
+      },
     },
-    pharma_photo: {
-      type: String,
-    },
-    pharma_photo_public_id: {
-      type: String,
-    },
+
     products: [
       {
-        product_name: { type: String },
-        product_code: { type: String },
-        product_photo: { type: String },
-        product_photo_public_id: { type: String },
+        name: { type: String },
+        code: { type: String },
+        photo: { type: String },
+        photo_public_id: { type: String },
       },
     ],
     include_gst: {
@@ -66,6 +69,12 @@ export const wallpaperSchema = new mongoose.Schema(
       type: String, // Flat / Percentage
     },
     discount_on_product: {
+      type: Number,
+    },
+    discount_amount: {
+      type: Number,
+    },
+    total_amount: {
       type: Number,
     },
   },

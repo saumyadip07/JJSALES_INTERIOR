@@ -9,12 +9,13 @@ export const panelsSchema = new mongoose.Schema(
       ref: "Brand", // Assuming Brand is a master collection
     },
     type: {
-      type: String, // Example: Queen, King, etc.
+      type: mongoose.Schema.Types.ObjectId, // Example: Queen, King, etc.
+      ref: "Type",
     },
-    size_width: {
+    width: {
       type: Number,
     },
-    size_height: {
+    height: {
       type: Number,
     },
     unit: {
@@ -28,21 +29,32 @@ export const panelsSchema = new mongoose.Schema(
     notes: {
       type: String,
     },
-    pharma_name: {
-      type: String,
+    pharma: {
+      name: {
+        type: String,
+      },
+      photo: {
+        type: String, // Cloudinary image URL
+      },
+      photo_public_id: {
+        type: String,
+      },
     },
-    pharma_photo: {
-      type: String, // Cloudinary image URL
-    },
-    pharma_photo_public_id: {
-      type: String,
-    },
+
     fabrics: [
       {
-        fabric_name: { type: String },
-        fabric_code: { type: String },
-        fabric_photo: { type: String },
-        fabric_photo_public_id: { type: String },
+        name: {
+          type: String,
+        },
+        code: {
+          type: String,
+        },
+        photo: {
+          type: String,
+        },
+        photo_public_id: {
+          type: String,
+        },
       },
     ],
     include_gst: {
@@ -62,6 +74,12 @@ export const panelsSchema = new mongoose.Schema(
       type: String, // Flat / Percentage
     },
     discount_on_product: {
+      type: Number,
+    },
+    discount_amount: {
+      type: Number,
+    },
+    total_amount: {
       type: Number,
     },
   },

@@ -5,10 +5,10 @@ import mongoose from "mongoose";
 //Head Board fields
 export const headBoardSchema = new mongoose.Schema(
   {
-    size_width: {
+    width: {
       type: Number,
     },
-    size_height: {
+    height: {
       type: Number,
     },
     unit: {
@@ -18,21 +18,24 @@ export const headBoardSchema = new mongoose.Schema(
     sqft: {
       type: Number,
     },
-    design_pic: {
-      type: String, // Cloudinary image URL
+    design: {
+      photo: {
+        type: String, // Cloudinary image URL
+      },
+      photo_public_id: {
+        type: String,
+      },
     },
-    design_pic_public_id: {
-      type: String,
-    },
+
     notes: {
       type: String,
     },
     fabrics: [
       {
-        fabric_name: {type :String},
-        fabric_code: {type:String},
-        fabric_photo: {type:String},
-        fabric_photo_public_id: {type:String},
+        name: { type: String },
+        code: { type: String },
+        photo: { type: String },
+        photo_public_id: { type: String },
         quantity: {
           type: Number,
           default: 1,
@@ -41,8 +44,8 @@ export const headBoardSchema = new mongoose.Schema(
     ],
     miscellaneous: [
       {
-        misc_name: {type:String},
-        misc_rate: {type:Number},
+        name: { type: String },
+        rate: { type: Number },
         quantity: {
           type: Number,
           default: 1,
@@ -69,6 +72,12 @@ export const headBoardSchema = new mongoose.Schema(
       type: String, // "Flat" or "%"
     },
     discount_on_product: {
+      type: Number,
+    },
+    discount_amount: {
+      type: Number,
+    },
+    total_amount: {
       type: Number,
     },
   },

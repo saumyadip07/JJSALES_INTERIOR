@@ -6,12 +6,13 @@ import mongoose from "mongoose";
 export const sofaSchema = new mongoose.Schema(
   {
     type: {
-      type: String, // Example: Queen, King, L-shaped etc.
+      type: mongoose.Schema.Types.ObjectId, // Example: Queen, King, L-shaped etc.
+      ref: "Type",
     },
-    size_width: {
+    width: {
       type: Number,
     },
-    size_height: {
+    height: {
       type: Number,
     },
     unit: {
@@ -25,19 +26,22 @@ export const sofaSchema = new mongoose.Schema(
     notes: {
       type: String,
     },
-    sofa_photo: {
-      type: String, // Cloudinary image URL
+    sofa: {
+      photo: {
+        type: String, // Cloudinary image URL
+      },
+      photo_public_id: {
+        type: String,
+      },
     },
-    sofa_photo_public_id: {
-      type: String,
-    },
+
     fabrics: [
       {
-        fabric_name: {type:String},
-        fabric_code: {type:String},
-        fabric_photo: {type:String},
-        fabric_photo_public_id: {type:String},
-        fabric_quantity: {
+        name: { type: String },
+        code: { type: String },
+        photo: { type: String },
+        photo_public_id: { type: String },
+        quantity: {
           type: Number,
           default: 1,
         },
@@ -45,9 +49,9 @@ export const sofaSchema = new mongoose.Schema(
     ],
     misc_items: [
       {
-        misc_name: {type:String},
-        misc_rate: {type:Number},
-        misc_quantity: {
+        name: { type: String },
+        rate: { type: Number },
+        quantity: {
           type: Number,
           default: 1,
         },
@@ -73,6 +77,12 @@ export const sofaSchema = new mongoose.Schema(
       type: String, // Flat / Percentage
     },
     discount_on_product: {
+      type: Number,
+    },
+    discount_amount: {
+      type: Number,
+    },
+    total_amount: {
       type: Number,
     },
   },

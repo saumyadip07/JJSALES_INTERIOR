@@ -10,12 +10,13 @@ export const flooringSchema = new mongoose.Schema(
       ref: "Brand", // Assuming you have a Brand master collection
     },
     type: {
-      type: String, // Example: Hardwood, Vinyl, etc.
+      type: mongoose.Schema.Types.ObjectId, // Example: Hardwood, Vinyl, etc.
+      ref: "Type",
     },
-    size_width: {
+    width: {
       type: Number,
     },
-    size_height: {
+    height: {
       type: Number,
     },
     unit: {
@@ -32,24 +33,23 @@ export const flooringSchema = new mongoose.Schema(
       {
         catalog: {
           type: String,
-          
         },
         code: {
-          type:String,
+          type: String,
         },
         photo: {
           type: String,
-        } ,
+        },
         photo_public_id: {
-          type: String
-        }, 
+          type: String,
+        },
       },
     ],
     misc_items: [
       {
-        misc_name: {type: String},
-        misc_rate: {type:Number},
-        misc_quantity: {
+        name: { type: String },
+        rate: { type: Number },
+        quantity: {
           type: Number,
           default: 1,
         },
@@ -66,6 +66,12 @@ export const flooringSchema = new mongoose.Schema(
       type: Number,
     },
     installation_charges: {
+      type: Number,
+    },
+    discount_amount: {
+      type: Number,
+    },
+    total_amount: {
       type: Number,
     },
   },

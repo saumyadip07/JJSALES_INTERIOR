@@ -220,7 +220,7 @@ export const getCustomerBySearch = asyncHandler(async (req, res) => {
       $match: {
         $or: [
           { full_name: { $regex: nameOrphone, $options: "i" } },
-          { phone: nameOrphone },
+          { phone: { $regex: `^${nameOrphone}`, $options: "i" } },
         ],
         isDeleted: false,
       },
