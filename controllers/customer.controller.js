@@ -200,7 +200,7 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
 
 export const getCustomerBySearch = asyncHandler(async (req, res) => {
   const { nameOrphone } = req.params;
-  let limit = 5;
+  let limit = 10;
   // console.log("nameOrphone", nameOrphone);
   if (!nameOrphone) {
     res.status(400);
