@@ -78,10 +78,14 @@ export const getAllCategories = asyncHandler(async (req, res) => {
     }
   ]);
 
+  
+
   if (!categories) {
     res.status(404);
     throw new Error("No categories found");
   }
+
+  categories.sort((a, b) => a.position - b.position);
 
   res.status(200).json({
     success: true,

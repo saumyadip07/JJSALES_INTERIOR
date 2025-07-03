@@ -49,7 +49,7 @@ CategoryItem.discriminator("Chair", chairSchema);
 const roomSchema = new mongoose.Schema(
   {
     room_name: String,
-    categories: [categoryBaseSchema], // Subdocument Discriminators
+    category_data: [categoryBaseSchema], // Subdocument Discriminators
   },
   { _id: false }
 );

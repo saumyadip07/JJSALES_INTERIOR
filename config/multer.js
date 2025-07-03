@@ -5,6 +5,7 @@ const allowedMimeTypes = ["image/jpeg", "image/png", "image/jpg", "image/webp","
 
 // File filter function for type checking
 const fileFilter = (req, file, cb) => {
+  console.log("file", file);
   if (allowedMimeTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
