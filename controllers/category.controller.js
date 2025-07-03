@@ -1,9 +1,11 @@
 // Packages
 import asyncHandler from "express-async-handler";
+import mongoose from "mongoose";
 // Models
 import CategoryModel from "../models/category.model.js";
 // Utils
 import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
+import { mongo } from "mongoose";
 
 // ---------------------------------------------------------------------
 
@@ -54,3 +56,73 @@ export const createCategory = asyncHandler(async (req, res) => {
     data: savedCategory,
   });
 });
+
+
+/**
+ * @desc    Get all categories
+ * @route   GET /api/v1/category/get-all
+ * @access  Public
+ */
+
+export const getAllCategories = asyncHandler(async (req, res) => {
+  const categories = await CategoryModel.aggregate([
+    {
+
+      $project: {
+        _id: 1,
+        name: 1,
+        position: 1,
+        image: 1,
+        image_public_id: 1
+      },
+    }
+  ]);
+
+  if (!categories) {
+    res.status(404);
+    throw new Error("No categories found");
+  }
+
+  res.status(200).json({
+    success: true,
+    data: categories,
+  });
+})
+
+/**
+ * @desc    Get a single category
+ * @route   GET /api/v1/category/:id
+ * @access  Public
+ */
+
+export const getSingleCategory = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  
+  const category = await CategoryModel.aggregate([
+    {
+      $match: {
+        _id: new mongoose.Types.ObjectId(id)
+      }
+    },
+    {
+      $project: {
+        _id: 1,
+        name: 1,
+        position: 1,
+        image: 1,
+        image_public_id: 1
+      },
+    }
+  ])
+
+  if (!category) {
+    res.status(404);
+    throw new Error("Category not found with this idc");
+  }
+
+  res.status(200).json({
+    success: true,
+    data: category,
+  });
+})
