@@ -8,12 +8,13 @@ export const mattressSchema = new mongoose.Schema(
       ref: "Brand",
     },
     model: {
-      type: String,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Type",
     },
-    size_width: {
+    width: {
       type: Number,
     },
-    size_height: {
+    height: {
       type: Number,
     },
     unit: {
@@ -27,34 +28,37 @@ export const mattressSchema = new mongoose.Schema(
     notes: {
       type: String,
     },
-    pharma_name: {
-      type: String,
+    pharma: {
+      name: {
+        type: String,
+      },
+      photo: {
+        type: String,
+      },
+      photo_public_id: {
+        type: String,
+      },
     },
-    pharma_photo: {
-      type: String,
-    },
-    pharma_photo_public_id: {
-      type: String,
-    },
+
     fabrics: [
       {
-        fabric_code: {
+        code: {
           type: String,
         },
-        fabric_name: {
+        name: {
           type: String,
         },
-        fabric_color: {
+        color: {
           type: String,
         },
-        fabric_Qty: {
+        Qty: {
           type: Number,
           default: 1,
         },
-        fabric_photo: {
+        photo: {
           type: String,
         },
-        fabric_photo_public_id: {
+        photo_public_id: {
           type: String,
         },
       },
@@ -73,6 +77,12 @@ export const mattressSchema = new mongoose.Schema(
       type: String,
     },
     discount_on_product: {
+      type: Number,
+    },
+    discount_amount: {
+      type: Number,
+    },
+    total_amount: {
       type: Number,
     },
   },

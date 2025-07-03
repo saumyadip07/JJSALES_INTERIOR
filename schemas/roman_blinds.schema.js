@@ -1,5 +1,5 @@
 //Packages
-import mongoose from "mongoose";
+import mongoose, { mongo } from "mongoose";
 
 // Roman Blinds Fields
 export const romanBlindsSchema = new mongoose.Schema(
@@ -9,12 +9,13 @@ export const romanBlindsSchema = new mongoose.Schema(
       ref: "Brand", // Assuming Brand is a master collection
     },
     style: {
-      type: String,
+      type: mongoose.Schema.Types.ObjectId, // Example: "Plain Fold", "Roller", etc.
+      ref: "Type",
     },
-    size_width: {
+    width: {
       type: Number,
     },
-    size_height: {
+    height: {
       type: Number,
     },
     unit: {
@@ -31,40 +32,51 @@ export const romanBlindsSchema = new mongoose.Schema(
     cloth_unit: {
       type: String, // Example: Meter, Feet, etc.
     },
-    astor_cost: {
+    total_astor: {
       type: Number,
     },
     astor_unit: {
       type: String,
     },
-    channel_cost: {
+    channel_len: {
       type: Number,
     },
+
     channel_unit: {
       type: String,
     },
+    cloth_cost: {
+      type: Number,
+    },
+    astor_cost: {
+      type: Number,
+    },
+    channel_cost: {
+      type: Number,
+    },
+
     notes: {
       type: String,
     },
     fabrics: [
       {
-        fabric_brand: {
+        brand: {
           type: String,
         },
-        fabric_catalog: {
+        catalog: {
           type: String,
         },
-        fabric_code: {
+        code: {
           type: String,
         },
-        fabric_quantity: {
+        quantity: {
           type: Number,
           default: 1,
         },
-        fabric_photo: {
+        photo: {
           type: String,
         },
-        fabric_photo_public_id: {
+        photo_public_id: {
           type: String,
         },
       },
@@ -101,6 +113,12 @@ export const romanBlindsSchema = new mongoose.Schema(
       type: String,
     },
     discount_on_product: {
+      type: Number,
+    },
+    discount_amount: {
+      type: Number,
+    },
+    total_amount: {
       type: Number,
     },
   },

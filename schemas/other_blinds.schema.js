@@ -9,12 +9,13 @@ export const otherBlindsSchema = new mongoose.Schema(
       ref: "Brand", // Assuming you have a Brand master collection
     },
     style: {
-      type: String, // Example: "Plain Fold", "Roller", etc.
+      type: mongoose.Schema.Types.ObjectId, // Example: "Plain Fold", "Roller", etc.
+      ref:"Type",
     },
-    size_width: {
+    width: {
       type: Number,
     },
-    size_height: {
+    height: {
       type: Number,
     },
     unit: {
@@ -33,20 +34,20 @@ export const otherBlindsSchema = new mongoose.Schema(
     },
     fabrics: [
       {
-        fabric_name: {
+        name: {
           type: String,
         },
-        fabric_code: {
+        code: {
           type: String,
         },
-        fabric_quantity: {
+        quantity: {
           type: Number,
           default: 1,
         },
-        fabric_photo: {
+        photo: {
           type: String, // Store Cloudinary URL or any storage URL
         },
-        fabric_photo_public_id: {
+        photo_public_id: {
           type: String, // For easier deletion from Cloudinary if needed
         },
       },
@@ -68,6 +69,12 @@ export const otherBlindsSchema = new mongoose.Schema(
       type: String, // Example: "Flat", "Percentage"
     },
     discount_on_product: {
+      type: Number,
+    },
+    discount_amount: {
+      type: Number,
+    },
+    total_amount: {
       type: Number,
     },
   },

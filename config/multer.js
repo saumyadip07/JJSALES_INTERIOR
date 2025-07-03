@@ -1,7 +1,7 @@
 import multer from "multer";
 
 // Allowed file types
-const allowedMimeTypes = ["image/jpeg", "image/png", "image/jpg", "image/webp"];
+const allowedMimeTypes = ["image/jpeg", "image/png", "image/jpg", "image/webp","image/svg+xml"];
 
 // File filter function for type checking
 const fileFilter = (req, file, cb) => {
@@ -9,7 +9,7 @@ const fileFilter = (req, file, cb) => {
     cb(null, true);
   } else {
     cb(
-      new Error("Invalid file type. Only JPG, JPEG, PNG, and WEBP are allowed.")
+      new Error("Invalid file type. Only JPG, JPEG, PNG, WEBP and SVG files are allowed.")
     );
   }
 };
@@ -17,7 +17,7 @@ const fileFilter = (req, file, cb) => {
 // Multer memory storage
 const storage = multer.memoryStorage();
 
-const upload = multer({
+ const upload = multer({
   storage,
   fileFilter,
   limits: {

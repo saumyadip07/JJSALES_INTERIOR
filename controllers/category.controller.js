@@ -28,6 +28,8 @@ export const createCategory = asyncHandler(async (req, res) => {
     throw new Error("Failed to upload category image to Cloudinary");
   }
 
+ 
+
   const category = new CategoryModel({
     name,
     position,

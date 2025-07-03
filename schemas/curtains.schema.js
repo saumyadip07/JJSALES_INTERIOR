@@ -7,10 +7,10 @@ export const curtainsSchema = new mongoose.Schema(
     style: {
       type: String, // Example: Plain Fold, Box Pleat, etc.
     },
-    size_width: {
+    width: {
       type: Number,
     },
-    size_height: {
+    height: {
       type: Number,
     },
     unit: {
@@ -36,15 +36,15 @@ export const curtainsSchema = new mongoose.Schema(
     },
     fabrics: [
       {
-        fabric_code: { type: String },
-        fabric_name: { type: String },
-        fabric_color: { type: String },
-        fabric_quantity: {
+        code: { type: String },
+        name: { type: String },
+        color: { type: String },
+        quantity: {
           type: Number,
           default: 1,
         },
-        fabric_photo: { type: String },
-        fabric_photo_public_id: { type: String },
+        photo: { type: String },
+        photo_public_id: { type: String },
       },
     ],
     total_cloth: { type: Number },
@@ -77,6 +77,12 @@ export const curtainsSchema = new mongoose.Schema(
       type: String, // Example: Flat, Percentage
     },
     discount_on_product: {
+      type: Number,
+    },
+    discount_amount: {
+      type: Number,
+    },
+    total_amount: {
       type: Number,
     },
   },

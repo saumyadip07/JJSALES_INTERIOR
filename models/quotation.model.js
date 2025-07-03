@@ -14,6 +14,7 @@ import { headBoardSchema } from "../schemas/head_boards.schema.js";
 import { chairSchema } from "../schemas/chair.schema.js";
 
 
+
 // Base Schema for each Category item inside a Room
 const categoryBaseSchema = new mongoose.Schema(
   {
@@ -22,21 +23,9 @@ const categoryBaseSchema = new mongoose.Schema(
       ref: "Category", // Refers to your master CategoryModel
       required: true,
     },
-    category_type: {
-      type: String, // This will come from CategoryModel.name
-      required: true,
-    },
-    category_image: {
-      type: String,
-    },
-    category_image_public_id: {
-      type: String,
-    },
-    position: {
-      type: Number,
-    },
+   
   },
-  { discriminatorKey: "category_type" }
+  { discriminatorKey: "category_id" }
 );
 
 

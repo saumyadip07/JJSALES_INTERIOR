@@ -6,8 +6,7 @@ import mongoose from "mongoose";
 export const sofaSchema = new mongoose.Schema(
   {
     type: {
-      type: mongoose.Schema.Types.ObjectId, // Example: Queen, King, L-shaped etc.
-      ref: "Type",
+      type: String,
     },
     width: {
       type: Number,

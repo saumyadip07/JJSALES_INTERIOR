@@ -98,7 +98,7 @@ export const addCustomer = asyncHandler(async (req, res) => {
   // }
 
   // Create a new customer
-  const newCustomer = await CustomerModel.create({
+  let newCustomer = await CustomerModel.create({
     full_name: full_name,
     email: email,
     phone: phone,
@@ -126,6 +126,11 @@ export const addCustomer = asyncHandler(async (req, res) => {
     throw new Error("Failed to add customer");
   }
 
+  //step : not to send password in response
+
+  newCustomer = await CustomerModel.findById(newCustomer._id).select(
+    "-password"
+  );
   res.status(200).json({
     success: true,
     message: "Customer added successfully",
@@ -230,6 +235,7 @@ export const getCustomerBySearch = asyncHandler(async (req, res) => {
         _id: 1,
         full_name: 1,
         phone: 1,
+        reference: 1,
         address: 1,
       },
     },
