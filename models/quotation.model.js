@@ -1,7 +1,8 @@
-//Packages
+
+
 import mongoose from "mongoose";
 
-//import subschemas
+// Import subschemas
 import { mattressSchema } from "../schemas/mattress.schema.js";
 import { romanBlindsSchema } from "../schemas/roman_blinds.schema.js";
 import { otherBlindsSchema } from "../schemas/other_blinds.schema.js";
@@ -13,66 +14,70 @@ import { panelsSchema } from "../schemas/panels.schema.js";
 import { headBoardSchema } from "../schemas/head_boards.schema.js";
 import { chairSchema } from "../schemas/chair.schema.js";
 
-
-
-// Base Schema for each Category item inside a Room
+// Step 1: Define base embedded schema
 const categoryBaseSchema = new mongoose.Schema(
   {
     category_id: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Category", // Refers to your master CategoryModel
+      ref: "Category",
       required: true,
     },
-   
+    category_type: {
+      type: String,
+      required: true,
+    },
   },
-  { discriminatorKey: "category_id" }
+  {
+    _id: false,
+    discriminatorKey: "category_type",
+  }
 );
 
+// Step 2: Create category_data array wrapper
+const categoryDataArray = [categoryBaseSchema];
 
-// Temporary Model for applying discriminators
-const CategoryItem = mongoose.model("CategoryItem", categoryBaseSchema);
-
-CategoryItem.discriminator("Mattress", mattressSchema);
-CategoryItem.discriminator("Roman Blinds", romanBlindsSchema);
-CategoryItem.discriminator("Other Blinds", otherBlindsSchema)
-CategoryItem.discriminator("Curtains", curtainsSchema);
-CategoryItem.discriminator("Flooring", flooringSchema);
-CategoryItem.discriminator("Sofa", sofaSchema);
-CategoryItem.discriminator("Wallpaper", wallpaperSchema);
-CategoryItem.discriminator("Panels", panelsSchema);
-CategoryItem.discriminator("Head Boards", headBoardSchema);
-CategoryItem.discriminator("Chair", chairSchema);
-
-
-
-// ----- Room Schema -----
+// Step 3: Room Schema
 const roomSchema = new mongoose.Schema(
   {
-    room_name: String,
-    category_data: [categoryBaseSchema], // Subdocument Discriminators
+    room_name: { type: String, required: true },
+    category_data: categoryDataArray,
   },
   { _id: false }
 );
 
-// ----- Final Quotation Schema -----
+// Step 4: Main quotation schema
 const quotationSchema = new mongoose.Schema(
   {
     customer_id: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Customer",
-      // required: true,
+      required: true,
     },
-    reference_no: {type: String},
-    delivery_date: {type:Date},
-    delivery_address: {type:String},
-    contact_person_name: {type:String},
-    contact_Phone: {type:String},
-    rooms: {
-      type: [roomSchema],
-    },
+    reference_no: String,
+    delivery_date: Date,
+    delivery_address: String,
+    contact_person_name: String,
+    contact_phone: String,
+    rooms: [roomSchema],
   },
   { timestamps: true }
 );
+
+// Step 5: Register discriminators directly on embedded array
+const categoryDataPath = quotationSchema
+  .path("rooms")
+  .schema.path("category_data");
+
+categoryDataPath.discriminator("Mattress", mattressSchema);
+categoryDataPath.discriminator("Roman Blinds", romanBlindsSchema);
+categoryDataPath.discriminator("Other Blinds", otherBlindsSchema);
+categoryDataPath.discriminator("Curtains", curtainsSchema);
+categoryDataPath.discriminator("Flooring", flooringSchema);
+categoryDataPath.discriminator("Sofa", sofaSchema);
+categoryDataPath.discriminator("Wallpaper", wallpaperSchema);
+categoryDataPath.discriminator("Panels", panelsSchema);
+categoryDataPath.discriminator("Head Boards", headBoardSchema);
+categoryDataPath.discriminator("Chair", chairSchema);
 
 const QuotationModel = mongoose.model("Quotation", quotationSchema);
 export default QuotationModel;
