@@ -17,6 +17,7 @@ import { mongo } from "mongoose";
 export const createCategory = asyncHandler(async (req, res) => {
   const { name, position } = req.body;
 
+  console.log(req.file);
   if (!req.file) {
     res.status(400);
     throw new Error("Category image file is required");

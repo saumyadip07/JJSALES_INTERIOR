@@ -4,6 +4,7 @@ import asyncHandler from "express-async-handler";
 //Models
 import TypeModel from "../models/type.model.js";
 import BrandModel from "../models/brand.model.js";
+import mongoose from "mongoose";
 
 
 
@@ -32,5 +33,87 @@ export const createType = asyncHandler(async (req, res) => {
     success: true,
     message: "Type created successfully",
     data: newType,
+  });
+})
+
+
+/**
+ * @desc    Get all types
+ * @route   GET /api/v1/type/get-all
+ * @access  Public
+ */
+
+export const getAllTypes = asyncHandler(async (req, res) => {
+  console.log("first")
+  const types = await TypeModel.aggregate([
+    
+    {
+      $lookup: {
+        from: "brands",
+        localField: "brand",
+        foreignField: "_id",
+        as: "brand",
+      },
+    },
+    {
+      $unwind: "$brand",
+    },
+    {
+      $project: {
+        _id: 1,
+        name: 1,
+        brand: {
+          _id: 1,
+          name: 1,
+        },
+      },
+    }
+  ]);
+
+  // console.log("types", types);
+
+  if(!types || types.length === 0) {
+    res.status(400);
+    throw new Error("Failed to get types");
+  }
+  res.status(200).json({
+    success: true,
+    message: "Types fetched successfully",
+    data: types,
+  });
+})
+
+
+/**
+ * @desc    Get type by BrandId
+ * @route   GET /api/v1/type/get/:id
+ * @access  Public
+ */
+
+export const getTypeByBrandId = asyncHandler(async (req, res) => {
+  const { brandId } = req.params;
+//  console.log("brandId", brandId)
+  const types= await TypeModel.aggregate([
+    {
+      $match: {
+        brand: new mongoose.Types.ObjectId(brandId),
+      },
+    },
+    {
+      $project: {
+        _id: 1,
+        name: 1,
+      },
+    }
+  ])
+
+  if(!types || types.length === 0) {
+    res.status(400);
+    throw new Error("Failed to get types");
+  }
+  res.status(200).json({
+    success: true,
+    message: "Types fetched successfully",
+    data: types,
   });
 })

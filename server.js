@@ -6,7 +6,7 @@ import errorHandler from "./middlewares/errorHandler.js";
 import path from "path";
 import { fileURLToPath } from "url";
 import cookieParser from "cookie-parser";
-
+import multer from "multer";
 dotenv.config();
 
 const app = express();
@@ -27,6 +27,8 @@ app.use(express.urlencoded({ extended: true }));
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+
 
 //routes
 import authRouter from "./routes/auth.routes.js";
@@ -50,6 +52,21 @@ app.use("/api/v1/quotation", quotationRouter);
 app.use(errorHandler);
 
 //Test route
+const upload = multer({ storage: multer.memoryStorage() });
+
+app.post(
+  "/upload-test",
+  upload.fields([
+    { name: "pharma_photo", maxCount: 1 },
+    { name: "fabrics_0_photo", maxCount: 1 },
+    { name: "fabrics_1_photo", maxCount: 1 },
+  ]),
+  (req, res) => {
+    console.log("✅ req.files:", req.files);
+    console.log("✅ req.body:", req.body);
+    res.json({ success: true, files: req.files });
+  }
+);
 
 app.get("/", (req, res) => {
   res.send(

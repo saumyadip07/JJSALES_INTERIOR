@@ -9,7 +9,7 @@ import { validateRequest } from "../middlewares/validator.js";
 import { isAuthenticated, isEmployee } from "../middlewares/auth.middleware.js";
 
 //controller
-import { createBrand } from "../controllers/brand.controller.js";
+import { createBrand, getAllBrands } from "../controllers/brand.controller.js";
 
 //Routes
 const router = express.Router();
@@ -26,5 +26,13 @@ router.post("/create",
   validateRequest(createBrandValidator),
   createBrand
 );
+
+//GET
+// get all brands
+router.get("/get-all",
+  isAuthenticated,
+  isEmployee,
+  getAllBrands
+)
 
 export default router;
