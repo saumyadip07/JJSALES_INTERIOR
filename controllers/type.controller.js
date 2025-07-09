@@ -86,7 +86,7 @@ export const getAllTypes = asyncHandler(async (req, res) => {
 
 /**
  * @desc    Get type by BrandId
- * @route   GET /api/v1/type/get/:id
+ * @route   GET /api/v1/type/get-by-brand/:brandId,
  * @access  Public
  */
 
