@@ -1,29 +1,57 @@
+//packages
 import express from "express";
+
+//controllers
 import { createOrUpdateQuotation } from "../controllers/quotation.controller.js";
+
+//config
 import upload from "../config/multer.js";
 
+//middlewares
+import { isAuthenticated, isEmployee } from "../middlewares/auth.middleware.js";
+
+//routes
 const router = express.Router();
+
+// create or update quotation
+// Dynamic field generation
+const fabricPhotoFields = Array.from({ length: 10 }).map((_, i) => ({
+  name: `fabrics_${i}_photo`,
+  maxCount: 1,
+}));
+
+const catalogsPhotoFields = Array.from({ length: 10 }).map((_, i) => ({
+  name: `catalogs_${i}_photo`,
+  maxCount: 1,
+}));
+
+const productsPhotoFields = Array.from({ length: 10 }).map((_, i) => ({
+  name: `products_${i}_photo`,
+  maxCount: 1,
+}));
+
+// Add any static fields like 'pharma_photo'
+const uploadFields = [
+  { name: "pharma_photo", maxCount: 1 },
+  { name: "design_photo", maxCount: 1 },
+  { name: "sofa_photo", maxCount: 1 },
+  ...fabricPhotoFields,
+  ...catalogsPhotoFields,
+  ...productsPhotoFields,
+];
 
 router.post(
   "/create",
-
-  upload.fields([
-    { name: "pharma_photo", maxCount: 1 }, // For Mattress
-
-    // General array photo fields for any schema:
-    { name: "fabrics_0_photo", maxCount: 1 }, // For Mattress.fabrics[0].photo
-    { name: "fabrics_1_photo", maxCount: 1 }, // For Mattress.fabrics[1].photo
-    { name: "fabrics_2_photo", maxCount: 1 }, // Add more as needed for max items in array
-  ]),
-
-
+  isAuthenticated,
+  isEmployee,
+  upload.fields(uploadFields), // 👈 Dynamic fields used here
   (req, res, next) => {
     console.log("Incoming Files:", req.files);
     console.log("Incoming Body:", req.body);
     next();
   },
-
   createOrUpdateQuotation
 );
+
 
 export default router;
