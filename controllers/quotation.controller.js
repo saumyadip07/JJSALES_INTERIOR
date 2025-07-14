@@ -398,6 +398,10 @@ export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
   // If `room_name` or `category_id` are not provided, we just save the quotation
   // with only the customer_id and other top-level fields.
   if (room_name && category_id && category_data) {
+    if(!room_name){
+      res.status(400);
+      throw new Error("Missing required field: room_name.");
+    }
     const categoryMaster = await CategoryModel.findById(category_id);
     if (!categoryMaster) {
       res.status(400);

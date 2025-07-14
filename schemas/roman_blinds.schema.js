@@ -122,5 +122,5 @@ export const romanBlindsSchema = new mongoose.Schema(
       type: Number,
     },
   },
-  { _id: false }
+  { _id: true }
 );

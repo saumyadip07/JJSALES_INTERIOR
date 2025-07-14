@@ -87,6 +87,6 @@ export const mattressSchema = new mongoose.Schema(
     },
   },
   {
-    _id: false,
+    _id: true,
   }
 );

@@ -83,5 +83,5 @@ export const panelsSchema = new mongoose.Schema(
       type: Number,
     },
   },
-  { _id: false }
+  { _id: true }
 );

@@ -78,5 +78,5 @@ export const otherBlindsSchema = new mongoose.Schema(
       type: Number,
     },
   },
-  { _id: false } // Important for embedding inside parent array like "categories"
+  { _id: true } // Important for embedding inside parent array like "categories"
 );

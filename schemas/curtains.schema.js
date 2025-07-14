@@ -86,5 +86,5 @@ export const curtainsSchema = new mongoose.Schema(
       type: Number,
     },
   },
-  { _id: false }
+  { _id: true }
 );
