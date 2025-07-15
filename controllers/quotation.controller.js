@@ -358,13 +358,13 @@ export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
   }
 
   // Ensure category_data is parsed JSON ONLY IF IT EXISTS
-  if (category_data && typeof category_data === "string") {
+  if (category_data && typeof category_data === "string") { 
     try {
       category_data = JSON.parse(category_data);
     } catch (e) {
       res.status(400);
       throw new Error(
-        "Invalid category_data JSON format. Please ensure it's a valid JSON string."
+        "Invalid category_data JSON format. Please ensure it's a valid JSON string.",
       );
     }
   }
