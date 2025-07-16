@@ -290,7 +290,10 @@
 import asyncHandler from "express-async-handler";
 import QuotationModel from "../models/quotation.model.js";
 import CategoryModel from "../models/category.model.js";
-import { uploadToCloudinary, deleteFromCloudinary } from "../utils/uploadToCloudinary.js";
+import {
+  uploadToCloudinary,
+  deleteFromCloudinary,
+} from "../utils/uploadToCloudinary.js";
 
 // Helper function for photo upload (keep this as is from your original code)
 async function handlePhotoUpload(file, folderName) {
@@ -308,7 +311,7 @@ async function handlePhotoUpload(file, folderName) {
         );
         throw new Error("Cloudinary upload failed: Missing secure_url.");
       }
-   
+
       return {
         url: uploadResult.secure_url,
         public_id: uploadResult.public_id,
@@ -329,7 +332,6 @@ async function handlePhotoUpload(file, folderName) {
 }
 
 export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
-
   let {
     quotation_id,
     customer_id,
@@ -350,13 +352,13 @@ export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
   }
 
   // Ensure category_data is parsed JSON ONLY IF IT EXISTS
-  if (category_data && typeof category_data === "string") { 
+  if (category_data && typeof category_data === "string") {
     try {
       category_data = JSON.parse(category_data);
     } catch (e) {
       res.status(400);
       throw new Error(
-        "Invalid category_data JSON format. Please ensure it's a valid JSON string.",
+        "Invalid category_data JSON format. Please ensure it's a valid JSON string."
       );
     }
   }
@@ -390,7 +392,7 @@ export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
   // If `room_name` or `category_id` are not provided, we just save the quotation
   // with only the customer_id and other top-level fields.
   if (room_name && category_id && category_data) {
-    if(!room_name){
+    if (!room_name) {
       res.status(400);
       throw new Error("Missing required field: room_name.");
     }
@@ -435,7 +437,7 @@ export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
 
     // --- DYNAMIC FILE UPLOAD HANDLING ---
     const uploadedFiles = req.files; // All files uploaded by Multer
-    
+
     // Get the actual schema definition for the current category type
     const currentCategorySchema = discriminatorModel.schema;
 
@@ -456,8 +458,6 @@ export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
         const fullLoggingPath = currentPathPrefix
           ? `${currentPathPrefix}.${fieldNameInSchema}`
           : fieldNameInSchema;
-
-     
 
         // --- MODIFIED LOGIC FOR HANDLING PHOTO FIELDS ---
         // This condition checks if the current schemaPath points to a 'String' field that is meant to store a photo URL.
@@ -480,7 +480,6 @@ export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
             // It converts "pharma.photo" to "pharma_photo"
             multerFileKey = fieldNameInSchema.replace(/\./g, "_");
           }
-
 
           if (
             uploadedFiles?.[multerFileKey] &&
@@ -598,15 +597,11 @@ export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
   });
 });
 
-
-
 /*
 @desc update each object of category_data
 @route PUT /quotation/update/:customerid/:quotationid/:roomname/:categorydataid
 @access Private
 */
-
-
 
 // export const updateCategoryDataInQuotation = asyncHandler(async (req, res) => {
 //   const {
@@ -617,7 +612,7 @@ export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
 //   }
 //   = req.params;
 //   const {
-   
+
 //     category_data, // this should be a string (JSON)
 //   } = req.body;
 
@@ -770,7 +765,6 @@ export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
 //     }
 //   };
 
-
 //   // ✅ Update simple fields
 //   if (category_data) {
 //     let parsedData;
@@ -798,125 +792,424 @@ export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
 //   });
 // });
 
+//------------------------------------------------------------------------------
 
+// export const updateCategoryDataInQuotation = asyncHandler(async (req, res) => {
+//   const { quotation_id, customer_id, room_name, category_data_id } = req.params;
+//   const { category_data } = req.body;
+
+//   if (!quotation_id || !customer_id || !room_name || !category_data_id) {
+//     res.status(400);
+//     throw new Error(
+//       "Missing required fields: quotation_id, customer_id, room_name, category_data_id"
+//     );
+//   }
+
+//   let parsedCategoryData;
+//   try {
+//     parsedCategoryData =
+//       typeof category_data === "string"
+//         ? JSON.parse(category_data)
+//         : category_data;
+//   } catch (e) {
+//     res.status(400);
+//     throw new Error("Invalid category_data JSON format.");
+//   }
+
+//   const quotation = await QuotationModel.findById(quotation_id);
+//   if (!quotation || quotation.customer_id.toString() !== customer_id) {
+//     res.status(404);
+//     throw new Error("Quotation not found or customer_id mismatch.");
+//   }
+
+//   const room = quotation.rooms.find((r) => r.room_name === room_name);
+//   if (!room) {
+//     res.status(404);
+//     throw new Error("Room not found in quotation.");
+//   }
+
+//   const categoryItem = room.category_data.id(category_data_id);
+//   if (!categoryItem) {
+//     res.status(404);
+//     throw new Error("Category data not found in room.");
+//   }
+
+//   const category_type = categoryItem.category_type;
+//   const categoryMaster = await CategoryModel.findOne({ name: category_type });
+//   if (!categoryMaster) {
+//     res.status(400);
+//     throw new Error("Invalid category_type.");
+//   }
+
+//   const categoryDataPath = QuotationModel.schema
+//     .path("rooms")
+//     .schema.path("category_data");
+//   const discriminatorModel =
+//     categoryDataPath.caster.discriminators?.[category_type];
+//   if (!discriminatorModel) {
+//     res.status(400);
+//     throw new Error("Discriminator schema not found for category_type.");
+//   }
+
+//   const uploadedFiles = req.files;
+
+//   const processPhotos = async (targetObj, schema, prefix = "") => {
+//     // Iterate over all paths defined in the schema
+//     for (const key in schema.paths) {
+//       const schemaPath = schema.paths[key];
+//       const fullPath = prefix ? `${prefix}.${key}` : key;
+
+//       // ✅ 1. Corrected Condition: Find any key ending with "photo"
+//       if (schemaPath.instance === "String" && key.endsWith("photo")) {
+//         // ✅ 2. Dynamic multerKey: Uses the actual field key (e.g., 'pharma_photo')
+//         const multerKey = prefix ? `${prefix.replace(/\./g, "_")}_${key}` : key;
+
+//         if (uploadedFiles?.[multerKey]?.[0]) {
+//           // ✅ 3. Dynamic Public ID Field: Looks for 'pharma_photo_public_id', etc.
+//           const oldPublicId = targetObj[`${key}_public_id`];
+//           if (oldPublicId) {
+//             try {
+//               await deleteFromCloudinary(oldPublicId);
+//             } catch (err) {
+//               console.warn(
+//                 `Failed to delete old photo: ${oldPublicId}`,
+//                 err.message
+//               );
+//             }
+//           }
+
+//           const uploadResult = await uploadToCloudinary(
+//             uploadedFiles[multerKey][0].buffer,
+//             `quotation/${multerKey}`
+//           );
+
+//           // ✅ 4. Dynamic Property Update: Updates the correct fields
+//           targetObj[key] = uploadResult.secure_url;
+//           targetObj[`${key}_public_id`] = uploadResult.public_id;
+//         }
+//       } else if (schemaPath.instance === "Array" && schemaPath.caster?.schema) {
+//         // This part for arrays is correct and remains the same
+//         const arrayData = targetObj[key];
+//         if (Array.isArray(arrayData)) {
+//           for (let i = 0; i < arrayData.length; i++) {
+//             await processPhotos(
+//               arrayData[i],
+//               schemaPath.caster.schema,
+//               `${fullPath}_${i}`
+//             );
+//           }
+//         }
+//       } else if (schemaPath.instance === "Embedded" && schemaPath.schema) {
+//         // This part for nested objects is correct and remains the same
+//         targetObj[key] = targetObj[key] || {};
+//         await processPhotos(targetObj[key], schemaPath.schema, fullPath);
+//       }
+//     }
+//   };
+
+//   // Place this BEFORE the processPhotos call
+//   if (parsedCategoryData) {
+//     for (const [key, value] of Object.entries(parsedCategoryData)) {
+//       // This allows you to update any field via JSON,
+//       // including clearing a photo by sending { "pharma_photo": null }
+//       categoryItem[key] = value;
+//     }
+//   }
+
+//   await processPhotos(categoryItem, discriminatorModel.schema);
+
+//   await quotation.save();
+
+//   res.status(200).json({
+//     success: true,
+//     message: "Category data updated successfully",
+//     quotation_id: quotation._id,
+//   });
+// });
+
+
+
+//--------------------------------------------------------------
+
+
+
+
+// Helper function to handle photo uploads and deletions
+async function handlePhotoUploadToUpdate(file, folderName, oldPublicId = null) {
+    if (file && file.buffer) {
+        if (oldPublicId) {
+            console.log(`[handlePhotoUpload] Attempting to delete old file: ${oldPublicId}`);
+            try {
+                // deleteFromCloudinary is expected to throw on error, so we just catch it here
+                await deleteFromCloudinary(oldPublicId);
+                console.log(`[handlePhotoUpload] Old file ${oldPublicId} deleted successfully.`);
+            } catch (deleteError) {
+                // The error was: "Cannot read properties of undefined (reading 'success')"
+                // This fix prevents trying to read 'success' when deleteFromCloudinary throws an error.
+                console.warn(`[handlePhotoUpload] Failed to delete old photo: ${oldPublicId}. Error: ${deleteError.message}. Proceeding with new upload.`);
+            }
+        }
+
+        console.log(`[handlePhotoUpload] Uploading new file to Cloudinary folder: ${folderName}`);
+        const uploadResult = await uploadToCloudinary(file.buffer, folderName);
+
+        if (!uploadResult || !uploadResult.secure_url) {
+            console.error(`[handlePhotoUpload] Cloudinary upload failed: Missing secure_url for file ${file.originalname}`);
+            throw new Error(`Cloudinary upload failed for ${file.originalname}.`);
+        }
+        console.log(`[handlePhotoUpload] New file uploaded: URL=${uploadResult.secure_url}, PublicID=${uploadResult.public_id}`);
+        return {
+            url: uploadResult.secure_url,
+            public_id: uploadResult.public_id,
+        };
+    }
+    console.log("[handlePhotoUpload] No new file or buffer provided for upload.");
+    return null; // No new file to upload
+}
+
+// Recursive function to process photo fields within the schema structure
+// Recursive function to process photo fields within the schema structure
+const processPhotos = async (
+    targetObj, // The Mongoose subdocument (e.g., categoryItem, categoryItem.pharma, categoryItem.fabrics[0])
+    schema, // The Mongoose schema for the targetObj
+    currentPathPrefix = "", // The string prefix for Multer field names (e.g., "pharma", "fabrics_0")
+    uploadedFiles // The req.files object from Multer
+) => {
+    console.log(`[processPhotos] START Processing Level: currentPathPrefix = "${currentPathPrefix}"`);
+    // Ensure targetObj is not null/undefined to prevent errors when recursing into non-existent paths
+    if (!targetObj) {
+        console.warn(`[processPhotos] Target object is null/undefined at prefix: ${currentPathPrefix}. Skipping processing for this path.`);
+        return;
+    }
+    // console.log(`[processPhotos] Target Object Keys: ${Object.keys(targetObj)}`); // Removed for brevity, use for deeper debug if needed
+
+    for (const key in schema.paths) {
+        const schemaPath = schema.paths[key];
+        const fieldNameInSchema = schemaPath.path; // The actual field name in the Mongoose schema (e.g., 'photo', 'pharma', 'pharma.photo')
+        const fullLoggingPath = currentPathPrefix ? `${currentPathPrefix}.${fieldNameInSchema}` : fieldNameInSchema;
+
+        console.log(`[processPhotos] Checking field (Schema Path: "${fullLoggingPath}") (Mongoose Instance: ${schemaPath.instance})`);
+
+        // --- Handle 'photo' fields directly ---
+        // We look for any string field in the schema that ends with 'photo'
+        if (schemaPath.instance === "String" && fieldNameInSchema.endsWith("photo")) {
+            // *** IMPORTANT FIX: REVERTED multerFileKey LOGIC ***
+            // This logic correctly combines currentPathPrefix with fieldNameInSchema
+            // to match Multer's flattened naming convention (e.g., fabrics_0_photo).
+            let multerFileKey;
+            if (currentPathPrefix) {
+                // If there's a prefix (meaning we are in a nested object or array item),
+                // combine it with the fieldNameInSchema. Both parts should have dots replaced by underscores.
+                // Example: currentPathPrefix="fabrics_0", fieldNameInSchema="photo" => "fabrics_0_photo"
+                // Example: currentPathPrefix="pharma", fieldNameInSchema="photo" => "pharma_photo"
+                multerFileKey = `${currentPathPrefix.replace(/\./g, "_")}_${fieldNameInSchema.replace(/\./g, "_")}`;
+            } else {
+                // If there's no prefix (top-level field), just use the fieldNameInSchema,
+                // converting any dots to underscores.
+                // Example: fieldNameInSchema="design_photo" => "design_photo"
+                // (Note: In your mattress schema, pharma.photo is nested, so this 'else' block
+                // might not be hit for pharma.photo if it's always reached via recursion.)
+                multerFileKey = fieldNameInSchema.replace(/\./g, "_");
+            }
+            // *** END IMPORTANT FIX ***
+
+            console.log(`[processPhotos] Potential photo field found: "${fullLoggingPath}". Calculated Multer Key: "${multerFileKey}"`);
+            
+            // Check if a new file for this specific key exists in req.files
+            const newFile = uploadedFiles?.[multerFileKey]?.[0]; 
+            console.log(`[processPhotos] New file for Multer Key '${multerFileKey}': ${newFile ? 'FOUND' : 'NOT FOUND'}`);
+
+            if (newFile) {
+                const oldPublicId = targetObj[`${fieldNameInSchema}_public_id`]; // Get existing public_id from the subdocument
+
+                try {
+                    const photoUploadResult = await handlePhotoUploadToUpdate(
+                        newFile,
+                        // Determine folder dynamically based on the document's category_type
+                        // And include the path prefix for better organization
+                        `quotation/${
+                            targetObj.category_type
+                                ? targetObj.category_type.toLowerCase()
+                                : "general"
+                        }/${currentPathPrefix || "root"}_photos`,
+                        oldPublicId // Pass oldPublicId for deletion before new upload
+                    );
+
+                    if (photoUploadResult) {
+                        // Use .set() for proper Mongoose change tracking on subdocuments
+                        targetObj.set(fieldNameInSchema, photoUploadResult.url);
+                        targetObj.set(`${fieldNameInSchema}_public_id`, photoUploadResult.public_id);
+                        console.log(`[processPhotos] UPLOAD SUCCESS! Updated ${fullLoggingPath}. New URL: ${photoUploadResult.url}`);
+                    } else {
+                        console.log(`[processPhotos] UPLOAD FAILED for ${fullLoggingPath}: photoUploadResult is null.`);
+                    }
+                } catch (error) {
+                    console.error(`[processPhotos] ERROR during handlePhotoUpload for ${fullLoggingPath}:`, error.message);
+                    throw error; // Re-throw to stop the transaction if an upload fails critically
+                }
+            } else {
+                console.log(`[processPhotos] No new file found in req.files for key: ${multerFileKey}. Keeping existing photo or leaving null for ${fullLoggingPath}.`);
+            }
+        }
+        // --- Handle Array fields (recursive call for each item) ---
+        else if (schemaPath.instance === "Array" && schemaPath.caster && schemaPath.caster.schema) {
+            console.log(`[processPhotos] Found Array field: "${fullLoggingPath}"`);
+            const arraySubSchema = schemaPath.caster.schema;
+            const arrayData = targetObj[fieldNameInSchema]; // The actual array instance from the document
+
+            if (arrayData && Array.isArray(arrayData)) {
+                for (let i = 0; i < arrayData.length; i++) {
+                    console.log(`[processPhotos] Recursing into array item: ${fullLoggingPath}[${i}]`);
+                    await processPhotos(
+                        arrayData[i], // The individual item in the array
+                        arraySubSchema,
+                        `${currentPathPrefix ? `${currentPathPrefix}_` : ''}${fieldNameInSchema}_${i}`, // e.g., "fabrics_0", "fabrics_1"
+                        uploadedFiles
+                    );
+                }
+            } else {
+                console.log(`[processPhotos] Array data for ${fullLoggingPath} is missing or not an array.`);
+            }
+        }
+        // --- Handle Nested Objects (Embedded documents - recursive call) ---
+        else if (schemaPath.instance === "Embedded" && schemaPath.schema) {
+            console.log(`[processPhotos] Found Embedded Object field: "${fullLoggingPath}"`);
+            // Ensure the nested object exists in targetObj before trying to process it.
+            // For updates, it should exist if there was an old file or data.
+            targetObj[fieldNameInSchema] = targetObj[fieldNameInSchema] || {};
+            await processPhotos(
+                targetObj[fieldNameInSchema],
+                schemaPath.schema,
+                `${currentPathPrefix ? `${currentPathPrefix}_` : ''}${fieldNameInSchema}`, // e.g., "pharma"
+                uploadedFiles
+            );
+        }
+    }
+    console.log(`[processPhotos] END Processing Level: currentPathPrefix = "${currentPathPrefix}"`);
+};
 
 
 export const updateCategoryDataInQuotation = asyncHandler(async (req, res) => {
-  const {
-    quotation_id,
-    customer_id,
-    room_name,
-    category_data_id,
-  } = req.params;
-  const {
-    
-    category_data,
-  } = req.body;
+    const { quotation_id, customer_id, room_name, category_data_id } = req.params;
+    const { category_data } = req.body; 
+    const uploadedFiles = req.files;
 
-  if (!quotation_id || !customer_id || !room_name || !category_data_id) {
-    res.status(400);
-    throw new Error(
-      "Missing required fields: quotation_id, customer_id, room_name, category_data_id"
-    );
-  }
+    console.log(`--- START updateCategoryDataInQuotation Controller ---`);
+    console.log(`Updating category data for:
+      Quotation ID: ${quotation_id}
+      Customer ID: ${customer_id}
+      Room Name: ${room_name}
+      Category Data ID: ${category_data_id}`);
+    console.log("Incoming Request Body (excluding files):", req.body);
+    console.log("Incoming Files (from Multer):", uploadedFiles);
 
-  let parsedCategoryData;
-  try {
-    parsedCategoryData =
-      typeof category_data === "string"
-        ? JSON.parse(category_data)
-        : category_data;
-  } catch (e) {
-    res.status(400);
-    throw new Error("Invalid category_data JSON format.");
-  }
 
-  const quotation = await QuotationModel.findById(quotation_id);
-  if (!quotation || quotation.customer_id.toString() !== customer_id) {
-    res.status(404);
-    throw new Error("Quotation not found or customer_id mismatch.");
-  }
-
-  const room = quotation.rooms.find((r) => r.room_name === room_name);
-  if (!room) {
-    res.status(404);
-    throw new Error("Room not found in quotation.");
-  }
-
-  const categoryItem = room.category_data.id(category_data_id);
-  if (!categoryItem) {
-    res.status(404);
-    throw new Error("Category data not found in room.");
-  }
-
-  const category_type = categoryItem.category_type;
-  const categoryMaster = await CategoryModel.findOne({ name: category_type });
-  if (!categoryMaster) {
-    res.status(400);
-    throw new Error("Invalid category_type.");
-  }
-
-  const categoryDataPath = QuotationModel.schema
-    .path("rooms")
-    .schema.path("category_data");
-  const discriminatorModel =
-    categoryDataPath.caster.discriminators?.[category_type];
-  if (!discriminatorModel) {
-    res.status(400);
-    throw new Error("Discriminator schema not found for category_type.");
-  }
-
-  const uploadedFiles = req.files;
-
-  const processPhotos = async (targetObj, schema, prefix = "") => {
-    for (const key in schema.paths) {
-      const schemaPath = schema.paths[key];
-      const fullPath = prefix ? `${prefix}.${key}` : key;
-
-      if (schemaPath.instance === "String" && key === "photo") {
-        const multerKey = prefix.replace(/\./g, "_") + "_photo";
-        if (uploadedFiles?.[multerKey]?.[0]) {
-          const oldPublicId = targetObj.photo_public_id;
-          if (oldPublicId) await deleteFromCloudinary(oldPublicId);
-          const uploadResult = await uploadToCloudinary(
-            uploadedFiles[multerKey][0].buffer,
-            `quotation/${multerKey}`
-          );
-          targetObj.photo = uploadResult.secure_url;
-          targetObj.photo_public_id = uploadResult.public_id;
-        }
-      } else if (schemaPath.instance === "Array" && schemaPath.caster?.schema) {
-        const arrayData = targetObj[key];
-        if (Array.isArray(arrayData)) {
-          for (let i = 0; i < arrayData.length; i++) {
-            await processPhotos(
-              arrayData[i],
-              schemaPath.caster.schema,
-              `${fullPath}_${i}`
-            );
-          }
-        }
-      } else if (schemaPath.instance === "Embedded" && schemaPath.schema) {
-        targetObj[key] = targetObj[key] || {};
-        await processPhotos(targetObj[key], schemaPath.schema, fullPath);
-      }
+    if (!quotation_id || !customer_id || !room_name || !category_data_id) {
+        res.status(400);
+        throw new Error("Missing required URL parameters.");
     }
-  };
 
-  await processPhotos(categoryItem, discriminatorModel.schema);
-
-  // Update non-photo fields
-  for (const [key, value] of Object.entries(parsedCategoryData)) {
-    if (key !== "photo" && key !== "photo_public_id") {
-      categoryItem[key] = value;
+    const quotation = await QuotationModel.findById(quotation_id);
+    if (!quotation) {
+        res.status(404);
+        throw new Error("Quotation not found.");
     }
-  }
 
-  await quotation.save();
+    if (quotation.customer_id.toString() !== customer_id.toString()) {
+        res.status(403);
+        throw new Error("Customer ID mismatch: Not authorized to update this quotation.");
+    }
 
-  res.status(200).json({
-    success: true,
-    message: "Category data updated successfully",
-    quotation_id: quotation._id,
-  });
+    const room = quotation.rooms.find((r) => r.room_name === room_name);
+    if (!room) {
+        res.status(404);
+        throw new Error(`Room '${room_name}' not found in this quotation.`);
+    }
+
+    const categoryItem = room.category_data.id(category_data_id);
+    if (!categoryItem) {
+        res.status(404);
+        throw new Error(`Category data object with ID '${category_data_id}' not found in room '${room_name}'.`);
+    }
+
+    const category_type = categoryItem.category_type;
+    if (!category_type) {
+        res.status(500);
+        throw new Error("Category type not found on the category data subdocument. Cannot determine schema.");
+    }
+
+    const categoryMaster = await CategoryModel.findOne({ name: category_type });
+    if (!categoryMaster) {
+        res.status(400);
+        throw new Error(`Invalid category_type '${category_type}'. Category not recognized in master list.`);
+    }
+
+    const categoryDataPath = QuotationModel.schema.path("rooms").schema.path("category_data");
+    const discriminatorModel = categoryDataPath.caster.discriminators?.[category_type];
+
+    if (!discriminatorModel) {
+        res.status(400);
+        throw new Error(`Discriminator schema not found for category_type: "${category_type}". Please check your model definitions.`);
+    }
+
+    const currentCategorySchema = discriminatorModel.schema;
+
+
+    if (category_data) {
+        let parsedData;
+        try {
+            parsedData = typeof category_data === "string" ? JSON.parse(category_data) : category_data;
+            console.log("Parsed category_data for text updates:", parsedData);
+        } catch (e) {
+            res.status(400);
+            throw new Error("Invalid JSON format for 'category_data' in request body.");
+        }
+
+        const immutableOrFileFields = [
+            '_id',          'category_id',  'category_type',
+            'photo', 'photo_public_id', // General photo fields
+            'design_photo', 'design_photo_public_id',
+            'sofa_photo', 'sofa_photo_public_id',
+            // Add other direct photo fields here if they exist at the root of a category discriminator
+        ];
+
+        for (const key in parsedData) {
+            if (parsedData.hasOwnProperty(key)) {
+                if (immutableOrFileFields.includes(key)) {
+                    console.log(`Skipping update for protected/file-related field: '${key}'.`);
+                    continue;
+                }
+
+                const newValue = parsedData[key];
+                const schemaPathForField = currentCategorySchema.paths[key];
+                const isEmbeddedDocument = schemaPathForField?.instance === "Embedded" && schemaPathForField?.schema;
+
+                if (isEmbeddedDocument && typeof newValue === 'object' && newValue !== null && !Array.isArray(newValue)) {
+                    if (categoryItem[key] && typeof categoryItem[key].set === 'function') {
+                        categoryItem[key].set(newValue);
+                        console.log(`Updated nested embedded document '${key}' with:`, newValue);
+                    } else {
+                        console.warn(`Cannot use .set() on '${key}'. Assigning directly. This might replace the subdocument.`);
+                        categoryItem[key] = newValue;
+                    }
+                } else {
+                    categoryItem.set(key, newValue);
+                    console.log(`Updated simple field '${key}' to:`, newValue);
+                }
+            }
+        }
+    } else {
+        console.log("No 'category_data' provided in request body for text updates.");
+    }
+
+    console.log("Initiating file processing for updates...");
+    await processPhotos(categoryItem, currentCategorySchema, "", uploadedFiles);
+
+    await quotation.save();
+
+    res.status(200).json({
+        success: true,
+        message: "Category data and associated files updated successfully.",
+        updatedCategoryData: categoryItem,
+    });
 });

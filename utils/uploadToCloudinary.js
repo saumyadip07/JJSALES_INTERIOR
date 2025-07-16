@@ -14,6 +14,38 @@ export const uploadToCloudinary = async (fileBuffer, folderName) => {
 
 
 
-export const deleteFromCloudinary = async (public_id) => {
-  await cloudinary.uploader.destroy(public_id);
+export const deleteFromCloudinary = async (publicId) => {
+  if (!publicId) {
+    console.warn(
+      "deleteFromCloudinary: No publicId provided. Skipping deletion."
+    );
+    return { success: false, message: "No publicId provided" };
+  }
+  try {
+    console.log(
+      `[deleteFromCloudinary] Attempting to delete asset with public_id: ${publicId}`
+    );
+    const result = await cloudinary.uploader.destroy(publicId);
+    console.log("[deleteFromCloudinary] Cloudinary deletion result:", result);
+    if (result.result === "ok") {
+      console.log(
+        `[deleteFromCloudinary] Successfully deleted Cloudinary asset: ${publicId}`
+      );
+      return { success: true, message: "Asset deleted successfully" };
+    } else {
+      console.error(
+        `[deleteFromCloudinary] Cloudinary deletion failed for ${publicId}:`,
+        result.result
+      );
+      return { success: false, message: `Deletion failed: ${result.result}` };
+    }
+  } catch (error) {
+    console.error(
+      `[deleteFromCloudinary] Error deleting from Cloudinary (${publicId}):`,
+      error.message
+    );
+    throw new Error(`Cloudinary deletion error: ${error.message}`);
+  }
 };
+
+
