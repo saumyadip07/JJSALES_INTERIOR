@@ -290,7 +290,7 @@
 import asyncHandler from "express-async-handler";
 import QuotationModel from "../models/quotation.model.js";
 import CategoryModel from "../models/category.model.js";
-import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
+import { uploadToCloudinary, deleteFromCloudinary } from "../utils/uploadToCloudinary.js";
 
 // Helper function for photo upload (keep this as is from your original code)
 async function handlePhotoUpload(file, folderName) {
@@ -308,10 +308,7 @@ async function handlePhotoUpload(file, folderName) {
         );
         throw new Error("Cloudinary upload failed: Missing secure_url.");
       }
-      // console.log(
-      //   "handlePhotoUpload: Upload successful. URL:",
-      //   uploadResult.secure_url
-      // );
+   
       return {
         url: uploadResult.secure_url,
         public_id: uploadResult.public_id,
@@ -327,17 +324,12 @@ async function handlePhotoUpload(file, folderName) {
       );
     }
   }
-  // console.log("handlePhotoUpload: File or buffer is missing, returning null.");
+
   return null;
 }
 
 export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
-  // --- ADD THESE LOGS IMMEDIATELY AT THE START ---
-  // console.log("--- START createOrUpdateQuotation Controller ---");
-  // console.log("req.body:", req.body); // Check if text fields are coming through
-  // console.log("req.files in quotation controller:", req.files); // **CRITICAL: Check this output**
-  // console.log("------------------------------------------");
-  // --- END OF NEW LOGS --
+
   let {
     quotation_id,
     customer_id,
@@ -443,7 +435,7 @@ export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
 
     // --- DYNAMIC FILE UPLOAD HANDLING ---
     const uploadedFiles = req.files; // All files uploaded by Multer
-    // console.log("uploaded files", uploadedFiles);
+    
     // Get the actual schema definition for the current category type
     const currentCategorySchema = discriminatorModel.schema;
 
@@ -465,12 +457,7 @@ export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
           ? `${currentPathPrefix}.${fieldNameInSchema}`
           : fieldNameInSchema;
 
-        // console.log(
-        //   ` Checking field (Schema Path: "${fullLoggingPath}") (instance: ${schemaPath.instance})`
-        // );
-        // console.log(
-        //   ` Checking field: "${fieldNameInSchema}" (instance: ${schemaPath.instance})`
-        // ); // New log
+     
 
         // --- MODIFIED LOGIC FOR HANDLING PHOTO FIELDS ---
         // This condition checks if the current schemaPath points to a 'String' field that is meant to store a photo URL.
@@ -494,13 +481,6 @@ export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
             multerFileKey = fieldNameInSchema.replace(/\./g, "_");
           }
 
-          // console.log(
-          //   ` Potential photo field found: "${fieldNameInSchema}". Expected Multer Key: "${multerFileKey}"`
-          // ); // New log
-          // console.log(
-          //   ` Uploaded files for this key:`,
-          //   uploadedFiles?.[multerFileKey]
-          // ); // New log
 
           if (
             uploadedFiles?.[multerFileKey] &&
@@ -615,5 +595,328 @@ export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
       ? "Quotation updated successfully"
       : "Quotation created successfully",
     quotation,
+  });
+});
+
+
+
+/*
+@desc update each object of category_data
+@route PUT /quotation/update/:customerid/:quotationid/:roomname/:categorydataid
+@access Private
+*/
+
+
+
+// export const updateCategoryDataInQuotation = asyncHandler(async (req, res) => {
+//   const {
+//     quotation_id,
+//     customer_id,
+//     room_name,
+//     category_data_id,
+//   }
+//   = req.params;
+//   const {
+   
+//     category_data, // this should be a string (JSON)
+//   } = req.body;
+
+//   if (!quotation_id || !customer_id || !room_name || !category_data_id) {
+//     res.status(400);
+//     throw new Error(
+//       "Missing required fields: quotation_id, customer_id, room_name, category_data_id."
+//     );
+//   }
+
+//   const quotation = await QuotationModel.findById(quotation_id);
+//   if (!quotation) throw new Error("Quotation not found.");
+
+//   if (quotation.customer_id.toString() !== customer_id) {
+//     res.status(403);
+//     throw new Error("Customer ID mismatch.");
+//   }
+
+//   const room = quotation.rooms.find((r) => r.room_name === room_name);
+//   if (!room) throw new Error("Room not found.");
+
+//   const categoryItem = room.category_data.id(category_data_id);
+//   if (!categoryItem) throw new Error("Category data not found.");
+
+//   const discriminatorModel = categoryItem.constructor;
+//   const currentCategorySchema = discriminatorModel.schema;
+//   const uploadedFiles = req.files;
+
+//   // ✅ Recursive file update + old photo deletion
+//   // const processPhotos = async (targetObj, schema, prefix = "") => {
+//   //   for (const key in schema.paths) {
+//   //     const schemaPath = schema.paths[key];
+//   //     const fullPath = prefix ? `${prefix}.${key}` : key;
+
+//   //    // ✅ Handles both 'photo' and 'pharma_photo'
+//   //   const isPhotoField = (
+//   //     schemaPath.instance === "String" &&
+//   //     (key.endsWith("photo") || key.endsWith("_photo"))
+//   //     );
+
+//   //     if (isPhotoField) {
+//   //          const multerKey = prefix
+//   //            ? `${prefix.replace(/\./g, "_")}_${key}`
+//   //            : `${key}`;
+//   //       if (uploadedFiles?.[multerKey]?.[0]) {
+//   //         const oldPublicId = targetObj[`${key}_public_id`];
+//   //         if (oldPublicId) {
+//   //           try {
+//   //             await deleteFromCloudinary(oldPublicId);
+//   //             console.log(`Deleted old photo: ${oldPublicId}`);
+//   //           } catch (err) {
+//   //             console.warn(
+//   //               `Failed to delete old photo: ${oldPublicId}`,
+//   //               err.message
+//   //             );
+//   //           }
+//   //         }
+
+//   //         const uploadResult = await uploadToCloudinary(
+//   //           uploadedFiles[multerKey][0].buffer,
+//   //           `quotation/${multerKey}`
+//   //         );
+
+//   //         if (uploadResult?.secure_url) {
+//   //           targetObj[key] = uploadResult.secure_url;
+//   //           targetObj[`${key}_public_id`] = uploadResult.public_id;
+//   //         }
+//   //       }
+//   //     } else if (schemaPath.instance === "Array" && schemaPath.caster?.schema) {
+//   //       const arrayData = targetObj[key];
+//   //       if (Array.isArray(arrayData)) {
+//   //         for (let i = 0; i < arrayData.length; i++) {
+//   //           await processPhotos(
+//   //             arrayData[i],
+//   //             schemaPath.caster.schema,
+//   //             `${fullPath}_${i}`
+//   //           );
+//   //         }
+//   //       }
+//   //     } else if (schemaPath.instance === "Embedded" && schemaPath.schema) {
+//   //       targetObj[key] = targetObj[key] || {};
+//   //       await processPhotos(targetObj[key], schemaPath.schema, fullPath);
+//   //     }
+//   //   }
+//   // };
+
+//   const processPhotos = async (targetObj, schema, prefix = "") => {
+//     for (const key in schema.paths) {
+//       const schemaPath = schema.paths[key];
+//       const fullPath = prefix ? `${prefix}.${key}` : key;
+
+//       // ✅ For fields like pharma.photo or fabrics[n].photo
+//       if (schemaPath.instance === "String" && key === "photo") {
+//         const multerKey = prefix.replace(/\./g, "_") + "_photo";
+
+//         if (uploadedFiles?.[multerKey]?.[0]) {
+//           const oldPublicId = targetObj.photo_public_id;
+//           if (oldPublicId) {
+//             try {
+//               await deleteFromCloudinary(oldPublicId);
+//               console.log(`Deleted old photo: ${oldPublicId}`);
+//             } catch (err) {
+//               console.warn(
+//                 `Failed to delete old photo: ${oldPublicId}`,
+//                 err.message
+//               );
+//             }
+//           }
+
+//           const uploadResult = await uploadToCloudinary(
+//             uploadedFiles[multerKey][0].buffer,
+//             `quotation/${multerKey}`
+//           );
+//           targetObj.photo = uploadResult.secure_url;
+//           targetObj.photo_public_id = uploadResult.public_id;
+//         }
+//       }
+
+//       // ✅ For fabrics array (or any arrays)
+//       else if (schemaPath.instance === "Array" && schemaPath.caster?.schema) {
+//         const arrayData = targetObj[key];
+//         if (Array.isArray(arrayData)) {
+//           for (let i = 0; i < arrayData.length; i++) {
+//             const itemPrefix = `${fullPath}_${i}`;
+//             const hasFiles = Object.keys(uploadedFiles || {}).some((f) =>
+//               f.startsWith(itemPrefix)
+//             );
+//             if (hasFiles) {
+//               await processPhotos(
+//                 arrayData[i],
+//                 schemaPath.caster.schema,
+//                 itemPrefix
+//               );
+//             }
+//           }
+//         }
+//       }
+
+//       // ✅ For pharma (embedded object)
+//       else if (schemaPath.instance === "Embedded" && schemaPath.schema) {
+//         const nestedPrefix = fullPath;
+//         const hasFiles = Object.keys(uploadedFiles || {}).some((f) =>
+//           f.startsWith(nestedPrefix.replace(/\./g, "_"))
+//         );
+//         if (hasFiles) {
+//           targetObj[key] = targetObj[key] || {};
+//           await processPhotos(targetObj[key], schemaPath.schema, nestedPrefix);
+//         }
+//       }
+//     }
+//   };
+
+
+//   // ✅ Update simple fields
+//   if (category_data) {
+//     let parsedData;
+//     try {
+//       parsedData = JSON.parse(category_data);
+//     } catch {
+//       res.status(400);
+//       throw new Error("Invalid JSON format for category_data.");
+//     }
+
+//     for (const key in parsedData) {
+//       categoryItem[key] = parsedData[key];
+//     }
+//   }
+
+//   // ✅ Update photos if provided
+//   await processPhotos(categoryItem, currentCategorySchema);
+
+//   await quotation.save();
+
+//   res.status(200).json({
+//     success: true,
+//     message: "Category data updated successfully",
+//     quotation,
+//   });
+// });
+
+
+
+
+export const updateCategoryDataInQuotation = asyncHandler(async (req, res) => {
+  const {
+    quotation_id,
+    customer_id,
+    room_name,
+    category_data_id,
+  } = req.params;
+  const {
+    
+    category_data,
+  } = req.body;
+
+  if (!quotation_id || !customer_id || !room_name || !category_data_id) {
+    res.status(400);
+    throw new Error(
+      "Missing required fields: quotation_id, customer_id, room_name, category_data_id"
+    );
+  }
+
+  let parsedCategoryData;
+  try {
+    parsedCategoryData =
+      typeof category_data === "string"
+        ? JSON.parse(category_data)
+        : category_data;
+  } catch (e) {
+    res.status(400);
+    throw new Error("Invalid category_data JSON format.");
+  }
+
+  const quotation = await QuotationModel.findById(quotation_id);
+  if (!quotation || quotation.customer_id.toString() !== customer_id) {
+    res.status(404);
+    throw new Error("Quotation not found or customer_id mismatch.");
+  }
+
+  const room = quotation.rooms.find((r) => r.room_name === room_name);
+  if (!room) {
+    res.status(404);
+    throw new Error("Room not found in quotation.");
+  }
+
+  const categoryItem = room.category_data.id(category_data_id);
+  if (!categoryItem) {
+    res.status(404);
+    throw new Error("Category data not found in room.");
+  }
+
+  const category_type = categoryItem.category_type;
+  const categoryMaster = await CategoryModel.findOne({ name: category_type });
+  if (!categoryMaster) {
+    res.status(400);
+    throw new Error("Invalid category_type.");
+  }
+
+  const categoryDataPath = QuotationModel.schema
+    .path("rooms")
+    .schema.path("category_data");
+  const discriminatorModel =
+    categoryDataPath.caster.discriminators?.[category_type];
+  if (!discriminatorModel) {
+    res.status(400);
+    throw new Error("Discriminator schema not found for category_type.");
+  }
+
+  const uploadedFiles = req.files;
+
+  const processPhotos = async (targetObj, schema, prefix = "") => {
+    for (const key in schema.paths) {
+      const schemaPath = schema.paths[key];
+      const fullPath = prefix ? `${prefix}.${key}` : key;
+
+      if (schemaPath.instance === "String" && key === "photo") {
+        const multerKey = prefix.replace(/\./g, "_") + "_photo";
+        if (uploadedFiles?.[multerKey]?.[0]) {
+          const oldPublicId = targetObj.photo_public_id;
+          if (oldPublicId) await deleteFromCloudinary(oldPublicId);
+          const uploadResult = await uploadToCloudinary(
+            uploadedFiles[multerKey][0].buffer,
+            `quotation/${multerKey}`
+          );
+          targetObj.photo = uploadResult.secure_url;
+          targetObj.photo_public_id = uploadResult.public_id;
+        }
+      } else if (schemaPath.instance === "Array" && schemaPath.caster?.schema) {
+        const arrayData = targetObj[key];
+        if (Array.isArray(arrayData)) {
+          for (let i = 0; i < arrayData.length; i++) {
+            await processPhotos(
+              arrayData[i],
+              schemaPath.caster.schema,
+              `${fullPath}_${i}`
+            );
+          }
+        }
+      } else if (schemaPath.instance === "Embedded" && schemaPath.schema) {
+        targetObj[key] = targetObj[key] || {};
+        await processPhotos(targetObj[key], schemaPath.schema, fullPath);
+      }
+    }
+  };
+
+  await processPhotos(categoryItem, discriminatorModel.schema);
+
+  // Update non-photo fields
+  for (const [key, value] of Object.entries(parsedCategoryData)) {
+    if (key !== "photo" && key !== "photo_public_id") {
+      categoryItem[key] = value;
+    }
+  }
+
+  await quotation.save();
+
+  res.status(200).json({
+    success: true,
+    message: "Category data updated successfully",
+    quotation_id: quotation._id,
   });
 });

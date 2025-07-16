@@ -10,3 +10,10 @@ export const uploadToCloudinary = async (fileBuffer, folderName) => {
       .end(fileBuffer);
   });
 };
+
+
+
+
+export const deleteFromCloudinary = async (public_id) => {
+  await cloudinary.uploader.destroy(public_id);
+};
