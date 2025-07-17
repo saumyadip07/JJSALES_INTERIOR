@@ -28,7 +28,7 @@ const categoryBaseSchema = new mongoose.Schema(
     },
   },
   {
-    _id: false,
+    _id: true,
     discriminatorKey: "category_type",
   }
 );
@@ -42,7 +42,7 @@ const roomSchema = new mongoose.Schema(
     room_name: { type: String, required: true },
     category_data: categoryDataArray,
   },
-  { _id: false }
+  { _id: true }
 );
 
 // Step 4: Main quotation schema
@@ -59,6 +59,7 @@ const quotationSchema = new mongoose.Schema(
     contact_person_name: String,
     contact_phone: String,
     rooms: [roomSchema],
+    isDeleted: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

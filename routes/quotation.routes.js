@@ -2,13 +2,14 @@
 import express from "express";
 
 //controllers
-import { createOrUpdateQuotation, updateCategoryDataInQuotation } from "../controllers/quotation.controller.js";
+import { createOrUpdateQuotation, deleteCategoryObjectOrRoom, deleteQuotation, getAllQuotations, getSingleQuotation, updateCategoryDataInQuotation } from "../controllers/quotation.controller.js";
 
 //config
 import upload from "../config/multer.js";
 
 //middlewares
 import { isAuthenticated, isEmployee } from "../middlewares/auth.middleware.js";
+
 
 //routes
 const router = express.Router();
@@ -58,7 +59,7 @@ router.post(
 
 // update quotation
 router.put(
-  "/update/:customer_id/:quotation_id/:room_name/:category_data_id",
+  "/update/:quotation_id/:room_name/:category_data_id",
   isAuthenticated,
   isEmployee,
   upload.fields(uploadFields), // 👈 Dynamic fields used here
@@ -70,4 +71,36 @@ router.put(
   updateCategoryDataInQuotation
 );
 
+
+// delete category object or room
+router.delete(
+  "/delete/:quotation_id",
+  isAuthenticated,
+  isEmployee,
+  deleteCategoryObjectOrRoom
+);
+
+
+//delete quotation 
+router.delete("/delete",
+  isAuthenticated,
+  isEmployee,
+  deleteQuotation
+);
+
+
+//get-all quotations
+router.get("/get-all",
+  isAuthenticated,
+  isEmployee,
+  getAllQuotations
+);
+
+
+// single quotation
+router.get("/single/:quotation_id",
+  isAuthenticated,
+  isEmployee,
+  getSingleQuotation
+);
 export default router;
