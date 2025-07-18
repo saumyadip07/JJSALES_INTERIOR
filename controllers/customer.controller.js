@@ -39,15 +39,6 @@ export const addCustomer = asyncHandler(async (req, res) => {
     family_members,
   } = req.body;
 
-  console.log("family_members", family_members);
-  
-  // Check if the customer already exists
-  // const existedCustomer = await CustomerModel.findOne({
-  //   email: email,
-  //   phone: phone,
-  //   isDeleted: false,
-  // });
-
   let query = [];
   if (phone) {
     query.push({ phone: phone, isDeleted: false });
@@ -67,13 +58,11 @@ export const addCustomer = asyncHandler(async (req, res) => {
 
   // check if family member array's any object is empty or not
 
-   if(family_members){
-     family_members = family_members.filter((member) => {
-       return member.family_member_name || member.family_member_phone
-     })
+  if (family_members) {
+    family_members = family_members.filter((member) => {
+      return member.family_member_name || member.family_member_phone;
+    });
   }
-
-
 
   if (existedCustomer) {
     res.status(400);
@@ -86,20 +75,7 @@ export const addCustomer = asyncHandler(async (req, res) => {
   hashedPassword = await hashPassword("123456");
   // }
 
-  // Validate family members array
-  // if (!Array.isArray(family_members) || family_members.length === 0) {
-  //   res.status(400);
-  //   throw new Error("Family members must be an array and cannot be empty");
-  // }
-
-  // if( family_members.some(member =>
-  //   !member.family_member_name ||
-  //   !member.family_member_phone ||
-  //   !member.family_member_category
-  // )){
-  //   res.status(400);
-  //   throw new Error("Each family member must have a name, phone, and category");
-  // }
+ 
 
   // Create a new customer
   let newCustomer = await CustomerModel.create({
