@@ -18,7 +18,6 @@ import EmployeeModel from "../models/employee.model.js";
 import CustomerModel from "../models/customer.model.js";
 import RoleModel from "../models/role.model.js";
 
-
 // ---------------------------------------------------------------------------
 
 /**
@@ -59,7 +58,7 @@ export const loginAPI = asyncHandler(async (req, res) => {
       employee.password
     );
     if (!isPasswordCorrect) {
-      res.status(401);
+      res.status(400);
       throw new Error("Either email or phone number is incorrect");
     }
 
@@ -71,7 +70,11 @@ export const loginAPI = asyncHandler(async (req, res) => {
     );
 
     // Optionally, you can generate a refresh token here as well
-    const refreshToken = generateRefreshToken(employee._id, employee.email, "employee");
+    const refreshToken = generateRefreshToken(
+      employee._id,
+      employee.email,
+      "employee"
+    );
 
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
@@ -79,8 +82,6 @@ export const loginAPI = asyncHandler(async (req, res) => {
       sameSite: "Strict", // Prevent CSRF attacks
       maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
     });
-
-    
 
     res.status(200).json({
       success: true,
@@ -100,12 +101,8 @@ export const loginAPI = asyncHandler(async (req, res) => {
     const customer = await CustomerModel.findOne({
       $or: [{ email: username }, { phone: username }],
       isDeleted: false,
-    })
-      .select("+password")
-      // .populate("role");
-    
- 
-
+    }).select("+password");
+    // .populate("role");
     if (!customer) {
       res.status(404);
       throw new Error("Either email or phone number is incorrect");
@@ -117,15 +114,23 @@ export const loginAPI = asyncHandler(async (req, res) => {
       customer.password
     );
     if (!isPasswordCorrect) {
-      res.status(401);
+      res.status(400);
       throw new Error("Either email or phone number is incorrect");
     }
 
     // Generate JWT token
-    const accessToken = generateAccessToken(customer._id, customer.email, "customer");
+    const accessToken = generateAccessToken(
+      customer._id,
+      customer.email,
+      "customer"
+    );
 
     // Optionally, you can generate a refresh token here as well
-    const refreshToken = generateRefreshToken(customer._id, customer.email, "customer");
+    const refreshToken = generateRefreshToken(
+      customer._id,
+      customer.email,
+      "customer"
+    );
 
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
@@ -151,17 +156,14 @@ export const loginAPI = asyncHandler(async (req, res) => {
   }
 });
 
-
 /**
  * @desc    Refresh Token API
- * @route   POST /api/v1/auth/refresh-token
+ * @route   POST /api/v1/auth/access-token
  * @access  Public
  */
 
-export const RefreshTokenAPI = asyncHandler(async (req, res) => {
-  const { refreshToken } = req.cookies;
-  // console.log("Refresh Token:", refreshToken);
-
+export const accessTokenAPI = asyncHandler(async (req, res) => {
+  const { refreshToken } = req.body;
   if (!refreshToken) {
     res.status(400);
     throw new Error("Refresh token is required");
@@ -189,7 +191,11 @@ export const RefreshTokenAPI = asyncHandler(async (req, res) => {
     }
 
     // Generate a new access token
-    newAccessToken = generateAccessToken(employee._id, employee.email, "employee");
+    newAccessToken = generateAccessToken(
+      employee._id,
+      employee.email,
+      "employee"
+    );
   } else if (decoded.role === "customer") {
     customer = await CustomerModel.findById(decoded.id).select("+password");
 
@@ -199,7 +205,11 @@ export const RefreshTokenAPI = asyncHandler(async (req, res) => {
     }
 
     // Generate a new access token
-    newAccessToken = generateAccessToken(customer._id, customer.email, "customer");
+    newAccessToken = generateAccessToken(
+      customer._id,
+      customer.email,
+      "customer"
+    );
   }
   res.status(200).json({
     success: true,
@@ -207,7 +217,6 @@ export const RefreshTokenAPI = asyncHandler(async (req, res) => {
     data: newAccessToken,
   });
 });
-
 
 /**
  * @desc    Change Password API
@@ -231,16 +240,21 @@ export const changePassword = asyncHandler(async (req, res) => {
   if (role === "employee") {
     //finding employee
     // console.log("req.user.id", req.user._id);
-    const employee =await EmployeeModel.findById(req.user.id).select("+password");
+    const employee = await EmployeeModel.findById(req.user.id).select(
+      "+password"
+    );
     if (!employee) {
       res.status(404);
       throw new Error("Employee not found");
     }
 
     //checking if old password is correct
-    const isPasswordCorrect = await comparePassword(oldPassword, employee.password);
+    const isPasswordCorrect = await comparePassword(
+      oldPassword,
+      employee.password
+    );
     if (!isPasswordCorrect) {
-      res.status(401);
+      res.status(400);
       throw new Error("Old password is incorrect");
     }
 
@@ -259,18 +273,23 @@ export const changePassword = asyncHandler(async (req, res) => {
       res.status(400);
       throw new Error("Old password and new password are required");
     }
-  
+
     //finding customer
-    const customer = await CustomerModel.findById(req.user.id).select("+password");
+    const customer = await CustomerModel.findById(req.user.id).select(
+      "+password"
+    );
     if (!customer) {
       res.status(404);
       throw new Error("Customer not found");
     }
 
     //checking if old password is correct
-    const isPasswordCorrect = await comparePassword(oldPassword, customer.password);
+    const isPasswordCorrect = await comparePassword(
+      oldPassword,
+      customer.password
+    );
     if (!isPasswordCorrect) {
-      res.status(401);
+      res.status(400);
       throw new Error("Old password is incorrect");
     }
 
@@ -286,7 +305,7 @@ export const changePassword = asyncHandler(async (req, res) => {
     res.status(400);
     throw new Error("Invalid role");
   }
-})
+});
 
 //POST
 // Forgot password for an employee or customer
@@ -308,7 +327,7 @@ export const changePassword = asyncHandler(async (req, res) => {
 //     const employee = await EmployeeModel.findOne({
 //       email: email,
 //       isDeleted: false,
-//     }).select("+password"); 
+//     }).select("+password");
 
 //     if(!employee) {
 //       res.status(404);
@@ -320,8 +339,8 @@ export const changePassword = asyncHandler(async (req, res) => {
 //     console.log("Reset Token:", resetToken);
 
 //     //frontend url
-//     let resetURL = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;    
-    
+//     let resetURL = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
+
 //     const data = {
 //       to: employee.email,
 //       resetURL: resetURL,
@@ -334,6 +353,5 @@ export const changePassword = asyncHandler(async (req, res) => {
 //       message: `Reset password link sent to ${employee.email}`,
 //     });
 //   }
-
 
 // })

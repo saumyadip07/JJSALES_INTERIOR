@@ -14,11 +14,10 @@ import {
 // Controllers
 import {
   loginAPI,
-  RefreshTokenAPI,
+  accessTokenAPI,
   changePassword,
   // forgotPassword,
 } from "../controllers/auth.controller.js";
-
 
 // Routes
 const router = express.Router();
@@ -27,14 +26,11 @@ const router = express.Router();
 
 //POST
 // Login
-router.post("/login",
-  validateRequest(loginValidator),
-  loginAPI);
+router.post("/login", validateRequest(loginValidator), loginAPI);
 
 //POST
 // Refresh token
-router.post("/refresh-token",
-  RefreshTokenAPI);
+router.post("/access-token", accessTokenAPI);
 
 //PUT
 // change password
@@ -44,7 +40,6 @@ router.put(
   validateRequest(changePasswordValidator),
   changePassword
 );
-
 
 //POST
 //forgot passord
