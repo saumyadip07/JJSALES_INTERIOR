@@ -175,15 +175,15 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
       },
     },
     {
+      $sort: {
+        createdAt: -1,
+      },
+    },
+    {
       $skip: skip,
     },
     {
       $limit: limit,
-    },
-    {
-      $sort: {
-        createdAt: -1,
-      },
     },
   ]);
 
