@@ -171,7 +171,7 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
         address: 1,
         interior_desiger_name: 1,
         reference: 1,
-        createAt: 1,
+        createdAt: 1,
       },
     },
     {
@@ -179,6 +179,11 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
     },
     {
       $limit: limit,
+    },
+    {
+      $sort: {
+        createdAt: -1,
+      },
     },
   ]);
 
