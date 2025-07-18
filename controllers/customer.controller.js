@@ -39,6 +39,8 @@ export const addCustomer = asyncHandler(async (req, res) => {
     family_members,
   } = req.body;
 
+  console.log("family_members", family_members);
+  
   // Check if the customer already exists
   // const existedCustomer = await CustomerModel.findOne({
   //   email: email,
@@ -63,13 +65,15 @@ export const addCustomer = asyncHandler(async (req, res) => {
     });
   }
 
-  // const existedCustomer = await CustomerModel.findOne({
-  //   $or: [
-  //     { phone: phone, isDeleted: false },
-  //     { email: email, isDeleted: false },
-  //   ],
-  // });
-  // console.log("Existing customer:", existedCustomer);
+  // check if family member array's any object is empty or not
+
+   if(family_members){
+     family_members = family_members.filter((member) => {
+       return member.family_member_name || member.family_member_phone
+     })
+  }
+
+
 
   if (existedCustomer) {
     res.status(400);
