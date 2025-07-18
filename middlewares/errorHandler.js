@@ -5,7 +5,8 @@ const errorHandler = (err, req, res, next) => {
   // const message = err.message ? err.message : "Internal Server Error";
 
   let statusCode, message;
-
+  // console.log("statusCode before:", statusCode);
+  // console.log("message before:", message);
   // ✅ Multer file size error (LIMIT_FILE_SIZE)
   if (err instanceof multer.MulterError) {
     if (err.code === "LIMIT_FILE_SIZE") {
@@ -21,7 +22,7 @@ const errorHandler = (err, req, res, next) => {
     statusCode = 400;
     message = err.message;
   }
-  
+  // console.log("err.name:", err.name);
   // Error Handler
   if (err.name === "CastError") {
     statusCode = 400;
@@ -44,9 +45,6 @@ const errorHandler = (err, req, res, next) => {
   } else if (err.name === "ReferenceError") {
     statusCode = 400;
     message = "Error: Reference Error";
-  } else if (err.name === "Error") {
-    statusCode = 400;
-    message = err.message;
   } else if (err.name === "MongoError") {
     statusCode = 400;
     message = "Error: Unknown Error";
@@ -61,7 +59,8 @@ const errorHandler = (err, req, res, next) => {
     message = "Internal Server Error";
   }
   const stack = err.stack ? err.stack : "Internal Server Error";
-
+  // console.log("statusCode after:", statusCode);
+  // console.log("message after:", message);
   res.status(statusCode).json({
     message: message,
     success: false,
