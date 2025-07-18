@@ -1031,10 +1031,7 @@ export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
     throw new Error(`Room '${room_name}' not found in this quotation.`);
   }
 
-  console.log(`Found Room: ${room.room_name}`);
-  console.log(
-    `Room category_data length BEFORE operation: ${room.category_data.length}`
-  );
+
   room.category_data.forEach((item, index) => {
     console.log(
       `  Category Item ${index}: _id = ${item._id}, type = ${
@@ -1046,7 +1043,7 @@ export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
   // --- Logic to delete a specific category_data object ---
   if (category_data_id) {
     const categoryItem = new mongoose.Types.ObjectId(category_data_id);
-    console.log("categoryItem", categoryItem);
+  
     if (!categoryItem) {
       res.status(404);
       throw new Error(
@@ -1054,9 +1051,7 @@ export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
       );
     }
 
-    console.log(
-      `Found categoryItem to delete: _id = ${categoryItem._id}, type = ${categoryItem.category_type}`
-    );
+  
     // --- Delete associated photos from Cloudinary for the categoryItem ---
     const photosToDelete = [];
 
@@ -1103,14 +1098,12 @@ export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
     // Execute deletions from Cloudinary
     if (photosToDelete.length > 0) {
       try {
-        console.log(
-          `Attempting to delete ${photosToDelete.length} associated photos from Cloudinary.`
-        );
+      
         // deleteFromCloudinary should be able to handle an array of public_ids or loop internally
         await Promise.all(
           photosToDelete.map((publicId) => deleteFromCloudinary(publicId))
         );
-        console.log("Associated photos deleted from Cloudinary successfully.");
+     
       } catch (error) {
         console.error(
           `Error deleting associated photos from Cloudinary: ${error.message}`
@@ -1122,21 +1115,14 @@ export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
         // and then manually clean up Cloudinary later. For now, we'll just log.
       }
     }
-    const initialLength = room.category_data.length;
+  
     // Remove the category_data object from the array
     room.category_data.pull(categoryItem._id); // Mongoose 6+ way to remove subdocument
     // For older Mongoose: room.category_data.pull(category_data_id);
 
-    const finalLength = room.category_data.length; // THIS LINE IS CRITICAL
-    console.log(
-      `room.category_data length AFTER categoryItem.deleteOne(): ${finalLength}. Items removed: ${
-        initialLength - finalLength
-      }`
-    );
-
     await quotation.save();
 
-    console.log(`Quotation saved after deleting category item.`);
+  
     res.status(200).json({
       success: true,
       message: `Category data object with ID '${category_data_id}' successfully deleted from room '${room_name}'.`,
