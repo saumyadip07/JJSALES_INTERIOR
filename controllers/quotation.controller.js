@@ -367,7 +367,10 @@ export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
 
   let quotation;
   if (quotation_id) {
-    quotation = await QuotationModel.findOne({ _id: quotation_id , isDeleted: false });
+    quotation = await QuotationModel.findOne({
+      _id: quotation_id,
+      isDeleted: false,
+    });
     if (!quotation) {
       res.status(404);
       throw new Error("Quotation not found.");
@@ -862,7 +865,10 @@ export const updateCategoryDataInQuotation = asyncHandler(async (req, res) => {
     throw new Error("Missing required parameters.");
   }
 
-  const quotation = await QuotationModel.findOne({ _id: quotation_id , isDeleted: false });
+  const quotation = await QuotationModel.findOne({
+    _id: quotation_id,
+    isDeleted: false,
+  });
   if (!quotation) {
     res.status(404);
     throw new Error("Quotation not found.");
@@ -1031,7 +1037,6 @@ export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
     throw new Error(`Room '${room_name}' not found in this quotation.`);
   }
 
-
   room.category_data.forEach((item, index) => {
     console.log(
       `  Category Item ${index}: _id = ${item._id}, type = ${
@@ -1043,7 +1048,7 @@ export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
   // --- Logic to delete a specific category_data object ---
   if (category_data_id) {
     const categoryItem = new mongoose.Types.ObjectId(category_data_id);
-  
+
     if (!categoryItem) {
       res.status(404);
       throw new Error(
@@ -1051,7 +1056,6 @@ export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
       );
     }
 
-  
     // --- Delete associated photos from Cloudinary for the categoryItem ---
     const photosToDelete = [];
 
@@ -1098,12 +1102,10 @@ export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
     // Execute deletions from Cloudinary
     if (photosToDelete.length > 0) {
       try {
-      
         // deleteFromCloudinary should be able to handle an array of public_ids or loop internally
         await Promise.all(
           photosToDelete.map((publicId) => deleteFromCloudinary(publicId))
         );
-     
       } catch (error) {
         console.error(
           `Error deleting associated photos from Cloudinary: ${error.message}`
@@ -1115,14 +1117,13 @@ export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
         // and then manually clean up Cloudinary later. For now, we'll just log.
       }
     }
-  
+
     // Remove the category_data object from the array
     room.category_data.pull(categoryItem._id); // Mongoose 6+ way to remove subdocument
     // For older Mongoose: room.category_data.pull(category_data_id);
 
     await quotation.save();
 
-  
     res.status(200).json({
       success: true,
       message: `Category data object with ID '${category_data_id}' successfully deleted from room '${room_name}'.`,
@@ -1277,34 +1278,107 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
   });
 });
 
-
 /*
-@desc    get quotation by id / single quotation
+@desc    get room id and category id of a quotation (BY quotation id)
 @route   GET /quotation/single/:quotation_id
 @access  Private
 */
+
 export const getSingleQuotation = asyncHandler(async (req, res) => {
-  const { quotation_id } = req.params
+  const { quotation_id } = req.params;
 
-  const quotation = await QuotationModel.aggregate([
-    {
-      $match: {
-        _id: new mongoose.Types.ObjectId(quotation_id),
-        isDeleted: false,
-      },
-    },
-  ])
+  const quotation = await QuotationModel.findOne({
+    _id: quotation_id,
+    isDeleted: false,
+  });
 
-  if (!quotation || quotation.length === 0) {
+  if (!quotation) {
     res.status(404);
     throw new Error("Quotation not found");
   }
 
+  const roomCategoryData = quotation.rooms.map((room) => ({
+    room_id: room._id,
+    room_name: room.room_name,
+    category: room.category_data.map((categoryData) => {
+      return {
+        category_name: categoryData.category_type,
+        category_id: categoryData._id,
+      };
+    }),
+  }));
+
   res.status(200).json({
     success: true,
     message: "Quotation fetched successfully",
-    data: quotation,
+    data: roomCategoryData,
   });
 });
 
+/*
+@desc    get category data of a quotation (BY quotation id)
+@route   GET /quotation/:quotation_id/:room_id/:category_id
+@access  Private
+*/
 
+export const getCategoryData = asyncHandler(async (req, res) => {
+  const { quotation_id, room_id, category_id } = req.params;
+  const { object_id } = req.query;
+
+  const quotation = await QuotationModel.findOne({
+    _id: quotation_id,
+    isDeleted: false,
+  }).lean();
+
+  if (!quotation) {
+    res.status(404);
+    throw new Error("Quotation not found");
+  }
+
+  const room = quotation.rooms.find((room) => room._id.toString() === room_id);
+
+  if (!room) {
+    res.status(404);
+    throw new Error("Room not found");
+  }
+
+  let categoryDataList = room.category_data.filter(
+    (categoryData) => categoryData.category_id.toString() === category_id
+  );
+
+
+ 
+
+
+  if (!categoryDataList || categoryDataList.length === 0) {
+    res.status(404);
+    throw new Error("Category data not found");
+  }
+
+  if (object_id) {
+     categoryDataList = categoryDataList.find(
+       (objectData) => objectData._id.toString() === object_id
+    );
+    
+    //convert object data to array
+    categoryDataList = [categoryDataList];
+
+    if (!categoryDataList) {
+      res.status(404);
+      throw new Error("Object data not found");
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Object data fetched successfully",
+      data: [{ room_id: room_id, room_name: room.room_name, categoryDataList }],
+    });
+  } else {
+    
+    res.status(200).json({
+      success: true,
+      message: "Category data fetched successfully",
+      data: [{ room_id: room_id, room_name: room.room_name, categoryDataList }],
+    });
+  }
+});

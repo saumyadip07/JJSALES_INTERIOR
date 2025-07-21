@@ -2,7 +2,7 @@
 import express from "express";
 
 //controllers
-import { createOrUpdateQuotation, deleteCategoryObjectOrRoom, deleteQuotation, getAllQuotations, getSingleQuotation, updateCategoryDataInQuotation } from "../controllers/quotation.controller.js";
+import { createOrUpdateQuotation, deleteCategoryObjectOrRoom, deleteQuotation, getAllQuotations, getCategoryData, getSingleQuotation, updateCategoryDataInQuotation } from "../controllers/quotation.controller.js";
 
 //config
 import upload from "../config/multer.js";
@@ -103,4 +103,12 @@ router.get("/single/:quotation_id",
   isEmployee,
   getSingleQuotation
 );
+
+
+//get category data or particular object data of quotation
+router.get("/:quotation_id/:room_id/:category_id",
+  isAuthenticated,
+  isEmployee,
+  getCategoryData
+)
 export default router;
