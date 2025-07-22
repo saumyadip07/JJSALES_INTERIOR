@@ -855,7 +855,7 @@ export const updateCategoryDataInQuotation = asyncHandler(async (req, res) => {
   console.log(`--- START updateCategoryDataInQuotation Controller ---`);
   console.log(`Updating category data for:
       Quotation ID: ${quotation_id}
-      Room Name: ${room_id}
+      Room ID: ${room_id}
       Category Data ID /Object ID: ${category_data_id}`);
   console.log("Incoming Request Body (excluding files):", req.body);
   console.log("Incoming Files (from Multer):", uploadedFiles);
@@ -890,7 +890,7 @@ export const updateCategoryDataInQuotation = asyncHandler(async (req, res) => {
   if (!categoryItem) {
     res.status(404);
     throw new Error(
-      `Category data object with ID '${category_data_id}' not found in room '${room_name}'.`
+      `Category data object with ID '${category_data_id}' not found in room '${room_id}'.`
     );
   }
 
