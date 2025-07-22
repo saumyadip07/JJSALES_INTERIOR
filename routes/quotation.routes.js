@@ -59,7 +59,7 @@ router.post(
 
 // update quotation
 router.put(
-  "/update/:quotation_id/:room_name/:category_data_id",
+  "/update/:quotation_id/:room_id/:category_data_id",
   isAuthenticated,
   isEmployee,
   upload.fields(uploadFields), // 👈 Dynamic fields used here

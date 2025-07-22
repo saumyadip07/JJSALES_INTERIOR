@@ -848,19 +848,19 @@ const processPhotos = async (
 };
 
 export const updateCategoryDataInQuotation = asyncHandler(async (req, res) => {
-  const { quotation_id, room_name, category_data_id } = req.params;
+  const { quotation_id, room_id, category_data_id } = req.params;
   const { category_data } = req.body;
   const uploadedFiles = req.files;
 
   console.log(`--- START updateCategoryDataInQuotation Controller ---`);
   console.log(`Updating category data for:
       Quotation ID: ${quotation_id}
-      Room Name: ${room_name}
+      Room Name: ${room_id}
       Category Data ID /Object ID: ${category_data_id}`);
   console.log("Incoming Request Body (excluding files):", req.body);
   console.log("Incoming Files (from Multer):", uploadedFiles);
 
-  if (!quotation_id || !room_name || !category_data_id) {
+  if (!quotation_id || !room_id || !category_data_id) {
     res.status(400);
     throw new Error("Missing required parameters.");
   }
@@ -879,10 +879,11 @@ export const updateCategoryDataInQuotation = asyncHandler(async (req, res) => {
   //     throw new Error("Customer ID mismatch: Not authorized to update this quotation.");
   // }
 
-  const room = quotation.rooms.find((r) => r.room_name === room_name);
+  // const room = quotation.rooms.find((r) => r.room_name === room_name);
+  const room = quotation.rooms.find((r) => r._id.toString() === room_id);
   if (!room) {
     res.status(404);
-    throw new Error(`Room '${room_name}' not found in this quotation.`);
+    throw new Error(`Room '${room_id}' not found in this quotation.`);
   }
 
   const categoryItem = room.category_data.id(category_data_id);
