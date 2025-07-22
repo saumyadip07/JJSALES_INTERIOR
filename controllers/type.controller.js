@@ -44,7 +44,7 @@ export const createType = asyncHandler(async (req, res) => {
  */
 
 export const getAllTypes = asyncHandler(async (req, res) => {
-  console.log("first")
+
   const types = await TypeModel.aggregate([
     
     {
@@ -56,7 +56,8 @@ export const getAllTypes = asyncHandler(async (req, res) => {
       },
     },
     {
-      $unwind: "$brand",
+      $unwind:{path: "$brand",preserveNullAndEmptyArrays: true},
+      
     },
     {
       $project: {
