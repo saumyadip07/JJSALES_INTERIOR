@@ -13,7 +13,7 @@ export const createTypeValidator = Joi.object({
     .custom((value, helpers) => {
       if (!objectId().validate(value).error) return value;
       return helpers.error("any.invalid");
-    }).required()
+    }).optional()
     .messages({
       "any.invalid": "Invalid brand id",
     }),
