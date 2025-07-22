@@ -856,7 +856,7 @@ export const updateCategoryDataInQuotation = asyncHandler(async (req, res) => {
   console.log(`Updating category data for:
       Quotation ID: ${quotation_id}
       Room Name: ${room_name}
-      Category Data ID: ${category_data_id}`);
+      Category Data ID /Object ID: ${category_data_id}`);
   console.log("Incoming Request Body (excluding files):", req.body);
   console.log("Incoming Files (from Multer):", uploadedFiles);
 

@@ -45,20 +45,21 @@ export const curtainsSchema = new mongoose.Schema(
         },
         photo: { type: String },
         photo_public_id: { type: String },
+
+        total_cloth: { type: Number },
+        cloth_unit: {
+          type: String,
+          default: "Metre",
+        },
+        cloth_cost: { type: Number },
+        total_astor: { type: Number },
+        astor_unit: {
+          type: String,
+          default: "Metre",
+        },
+        astor_cost: { type: Number },
       },
     ],
-    total_cloth: { type: Number },
-    cloth_unit: {
-      type: String,
-      default: "Metre",
-    },
-    cloth_cost: { type: Number },
-    total_astor: { type: Number },
-    astor_unit: {
-      type: String,
-      default: "Metre",
-    },
-    astor_cost: { type: Number },
 
     include_gst: {
       type: Boolean,
