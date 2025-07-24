@@ -39,21 +39,50 @@ export const addCustomer = asyncHandler(async (req, res) => {
     family_members,
   } = req.body;
 
-  let query = [];
-  if (phone) {
-    query.push({ phone: phone, isDeleted: false });
+//   let query = [];
+//   if (phone) {
+//     query.push({ phone: phone, isDeleted: false });
+//   }
+
+//   if (email) {
+//     query.push({ email: email, isDeleted: false });
+//   }
+
+//   let existedCustomer = null;
+
+//   if (query.length > 0) {
+//     existedCustomer = await CustomerModel.findOne({
+//       $or: query,
+//     });
+//   }
+
+//   console.log("existedCustomer", existedCustomer);
+
+//  if (existedCustomer) {
+//    res.status(400);
+//    throw new Error("Customer already exists with this email or phone number");
+  //  }
+  
+  if (email &&email!=="") {
+    let existedCustomer = await CustomerModel.findOne(
+      { email: email, isDeleted: false },
+    )
+
+    if (existedCustomer) {
+      res.status(400);
+      throw new Error("Customer already exists with this email ");
+    }
   }
 
-  if (email) {
-    query.push({ email: email, isDeleted: false });
-  }
+  if (phone && phone!=="") {
+   let existedCustomer = await CustomerModel.findOne(
+      { phone: phone, isDeleted: false },
+    )
 
-  let existedCustomer = null;
-
-  if (query.length > 0) {
-    existedCustomer = await CustomerModel.findOne({
-      $or: query,
-    });
+    if (existedCustomer) {
+      res.status(400);
+      throw new Error("Customer already exists with this phone number");
+    }
   }
 
   // check if family member array's any object is empty or not
@@ -64,10 +93,7 @@ export const addCustomer = asyncHandler(async (req, res) => {
     });
   }
 
-  if (existedCustomer) {
-    res.status(400);
-    throw new Error("Customer already exists with this email or phone number");
-  }
+ 
 
   //hash the password
   let hashedPassword;
