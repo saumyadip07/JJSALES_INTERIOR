@@ -118,3 +118,49 @@ export const getTypeByBrandId = asyncHandler(async (req, res) => {
     data: types,
   });
 })
+
+
+/**
+ * @desc    update a type
+ * @route   PUT /api/v1/type/update/:id
+ * @access  Private
+ */
+
+export const updateType = asyncHandler(async (req, res) => {
+  
+
+  const { id } = req.params;
+  const { name } = req.body;
+  
+  const updatedType=await TypeModel.findByIdAndUpdate(id,{name},{new:true})
+  if(!updatedType) {
+    res.status(400);
+    throw new Error("Failed to update type");
+  }
+  res.status(200).json({
+    success: true,
+    message: "Type updated successfully",
+    data: updatedType,
+  });
+})
+
+/**
+ * @desc    delete a type
+ * @route   DELETE /api/v1/type/delete/:id
+ * @access  Private
+ */
+
+export const deleteType = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  
+  const deletedType=await TypeModel.findByIdAndDelete(id)
+  if(!deletedType) {
+    res.status(400);
+    throw new Error("Failed to delete type");
+  }
+  res.status(200).json({
+    success: true,
+    message: "Type deleted successfully",
+    data: deletedType,
+  });
+})

@@ -9,7 +9,7 @@ import { isAuthenticated, isEmployee } from "../middlewares/auth.middleware.js";
 import { createTypeValidator } from "../validators/type.validator.js";
 
 //controller
-import { createType, getAllTypes, getTypeByBrandId } from "../controllers/type.controller.js";
+import { createType, deleteType, getAllTypes, getTypeByBrandId, updateType } from "../controllers/type.controller.js";
 
 //Routes
 const router = express.Router();
@@ -42,4 +42,24 @@ router.get(
   isEmployee,
   getTypeByBrandId
 );
+
+
+//PUT
+//update type by id
+router.put(
+  "/update/:id",
+  isAuthenticated,
+  isEmployee,
+  updateType
+
+)
+
+//DELETE
+//delete type by id
+router.delete(
+  "/delete/:id",
+  isAuthenticated,
+  isEmployee,
+  deleteType
+)
 export default router;
