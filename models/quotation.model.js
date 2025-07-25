@@ -58,6 +58,10 @@ const quotationSchema = new mongoose.Schema(
     delivery_address: String,
     contact_person_name: String,
     contact_phone: String,
+    timeZone: {
+      type: String,
+      default: "Asia/Kolkata",
+    },
     rooms: [roomSchema],
     isDeleted: { type: Boolean, default: false },
   },

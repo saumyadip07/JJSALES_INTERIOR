@@ -1099,10 +1099,10 @@ export const getCategoryData = asyncHandler(async (req, res) => {
  */
 
 
-export const updateCustomerForQuotation = asyncHandler(async (req, res) => {
+export const updateDetailsForQuotation = asyncHandler(async (req, res) => {
   const { quotation_id } = req.params;
 
-  const { customer_id } = req.query
+  const { customer_id ,delivery_address,delivery_date,contact_person_name,contact_phone,timeZone} = req.query
   
   const quotation= await QuotationModel.findOne({
     _id: quotation_id,
@@ -1114,7 +1114,7 @@ export const updateCustomerForQuotation = asyncHandler(async (req, res) => {
     throw new Error("Quotation not found");
   }
 
-  const updatedQuotation=await QuotationModel.findByIdAndUpdate(quotation_id,{customer_id},{new:true})
+  const updatedQuotation=await QuotationModel.findByIdAndUpdate(quotation_id,{customer_id,delivery_address,delivery_date,contact_person_name,contact_phone,timeZone},{new:true})
   if(!updatedQuotation) {
     res.status(400);
     throw new Error("Failed to update quotation");
