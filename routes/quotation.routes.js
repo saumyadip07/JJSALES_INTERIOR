@@ -2,7 +2,18 @@
 import express from "express";
 
 //controllers
-import { createOrUpdateQuotation, deleteCategoryObjectOrRoom, deleteQuotation, getAllQuotations, getCategoryData, getSingleQuotation, updateCategoryDataInQuotation, updateDetailsForQuotation } from "../controllers/quotation.controller.js";
+import {
+  // createOrUpdateQuotation,
+  createQuotation,
+  deleteCategoryObjectOrRoom,
+  deleteQuotation,
+  getAllQuotations,
+  getCategoryData,
+  getSingleQuotation,
+  // updateCategoryDataInQuotation,
+  updateQuotation,
+  updateDetailsForQuotation
+} from "../controllers/quotation.controller.js";
 
 //config
 import upload from "../config/multer.js";
@@ -43,23 +54,30 @@ const uploadFields = [
 
 // create quotation
 
+// router.post(
+//   "/create",
+//   isAuthenticated,
+//   isEmployee,
+//   upload.fields(uploadFields), // 👈 Dynamic fields used here
+//   (req, res, next) => {
+//     console.log("Incoming Files:", req.files);
+//     console.log("Incoming Body:", req.body);
+//     next();
+//   },
+//   createOrUpdateQuotation
+// );
+
 router.post(
   "/create",
   isAuthenticated,
   isEmployee,
-  upload.fields(uploadFields), // 👈 Dynamic fields used here
-  (req, res, next) => {
-    console.log("Incoming Files:", req.files);
-    console.log("Incoming Body:", req.body);
-    next();
-  },
-  createOrUpdateQuotation
-);
+ createQuotation
+)
 
 
-// update quotation
+//update quotation
 router.put(
-  "/update/:quotation_id/:room_id/:category_data_id",
+  "/update/:quotation_id",
   isAuthenticated,
   isEmployee,
   upload.fields(uploadFields), // 👈 Dynamic fields used here
@@ -68,8 +86,23 @@ router.put(
     console.log("Incoming Body:", req.body);
     next();
   },
-  updateCategoryDataInQuotation
+  updateQuotation
 );
+
+
+// // update quotation
+// router.put(
+//   "/update/:quotation_id/:room_id/:category_data_id",
+//   isAuthenticated,
+//   isEmployee,
+//   upload.fields(uploadFields), // 👈 Dynamic fields used here
+//   (req, res, next) => {
+//     console.log("Incoming Files:", req.files);
+//     console.log("Incoming Body:", req.body);
+//     next();
+//   },
+//   updateCategoryDataInQuotation
+// );
 
 
 // delete category object or room
