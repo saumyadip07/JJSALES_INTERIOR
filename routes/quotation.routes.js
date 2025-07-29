@@ -80,12 +80,12 @@ router.put(
   "/update/:quotation_id",
   isAuthenticated,
   isEmployee,
-  upload.fields(uploadFields), // 👈 Dynamic fields used here
-  (req, res, next) => {
-    console.log("Incoming Files:", req.files);
-    console.log("Incoming Body:", req.body);
-    next();
-  },
+  // upload.fields(uploadFields), // 👈 Dynamic fields used here
+  // (req, res, next) => {
+  //   console.log("Incoming Files:", req.files);
+  //   console.log("Incoming Body:", req.body);
+  //   next();
+  // },
   updateQuotation
 );
 
