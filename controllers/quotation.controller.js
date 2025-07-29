@@ -1140,9 +1140,11 @@ export const createQuotation = asyncHandler(async (req, res) => {
     timeZone,
   } = req.body;
 
+  const customer=await CustomerModel.findById(customer_id).select("+full_name")
   // 1. Create the base quotation document
   const newQuotation = await QuotationModel.create({
     customer_id,
+    full_name: customer?.full_name,
     reference_no,
     delivery_address,
     delivery_date,
