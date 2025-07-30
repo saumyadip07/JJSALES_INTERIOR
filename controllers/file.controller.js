@@ -27,7 +27,7 @@ export const uploadPhoto = async (req, res) => {
       photo_public_id: cloudinaryResult.public_id,
     });
 
-    res.status(201).json({
+    res.status(200).json({
       success: true,
       message: "Photo uploaded successfully",
       data: {

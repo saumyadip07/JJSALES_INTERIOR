@@ -10,6 +10,7 @@ import {
 } from "../utils/uploadToCloudinary.js";
 
 import mongoose from "mongoose";
+import filesModel from "../models/file.model.js";
 
 
 // Helper function for photo upload (keep this as is from your original code)
@@ -734,191 +735,206 @@ export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
 @access Private
 */
 
+
+// Helper function to collect public_ids from a category_data object
+const collectPublicIdsFromCategory = (category) => {
+  const ids = [];
+  if (category.pharma && category.pharma.photo_public_id) {
+    ids.push(category.pharma.photo_public_id);
+  }
+  if(category.sofa && category.sofa.photo_public_id) {
+    ids.push(category.sofa.photo_public_id);
+  }
+
+  if(category.design && category.design.photo_public_id) {
+    ids.push(category.design.photo_public_id);
+  }
+
+  if (category.fabrics && category.fabrics.length > 0) {
+    category.fabrics.forEach((fabric) => {
+      if (fabric.photo_public_id) {
+        ids.push(fabric.photo_public_id);
+      }
+    });
+  }
+
+  if(category.catalogs && category.catalogs.length > 0) {
+    category.catalogs.forEach((catalog) => {
+      if (catalog.photo_public_id) {
+        ids.push(catalog.photo_public_id);
+      }
+    });
+  }
+
+  if(category.products && category.products.length > 0) {
+    category.products.forEach((product) => {
+      if (product.photo_public_id) {
+        ids.push(product.photo_public_id);
+      }
+    });
+  }
+  return ids;
+};
+
 export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
   const { quotation_id } = req.params;
-  const { room_name, category_data_id } = req.query;
+  // Query parameters for deletion targets
+  const { room_id, category_id, category_data_item_id } = req.query;
 
+  // 1. Validate mandatory room_id for any deletion operation
+  if (!room_id) {
+    res.status(400);
+    throw new Error("Room ID is required to perform a deletion operation.");
+  }
+
+  // 2. Find the quotation
   const quotation = await QuotationModel.findOne({
     _id: quotation_id,
     isDeleted: false,
   });
+
   if (!quotation) {
     res.status(404);
     throw new Error("Quotation not found.");
   }
 
-  const room = quotation.rooms.find((r) => r.room_name === room_name);
-  if (!room) {
+  // 3. Find the room
+  const roomIndex = quotation.rooms.findIndex(
+    (r) => r._id.toString() === room_id
+  );
+  if (roomIndex === -1) {
     res.status(404);
-    throw new Error(`Room '${room_name}' not found in this quotation.`);
+    throw new Error(`Room with ID '${room_id}' not found in this quotation.`);
   }
 
-  room.category_data.forEach((item, index) => {
-    console.log(
-      `  Category Item ${index}: _id = ${item._id}, type = ${
-        item.category_type || "N/A"
-      }`
-    );
-  });
+  let room = quotation.rooms[roomIndex];
+  let publicIdsToDelete = []; // Array to collect all public_ids for Cloudinary deletion
+  let message = "";
+  let roomName = room.room_name; // Store room name before potential modification/deletion
 
-  // --- Logic to delete a specific category_data object ---
-  if (category_data_id) {
-    const categoryItem = new mongoose.Types.ObjectId(category_data_id);
+  // --- Deletion Logic based on the specified priority ---
 
-    if (!categoryItem) {
+  // Priority 1: Delete an entire room (if only room_id is provided, or if it's the highest priority)
+  // This condition checks if neither category_type_id nor category_data_objectId are present.
+  if (!category_id && !category_data_item_id) {
+    const roomToDelete = quotation.rooms[roomIndex]; // Get the room object before splicing
+
+    // Collect all public_ids from all category_data objects within this room
+    roomToDelete.category_data.forEach((category) => {
+      publicIdsToDelete.push(...collectPublicIdsFromCategory(category));
+    });
+
+    quotation.rooms.splice(roomIndex, 1); // Remove the room from the quotation
+    message = `Room '${roomName}' (ID: ${room_id}) and all its category data successfully deleted from quotation.`;
+  }
+  // Priority 2: Delete all category_data objects matching a specific category_type_id
+  // This executes if room_id is given, and category_type_id is given, but category_data_objectId is NOT (due to priority).
+  else if (category_id) {
+    let removedCount = 0;
+    const remainingCategories = [];
+
+    room.category_data.forEach((category) => {
+      if (
+        category.category_id &&
+        category.category_id.toString() === category_id
+      ) {
+        publicIdsToDelete.push(...collectPublicIdsFromCategory(category));
+        removedCount++;
+      } else {
+        remainingCategories.push(category); // Keep categories that don't match the ID
+      }
+    });
+
+    if (removedCount === 0) {
       res.status(404);
       throw new Error(
-        `Category data object with ID '${category_data_id}' not found in room '${room_name}'.`
+        `No category data objects found with category_id '${category_id}' in room '${roomName}'.`
       );
     }
 
-    // --- Delete associated photos from Cloudinary for the categoryItem ---
-    const photosToDelete = [];
-
-    // 1. Check pharma photo
-    if (categoryItem.pharma && categoryItem.pharma.photo_public_id) {
-      photosToDelete.push(categoryItem.pharma.photo_public_id);
-    }
-
-    if (categoryItem.design && categoryItem.design.photo_public_id) {
-      photosToDelete.push(categoryItem.design.photo_public_id);
-    }
-
-    if (categoryItem.sofa && categoryItem.sofa.photo_public_id) {
-      photosToDelete.push(categoryItem.sofa.photo_public_id);
-    }
-
-    // 2. Check fabrics photos (if it's an array of objects with photos)
-    if (categoryItem.fabrics && Array.isArray(categoryItem.fabrics)) {
-      categoryItem.fabrics.forEach((fabric) => {
-        if (fabric.photo_public_id) {
-          photosToDelete.push(fabric.photo_public_id);
-        }
-      });
-    }
-
-    if (categoryItem.products && Array.isArray(categoryItem.products)) {
-      categoryItem.products.forEach((product) => {
-        if (product.photo_public_id) {
-          photosToDelete.push(product.photo_public_id);
-        }
-      });
-    }
-
-    if (categoryItem.catalogs && Array.isArray(categoryItem.catalogs)) {
-      categoryItem.catalogs.forEach((catalog) => {
-        if (catalog.photo_public_id) {
-          photosToDelete.push(catalog.photo_public_id);
-        }
-      });
-    }
-    // Add more checks for other nested photo fields if your schema has them
-    // Example: if (categoryItem.otherSection && categoryItem.otherSection.somePhoto_public_id) { ... }
-
-    // Execute deletions from Cloudinary
-    if (photosToDelete.length > 0) {
-      try {
-        // deleteFromCloudinary should be able to handle an array of public_ids or loop internally
-        await Promise.all(
-          photosToDelete.map((publicId) => deleteFromCloudinary(publicId))
-        );
-      } catch (error) {
-        console.error(
-          `Error deleting associated photos from Cloudinary: ${error.message}`
-        );
-        // Decide how to handle this error:
-        // - Throw to stop the whole operation?
-        // - Log and continue with document deletion?
-        // For deletion, it's often safer to delete the DB record even if Cloudinary fails,
-        // and then manually clean up Cloudinary later. For now, we'll just log.
-      }
-    }
-
-    // Remove the category_data object from the array
-    room.category_data.pull(categoryItem._id); // Mongoose 6+ way to remove subdocument
-    // For older Mongoose: room.category_data.pull(category_data_id);
-
-    await quotation.save();
-
-    res.status(200).json({
-      success: true,
-      message: `Category data object with ID '${category_data_id}' successfully deleted from room '${room_name}'.`,
-    });
+    room.category_data = remainingCategories; // Update the room's category_data array
+    message = `All ${removedCount} category data objects with category_id '${category_id}' successfully deleted from room '${roomName}'.`;
   }
-  // --- Logic to delete the entire room ---
-  else {
-    // --- Delete all photos associated with all category_data items in this room ---
-    const roomPhotosToDelete = [];
-
-    room.category_data.forEach((item) => {
-      // Check pharma photo for each category item in the room
-      if (item.pharma && item.pharma.photo_public_id) {
-        roomPhotosToDelete.push(item.pharma.photo_public_id);
-      }
-
-      if (item.design && item.design.photo_public_id) {
-        roomPhotosToDelete.push(item.design.photo_public_id);
-      }
-
-      if (item.sofa && item.sofa.photo_public_id) {
-        roomPhotosToDelete.push(item.sofa.photo_public_id);
-      }
-      // Check fabrics photos for each category item in the room
-      if (item.fabrics && Array.isArray(item.fabrics)) {
-        item.fabrics.forEach((fabric) => {
-          if (fabric.photo_public_id) {
-            roomPhotosToDelete.push(fabric.photo_public_id);
-          }
-        });
-      }
-
-      if (item.products && Array.isArray(item.products)) {
-        item.products.forEach((product) => {
-          if (product.photo_public_id) {
-            roomPhotosToDelete.push(product.photo_public_id);
-          }
-        });
-      }
-
-      if (item.catalogs && Array.isArray(item.catalogs)) {
-        item.catalogs.forEach((catalog) => {
-          if (catalog.photo_public_id) {
-            roomPhotosToDelete.push(catalog.photo_public_id);
-          }
-        });
-      }
-      // Add more checks for other nested photo fields if your schema has them
-    });
-
-    if (roomPhotosToDelete.length > 0) {
-      try {
-        console.log(
-          `Attempting to delete ${roomPhotosToDelete.length} associated photos for room '${room_name}' from Cloudinary.`
-        );
-        await Promise.all(
-          roomPhotosToDelete.map((publicId) => deleteFromCloudinary(publicId))
-        );
-        console.log(
-          `Associated photos for room '${room_name}' deleted from Cloudinary successfully.`
-        );
-      } catch (error) {
-        console.error(
-          `Error deleting associated photos for room '${room_name}' from Cloudinary: ${error.message}`
-        );
-      }
+  // Priority 3: Delete a specific category_data object by its _id (category_data_objectId)
+  // This executes if room_id is given, and category_data_objectId is given.
+  // It also implies that if category_type_id was also given, it's ignored due to the higher priority of category_type_id deletion.
+  else if (category_data_item_id) {
+    const categoryIndex = room.category_data.findIndex(
+      (c) => c._id.toString() === category_data_item_id
+    );
+    if (categoryIndex === -1) {
+      res.status(404);
+      throw new Error(
+        `Category data object with ID '${category_data_item_id}' not found in room '${roomName}'.`
+      );
     }
 
-    // Remove the room from the quotation's rooms array
-    room.deleteOne(); // Mongoose 6+ way to remove subdocument
-    // For older Mongoose: quotation.rooms.pull(room._id);
-
-    await quotation.save();
-    res.status(200).json({
-      success: true,
-      message: `Room '${room_name}' and all its category data successfully deleted from quotation.`,
-    });
+    const categoryToDelete = room.category_data[categoryIndex];
+    publicIdsToDelete.push(...collectPublicIdsFromCategory(categoryToDelete)); // Collect all public_ids
+    room.category_data.splice(categoryIndex, 1); // Remove the specific category data object
+    message = `Category '${categoryToDelete.category_type}' (ID: ${category_data_item_id}) and associated data successfully deleted from room '${roomName}'.`;
+  } else {
+    // This 'else' block should ideally not be reached if validation is robust
+    // but acts as a catch-all for unexpected parameter combinations.
+    res.status(400);
+    throw new Error("Invalid combination of deletion parameters provided.");
   }
+
+  // 4. Save the updated quotation to the database
+  await quotation.save();
+
+  // 5. Delete photos from Cloudinary AND Database after successful quotation update
+  for (const publicId of publicIdsToDelete) {
+    let cloudinaryDeletionSuccessful = false;
+    try {
+      await deleteFromCloudinary(publicId);
+      cloudinaryDeletionSuccessful = true;
+      console.log(
+        `Cloudinary: Successfully deleted asset with publicId: ${publicId}`
+      );
+    } catch (cloudinaryError) {
+      console.error(
+        `Cloudinary Error: Failed to delete asset ${publicId}:`,
+        cloudinaryError.message
+      );
+      // Decide your strategy here:
+      // 1. If Cloudinary fails, should DB record remain? (Current: still try to delete DB record)
+      // 2. Or, should DB record only be deleted if Cloudinary was successful? (Modify below)
+    }
+
+    // Attempt to delete the photo document from the database
+    try {
+
+      // Assuming your FileModel (or PhotoModel) stores photo_public_id
+      if (cloudinaryDeletionSuccessful === true) {
+        const deletedPhotoDoc = await filesModel.findOneAndDelete({
+          photo_public_id: publicId,
+        });
+        if (deletedPhotoDoc) {
+          console.log(
+            `Database: Successfully deleted photo document for publicId: ${publicId}`
+          );
+        } else {
+          console.warn(
+            `Database: Photo document not found for publicId: ${publicId} (might have been already deleted or never existed).`
+          );
+        }
+      }
+    } catch (dbError) {
+      console.error(
+        `Database Error: Failed to delete photo document for publicId ${publicId}:`,
+        dbError.message
+      );
+      // Log the error.
+    }
+  }
+
+  res.status(200).json({
+    success: true,
+    message: message,
+  });
 });
+
 
 /*
 @desc    delete quotation
