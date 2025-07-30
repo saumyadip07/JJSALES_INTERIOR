@@ -12,7 +12,7 @@ import {
   getSingleQuotation,
   // updateCategoryDataInQuotation,
   updateQuotation,
-  updateDetailsForQuotation
+ 
 } from "../controllers/quotation.controller.js";
 
 //config
@@ -134,17 +134,11 @@ router.get("/single/:quotation_id",
 
 
 //get category data or particular object data of quotation
-router.get("/:quotation_id/:room_id/:category_id",
+router.get("/:quotation_id/:room_id",
   isAuthenticated,
   isEmployee,
   getCategoryData
 )
 
 
-//update customer for quotation
-router.put("/update-details/:quotation_id",
-  isAuthenticated,
-  isEmployee,
-  updateDetailsForQuotation
-)
 export default router;

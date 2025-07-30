@@ -1038,8 +1038,8 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
 */
 
 export const getCategoryData = asyncHandler(async (req, res) => {
-  const { quotation_id, room_id, category_id } = req.params;
-
+  const { quotation_id, room_id } = req.params;
+  const { category_id } = req.query;
 
   const quotation = await QuotationModel.findOne({
     _id: quotation_id,
@@ -1058,15 +1058,27 @@ export const getCategoryData = asyncHandler(async (req, res) => {
     throw new Error("Room not found");
   }
 
-  let categoryDataList = room.category_data.filter(
-    (categoryData) => categoryData.category_id.toString() === category_id
-  );
-
-  if (!categoryDataList || categoryDataList.length === 0) {
-    res.status(404);
-    throw new Error("Category data not found");
+  let categoryDataList;
+  if (!category_id) {
+   categoryDataList = room.category_data;
+    if (!categoryDataList || categoryDataList.length === 0) {
+      res.status(404);
+      throw new Error("Category data not found");
+    }
   }
 
+  if (category_id) {
+    
+  
+     categoryDataList = room.category_data.filter(
+      (categoryData) => categoryData.category_id.toString() === category_id
+    );
+
+    if (!categoryDataList || categoryDataList.length === 0) {
+      res.status(404);
+      throw new Error("Category data not found");
+    }
+  }
   
     res.status(200).json({
       success: true,
@@ -1076,40 +1088,9 @@ export const getCategoryData = asyncHandler(async (req, res) => {
   
 });
 
-/**
- * @desc  update customer for quotation
- * @route  PUT /api/v1/quotation/update-customer/:quotation_id
- * @access  Private
- */
 
 
-export const updateDetailsForQuotation = asyncHandler(async (req, res) => {
-  const { quotation_id } = req.params;
 
-  const { customer_id ,reference_no,delivery_address,delivery_date,contact_person_name,contact_phone,timeZone} = req.query
-  
-  const quotation= await QuotationModel.findOne({
-    _id: quotation_id,
-    isDeleted: false,
-  });
-
-  if (!quotation) {
-    res.status(404);
-    throw new Error("Quotation not found");
-  }
-
-  const updatedQuotation=await QuotationModel.findByIdAndUpdate(quotation_id,{customer_id,reference_no,delivery_address,delivery_date,contact_person_name,contact_phone,timeZone},{new:true})
-  if(!updatedQuotation) {
-    res.status(400);
-    throw new Error("Failed to update quotation");
-  }
-  res.status(200).json({
-    success: true,
-    message: "Quotation updated successfully",
-    data: updatedQuotation,
-  });
-
-})
 
 
 // quotation create 
