@@ -1062,8 +1062,8 @@ export const getCategoryData = asyncHandler(async (req, res) => {
   if (!category_id) {
    categoryDataList = room.category_data;
     if (!categoryDataList || categoryDataList.length === 0) {
-      res.status(404);
-      throw new Error("Category data not found");
+      categoryDataList = [];
+      return;
     }
   }
 
@@ -1075,8 +1075,8 @@ export const getCategoryData = asyncHandler(async (req, res) => {
     );
 
     if (!categoryDataList || categoryDataList.length === 0) {
-      res.status(404);
-      throw new Error("Category data not found");
+        categoryDataList = [];
+        return;
     }
   }
   
