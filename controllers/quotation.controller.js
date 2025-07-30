@@ -1063,7 +1063,7 @@ export const getCategoryData = asyncHandler(async (req, res) => {
    categoryDataList = room.category_data;
     if (!categoryDataList || categoryDataList.length === 0) {
       categoryDataList = [];
-      return;
+    
     }
   }
 
@@ -1076,7 +1076,7 @@ export const getCategoryData = asyncHandler(async (req, res) => {
 
     if (!categoryDataList || categoryDataList.length === 0) {
         categoryDataList = [];
-        return;
+ 
     }
   }
   
