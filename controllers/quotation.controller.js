@@ -3,12 +3,14 @@
 import asyncHandler from "express-async-handler";
 import QuotationModel from "../models/quotation.model.js";
 import CategoryModel from "../models/category.model.js";
+import CustomerModel from "../models/customer.model.js";
 import {
   uploadToCloudinary,
   deleteFromCloudinary,
 } from "../utils/uploadToCloudinary.js";
 
 import mongoose from "mongoose";
+
 
 // Helper function for photo upload (keep this as is from your original code)
 async function handlePhotoUpload(file, folderName) {
@@ -1037,7 +1039,7 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
 
 export const getCategoryData = asyncHandler(async (req, res) => {
   const { quotation_id, room_id, category_id } = req.params;
-  const { object_id } = req.query;
+
 
   const quotation = await QuotationModel.findOne({
     _id: quotation_id,
@@ -1065,31 +1067,13 @@ export const getCategoryData = asyncHandler(async (req, res) => {
     throw new Error("Category data not found");
   }
 
-  if (object_id) {
-    categoryDataList = categoryDataList.find(
-      (objectData) => objectData._id.toString() === object_id
-    );
-
-    //convert object data to array
-    categoryDataList = [categoryDataList];
-
-    if (!categoryDataList) {
-      res.status(404);
-      throw new Error("Object data not found");
-    }
-
-    res.status(200).json({
-      success: true,
-      message: "Object data fetched successfully",
-      data: [{ room_id: room_id, room_name: room.room_name, categoryDataList }],
-    });
-  } else {
+  
     res.status(200).json({
       success: true,
       message: "Category data fetched successfully",
       data: [{ room_id: room_id, room_name: room.room_name, categoryDataList }],
     });
-  }
+  
 });
 
 /**
