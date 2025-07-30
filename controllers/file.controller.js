@@ -28,8 +28,9 @@ export const uploadPhoto = async (req, res) => {
     });
 
     res.status(201).json({
+      success: true,
       message: "Photo uploaded successfully",
-      file: {
+      data: {
         _id: newFile._id,
         photo: newFile.photo, // This is the URL
         photo_public_id: newFile.photo_public_id, // This is the public_id
@@ -41,9 +42,9 @@ export const uploadPhoto = async (req, res) => {
     console.error("Error uploading photo:", error);
     // Handle Multer errors specifically if they originate from fileFilter
     if (error.message.includes("Invalid file type")) {
-      return res.status(400).json({ message: error.message });
+      return res.status(400).json({success: false, message: error.message });
     }
-    res.status(500).json({ message: "Server error", error: error.message });
+    res.status(500).json({success: false, message: "Server error", error: error.message });
   }
 };
 
@@ -97,8 +98,9 @@ export const updatePhoto = async (req, res) => {
     const updatedFile = await existingFile.save();
 
     res.status(200).json({
+      success: true,
       message: "Photo updated successfully",
-      file: {
+      data: {
         _id: updatedFile._id,
         photo: updatedFile.photo, // This is the URL
         photo_public_id: updatedFile.photo_public_id, // This is the public_id
@@ -109,9 +111,9 @@ export const updatePhoto = async (req, res) => {
   } catch (error) {
     console.error("Error updating photo:", error);
     if (error.message.includes("Invalid file type")) {
-      return res.status(400).json({ message: error.message });
+      return res.status(400).json({success: false, message: error.message });
     }
-    res.status(500).json({ message: "Server error", error: error.message });
+    res.status(500).json({success: false, message: "Server error", error: error.message });
   }
 };
 
@@ -149,10 +151,10 @@ export const deletePhoto = async (req, res) => {
     // Delete from MongoDB
     await filesModel.findByIdAndDelete(id);
 
-    res.status(200).json({ message: "Photo deleted successfully" });
+    res.status(200).json({success: true, message: "Photo deleted successfully" });
   } catch (error) {
     console.error("Error deleting photo:", error);
-    res.status(500).json({ message: "Server error", error: error.message });
+    res.status(500).json({success: false, message: "Server error", error: error.message });
   }
 };
 
@@ -162,18 +164,28 @@ export const deletePhoto = async (req, res) => {
 export const getAllPhotos = async (req, res) => {
   try {
     const photos = await filesModel.find({});
+    if(!photos) {
+      res.status(404);
+      throw new Error("No photos found");
+    }
     res.status(200).json(
-      photos.map((file) => ({
-        _id: file._id,
-        photo: file.photo,
-        photo_public_id: file.photo_public_id,
-        createdAt: file.createdAt,
-        updatedAt: file.updatedAt,
-      }))
+      {
+        success: true,
+        message: "Photos fetched successfully",
+        data: 
+          photos.map((file) => ({
+            _id: file._id,
+            photo: file.photo,
+            photo_public_id: file.photo_public_id,
+            createdAt: file.createdAt,
+            updatedAt: file.updatedAt,
+          }))
+     }
+      
     );
   } catch (error) {
     console.error("Error fetching photos:", error);
-    res.status(500).json({ message: "Server error", error: error.message });
+    res.status(500).json({success: false, message: "Server error", error: error.message });
   }
 };
 
@@ -190,14 +202,18 @@ export const getPhotoById = async (req, res) => {
     }
 
     res.status(200).json({
-      _id: photo._id,
-      photo: photo.photo,
-      photo_public_id: photo.photo_public_id,
-      createdAt: photo.createdAt,
-      updatedAt: photo.updatedAt,
+      success: true,
+      message: "Photo fetched successfully",
+      data: {
+        _id: photo._id,
+        photo: photo.photo,
+        photo_public_id: photo.photo_public_id,
+        createdAt: photo.createdAt,
+        updatedAt: photo.updatedAt,
+      }
     });
   } catch (error) {
     console.error("Error fetching photo by ID:", error);
-    res.status(500).json({ message: "Server error", error: error.message });
+    res.status(500).json({success: false, message: "Server error", error: error.message });
   }
 };
