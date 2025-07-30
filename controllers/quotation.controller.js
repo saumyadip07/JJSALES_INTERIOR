@@ -1121,7 +1121,8 @@ export const createQuotation = asyncHandler(async (req, res) => {
     timeZone,
   } = req.body;
 
-  const customer=await CustomerModel.findById(customer_id).select("+full_name")
+  const customer = await CustomerModel.findById(customer_id).select("+full_name")
+ 
   // 1. Create the base quotation document
   const newQuotation = await QuotationModel.create({
     customer_id,
@@ -1142,13 +1143,7 @@ export const createQuotation = asyncHandler(async (req, res) => {
   // 2. Generate a new ObjectId for the default room
   const defaultRoomId = new mongoose.Types.ObjectId();
 
-  // 3. Add the default room to the newQuotation's rooms array
-  // Note: Mongoose subdocuments automatically get an _id, but explicitly setting it
-  // can be useful if you need to reference it immediately before save, or for clarity.
-  // If you just push { room_name: "Room 1", category_data: [] }, Mongoose will assign an _id on save.
-  // However, for returning it immediately, it's safer to grab the Mongoose-assigned _id *after* push,
-  // or instantiate a subdocument. Let's use the simplest and most Mongoose-idiomatic way:
-  // Pushing an object and then grabbing the _id.
+ 
 
   // Pushing the object directly will cause Mongoose to instantiate a subdocument with an _id
   newQuotation.rooms.push({
@@ -2330,7 +2325,15 @@ export const updateQuotation = asyncHandler(async (req, res) => {
   if (contact_phone !== undefined)
     quotation.set("contact_phone", contact_phone);
   if (timeZone !== undefined) quotation.set("timeZone", timeZone);
-  if (customer_id !== undefined) quotation.set("customer_id", customer_id);
+  if (customer_id !== undefined) {
+    quotation.set("customer_id", customer_id)
+    let customer = await CustomerModel.findOne({
+      _id: customer_id,
+      isDeleted: false,
+    }).select("+full_name");
+    quotation.set("full_name", customer?.full_name);
+  };
+  
 
   // --- Special Case: Create a new empty room ---
   if (

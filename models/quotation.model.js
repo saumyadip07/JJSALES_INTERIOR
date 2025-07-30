@@ -53,6 +53,7 @@ const quotationSchema = new mongoose.Schema(
       ref: "Customer",
       required: true,
     },
+    full_name: String,
     reference_no: String,
     delivery_date: Date,
     delivery_address: String,
