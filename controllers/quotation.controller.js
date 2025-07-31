@@ -2525,3 +2525,39 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     data,
   });
 });
+
+
+
+
+/**
+ * @desc change room name
+ * @route PUT /api/v1/quotation/change-room-name/:quotationid/:roomid
+ * @access Private
+ */
+
+export const changeRoomName = asyncHandler(async (req, res) => {
+  const { quotation_id, room_id } = req.params;
+  const { room_name } = req.body;
+
+  const quotation = await QuotationModel.findById(quotation_id);
+  if (!quotation) {
+    res.status(400);
+    throw new Error("Quotation not found");
+  }
+
+  const room = quotation.rooms.id(room_id);
+  if (!room) {
+    res.status(400);
+    throw new Error("Room not found");
+  }
+
+  room.room_name = room_name;
+  await quotation.save();
+  res.status(200).json({
+    success: true,
+    message: "Room name updated successfully",
+    quotation_id: quotation?._id,
+    room_id: room_id,
+    updatedQuotation: quotation, // Send the full updated quotation back
+  });
+})

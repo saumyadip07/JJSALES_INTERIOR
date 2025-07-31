@@ -3,6 +3,7 @@ import express from "express";
 
 //controllers
 import {
+  changeRoomName,
   // createOrUpdateQuotation,
   createQuotation,
   deleteCategoryObjectOrRoom,
@@ -140,5 +141,13 @@ router.get("/:quotation_id/:room_id",
   getCategoryData
 )
 
+
+//change room name
+router.put(
+  "/change-room-name/:quotation_id/:room_id",
+  isAuthenticated,
+  isEmployee,
+  changeRoomName
+);
 
 export default router;
