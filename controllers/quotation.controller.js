@@ -777,9 +777,9 @@ const collectPublicIdsFromCategory = (category) => {
 };
 
 export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
-  const { quotation_id } = req.params;
+  const { quotation_id,room_id } = req.params;
   // Query parameters for deletion targets
-  const { room_id, category_id, category_data_item_id } = req.query;
+  const {  category_id, category_data_item_id } = req.query;
 
   // 1. Validate mandatory room_id for any deletion operation
   if (!room_id) {
@@ -828,7 +828,7 @@ export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
     message = `Room '${roomName}' (ID: ${room_id}) and all its category data successfully deleted from quotation.`;
   }
   // Priority 2: Delete all category_data objects matching a specific category_type_id
-  // This executes if room_id is given, and category_type_id is given, but category_data_objectId is NOT (due to priority).
+  // This executes if room_id is given, and category_id is given, but category_data_item_Id is NOT (due to priority).
   else if (category_id) {
     let removedCount = 0;
     const remainingCategories = [];
@@ -855,9 +855,9 @@ export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
     room.category_data = remainingCategories; // Update the room's category_data array
     message = `All ${removedCount} category data objects with category_id '${category_id}' successfully deleted from room '${roomName}'.`;
   }
-  // Priority 3: Delete a specific category_data object by its _id (category_data_objectId)
-  // This executes if room_id is given, and category_data_objectId is given.
-  // It also implies that if category_type_id was also given, it's ignored due to the higher priority of category_type_id deletion.
+  // Priority 3: Delete a specific category_data object by its _id (category_data_item_id)
+  // This executes if room_id is given, and category_data_item_id is given.
+  // It also implies that if category_id was also given, it's ignored due to the higher priority of category__id deletion.
   else if (category_data_item_id) {
     const categoryIndex = room.category_data.findIndex(
       (c) => c._id.toString() === category_data_item_id
@@ -1076,7 +1076,12 @@ export const getCategoryData = asyncHandler(async (req, res) => {
 
   let categoryDataList;
   if (!category_id) {
-   categoryDataList = room.category_data;
+    categoryDataList = room.category_data;
+
+    //line added to remove category_id and category_type
+    categoryDataList = categoryDataList.map(({ category_id, category_type, ...rest }) => {
+      return rest ;
+    })
     if (!categoryDataList || categoryDataList.length === 0) {
       categoryDataList = [];
     
@@ -1084,15 +1089,19 @@ export const getCategoryData = asyncHandler(async (req, res) => {
   }
 
   if (category_id) {
-    
-  
-     categoryDataList = room.category_data.filter(
+    categoryDataList = room.category_data.filter(
       (categoryData) => categoryData.category_id.toString() === category_id
     );
 
+    //line added to remove category_id and category_type
+    categoryDataList = categoryDataList.map(
+      ({ category_id, category_type, ...rest }) => {
+        return rest;
+      }
+    );
+
     if (!categoryDataList || categoryDataList.length === 0) {
-        categoryDataList = [];
- 
+      categoryDataList = [];
     }
   }
   

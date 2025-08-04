@@ -103,7 +103,7 @@ router.put(
 
 // delete category object or room
 router.delete(
-  "/delete/:quotation_id",
+  "/delete/:quotation_id/:room_id",
   isAuthenticated,
   isEmployee,
   deleteCategoryObjectOrRoom
