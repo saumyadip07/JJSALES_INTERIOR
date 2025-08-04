@@ -51,7 +51,7 @@ export const mattressSchema = new mongoose.Schema(
         color: {
           type: String,
         },
-        qty: {
+        quantity: {
           type: Number,
           default: 1,
         },
