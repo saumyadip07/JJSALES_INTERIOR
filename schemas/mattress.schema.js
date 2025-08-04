@@ -8,8 +8,7 @@ export const mattressSchema = new mongoose.Schema(
       ref: "Brand",
     },
     model: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Type",
+      type: String,
     },
     width: {
       type: Number,
