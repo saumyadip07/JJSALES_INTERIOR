@@ -48,13 +48,19 @@ export const getAllBrands = asyncHandler(async (req, res) => {
       $project: {
         _id: 1,
         name: 1,
-        
+        firstLetter: { $toUpper: { $substrCP: ["$name", 0, 1] } },
       },
     },
     {
       $sort: {
-        name: 1,
+        firstLetter: 1,
       },
+    },
+    {
+      $project: {
+        _id: 1,
+        name: 1,
+      }
     }
   ]);
 
