@@ -2344,36 +2344,44 @@ export const updateQuotation = asyncHandler(async (req, res) => {
   }
 
   // --- Special Case: Create a new empty room ---
-  if (
-    isNewRoom === "true" &&
-    room_name &&
-    !category_id &&
-    category_data === undefined // Check for undefined, not just presence
-  ) {
-    const existingRoomByName = quotation.rooms.find(
-      (r) => r.room_name === room_name
+if (
+  isNewRoom === "true" &&
+  room_name &&
+  !category_id &&
+  category_data === undefined
+) {
+  const existingRoomByName = quotation.rooms.find(
+    (r) => r.room_name === room_name
+  );
+  if (existingRoomByName) {
+    res.status(400);
+    throw new Error(
+      `Room with name '${room_name}' already exists in this quotation.`
     );
-    if (existingRoomByName) {
-      res.status(400);
-      throw new Error(
-        `Room with name '${room_name}' already exists in this quotation.`
-      );
-    }
-
-    const newRoom = {
-      room_name: room_name,
-      category_data: [],
-    };
-    quotation.rooms.push(newRoom);
-    await quotation.save();
-    return res.status(201).json({
-      success: true,
-      message: "New room added successfully to quotation.",
-      quotation_id: quotation?._id,
-      room_id: newRoom?._id,
-      room_name: newRoom?.room_name,
-    });
   }
+
+  // 1. Push the plain object data into the array
+  quotation.rooms.push({
+    room_name: room_name,
+    category_data: [],
+  });
+
+  // 2. Get a direct reference to the newly added Mongoose subdocument
+  // It's the last item in the array.
+  const addedRoom = quotation.rooms[quotation.rooms.length - 1];
+
+  // 3. Save the parent document
+  await quotation.save();
+
+  // 4. Use the reference 'addedRoom' to get the _id in the response
+  return res.status(201).json({
+    success: true,
+    message: "New room added successfully to quotation.",
+    quotation_id: quotation?._id,
+    room_id: addedRoom?._id, // ✅ Correctly sends the new room's ID
+    room_name: addedRoom?.room_name,
+  });
+}
 
   let targetRoom = null;
   let targetCategoryItem = null;
