@@ -889,9 +889,9 @@ export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
     try {
       await deleteFromCloudinary(publicId);
       cloudinaryDeletionSuccessful = true;
-      console.log(
-        `Cloudinary: Successfully deleted asset with publicId: ${publicId}`
-      );
+      // console.log(
+      //   `Cloudinary: Successfully deleted asset with publicId: ${publicId}`
+      // );
     } catch (cloudinaryError) {
       console.error(
         `Cloudinary Error: Failed to delete asset ${publicId}:`,
@@ -911,9 +911,9 @@ export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
           photo_public_id: publicId,
         });
         if (deletedPhotoDoc) {
-          console.log(
-            `Database: Successfully deleted photo document for publicId: ${publicId}`
-          );
+          // console.log(
+          //   `Database: Successfully deleted photo document for publicId: ${publicId}`
+          // );
         } else {
           console.warn(
             `Database: Photo document not found for publicId: ${publicId} (might have been already deleted or never existed).`
@@ -1976,14 +1976,14 @@ const applyIncomingData = async (
     return;
   }
 
-  console.log(
-    `\n[DEBUG - applyIncomingData] START PROCESSING: Path '${currentPath}'. Incoming Data Keys: [${Object.keys(
-      incomingData || {}
-    ).join(", ")}]`
-  );
-  console.log(
-    `[DEBUG - applyIncomingData] Target Mongoose Doc Constructor Name: ${targetMongooseDoc.constructor.name}`
-  );
+  // console.log(
+  //   `\n[DEBUG - applyIncomingData] START PROCESSING: Path '${currentPath}'. Incoming Data Keys: [${Object.keys(
+  //     incomingData || {}
+  //   ).join(", ")}]`
+  // );
+  // console.log(
+  //   `[DEBUG - applyIncomingData] Target Mongoose Doc Constructor Name: ${targetMongooseDoc.constructor.name}`
+  // );
 
   // Create a set of processed fields to avoid redundant processing of nested fields
   const processedFields = new Set();
@@ -2001,9 +2001,9 @@ const applyIncomingData = async (
       processedFields.has(topLevelFieldName) &&
       topLevelFieldName !== fieldNameInSchema
     ) {
-      console.log(
-        `  [DEBUG - applyIncomingData] Skipping nested field '${fullPath}': Parent '${topLevelFieldName}' already handled.`
-      );
+      // console.log(
+      //   `  [DEBUG - applyIncomingData] Skipping nested field '${fullPath}': Parent '${topLevelFieldName}' already handled.`
+      // );
       continue;
     }
 
@@ -2030,17 +2030,17 @@ const applyIncomingData = async (
       incomingValue = incomingData[fieldNameInSchema];
     }
 
-    console.log(
-      `  [DEBUG - applyIncomingData] Field: '${fullPath}' (Schema Type: ${
-        schemaPath.instance
-      }). Incoming Value Type: ${typeof incomingValue}.`
-    );
+    // console.log(
+    //   `  [DEBUG - applyIncomingData] Field: '${fullPath}' (Schema Type: ${
+    //     schemaPath.instance
+    //   }). Incoming Value Type: ${typeof incomingValue}.`
+    // );
 
     // Handle cases where incomingValue is explicitly undefined (not just a missing nested path)
     if (incomingValue === undefined && !fieldNameInSchema.includes(".")) {
-      console.log(
-        `    [DEBUG - applyIncomingData] Skipping '${fullPath}': Incoming value is undefined.`
-      );
+      // console.log(
+      //   `    [DEBUG - applyIncomingData] Skipping '${fullPath}': Incoming value is undefined.`
+      // );
       continue;
     }
 
@@ -2051,9 +2051,9 @@ const applyIncomingData = async (
       typeof incomingData[fieldNameInSchema] === "object" &&
       !Array.isArray(incomingData[fieldNameInSchema])
     ) {
-      console.log(
-        `  [DEBUG - applyIncomingData] HANDLING INLINE NESTED OBJECT: '${fullPath}'.`
-      );
+      // console.log(
+      //   `  [DEBUG - applyIncomingData] HANDLING INLINE NESTED OBJECT: '${fullPath}'.`
+      // );
       processedFields.add(fieldNameInSchema); // Mark this top-level object as processed
 
       let existingNestedObject = targetMongooseDoc.get(fieldNameInSchema) || {}; // Get existing, or an empty object
@@ -2065,9 +2065,9 @@ const applyIncomingData = async (
         const existingNestedValue = existingNestedObject[nestedKey];
         const nestedFullPath = `${fullPath}.${nestedKey}`;
 
-        console.log(
-          `    [DEBUG - applyIncomingData]   Nested Field: '${nestedFullPath}'. Incoming Value: '${incomingNestedValue}'. Existing Value: '${existingNestedValue}'.`
-        );
+        // console.log(
+        //   `    [DEBUG - applyIncomingData]   Nested Field: '${nestedFullPath}'. Incoming Value: '${incomingNestedValue}'. Existing Value: '${existingNestedValue}'.`
+        // );
 
         // Special handling for photo/public_id specific changes
         if (nestedKey.endsWith("photo") || nestedKey.endsWith("public_id")) {
@@ -2075,26 +2075,26 @@ const applyIncomingData = async (
           if (String(existingNestedValue) !== String(newValue)) {
             existingNestedObject[nestedKey] = newValue;
             changed = true;
-            console.log(
-              `    [DEBUG - applyIncomingData]   SETTING NESTED SCALAR (Photo/Public ID) '${nestedFullPath}': '${existingNestedValue}' -> '${newValue}'.`
-            );
+            // console.log(
+            //   `    [DEBUG - applyIncomingData]   SETTING NESTED SCALAR (Photo/Public ID) '${nestedFullPath}': '${existingNestedValue}' -> '${newValue}'.`
+            // );
           } else {
-            console.log(
-              `    [DEBUG - applyIncomingData]   NO CHANGE for NESTED SCALAR (Photo/Public ID) '${nestedFullPath}'.`
-            );
+            // console.log(
+            //   `    [DEBUG - applyIncomingData]   NO CHANGE for NESTED SCALAR (Photo/Public ID) '${nestedFullPath}'.`
+            // );
           }
         } else {
           // Compare other scalar values
           if (existingNestedValue !== incomingNestedValue) {
             existingNestedObject[nestedKey] = incomingNestedValue;
             changed = true;
-            console.log(
-              `    [DEBUG - applyIncomingData]   SETTING NESTED SCALAR '${nestedFullPath}': '${existingNestedValue}' -> '${incomingNestedValue}'.`
-            );
+            // console.log(
+            //   `    [DEBUG - applyIncomingData]   SETTING NESTED SCALAR '${nestedFullPath}': '${existingNestedValue}' -> '${incomingNestedValue}'.`
+            // );
           } else {
-            console.log(
-              `    [DEBUG - applyIncomingData]   NO CHANGE for NESTED SCALAR '${nestedFullPath}'.`
-            );
+            // console.log(
+            //   `    [DEBUG - applyIncomingData]   NO CHANGE for NESTED SCALAR '${nestedFullPath}'.`
+            // );
           }
         }
       }
@@ -2106,9 +2106,9 @@ const applyIncomingData = async (
           `    [DEBUG - applyIncomingData] Marked parent modified for '${fullPath}' due to internal changes.`
         );
       } else {
-        console.log(
-          `    [DEBUG - applyIncomingData] No changes detected within '${fullPath}'.`
-        );
+        // console.log(
+        //   `    [DEBUG - applyIncomingData] No changes detected within '${fullPath}'.`
+        // );
       }
     }
     // --- Handle Arrays of Subdocuments (e.g., 'fabrics', 'catalogs', 'misc_items', 'products') ---
@@ -2117,9 +2117,9 @@ const applyIncomingData = async (
       schemaPath.caster &&
       schemaPath.caster.schema
     ) {
-      console.log(
-        `  [DEBUG - applyIncomingData] HANDLING ARRAY OF SUBDOCUMENTS: '${fullPath}'.`
-      );
+      // console.log(
+      //   `  [DEBUG - applyIncomingData] HANDLING ARRAY OF SUBDOCUMENTS: '${fullPath}'.`
+      // );
       processedFields.add(fieldNameInSchema); // Mark the array as processed
 
       if (incomingValue === null || incomingValue === "") {
@@ -2133,9 +2133,9 @@ const applyIncomingData = async (
             `    [DEBUG - applyIncomingData] CLEARING array '${fullPath}'. Marked parent modified.`
           );
         } else {
-          console.log(
-            `    [DEBUG - applyIncomingData] Array '${fullPath}' already empty.`
-          );
+          // console.log(
+          //   `    [DEBUG - applyIncomingData] Array '${fullPath}' already empty.`
+          // );
         }
       } else if (Array.isArray(incomingValue)) {
         const newArrayForMongoose = [];
@@ -2162,9 +2162,9 @@ const applyIncomingData = async (
           ) {
             currentArrayItem = existingItemsMap.get(itemData._id.toString());
             existingItemsMap.delete(itemData._id.toString()); // Remove from map as it's being processed
-            console.log(
-              `    [DEBUG - applyIncomingData] UPDATING EXISTING array item with _id: '${itemData._id}' at '${fullPath}'.`
-            );
+            // console.log(
+            //   `    [DEBUG - applyIncomingData] UPDATING EXISTING array item with _id: '${itemData._id}' at '${fullPath}'.`
+            // );
             const initialIsModified = currentArrayItem.isModified(); // Check before recursive update
             await applyIncomingData(
               currentArrayItem,
@@ -2180,9 +2180,9 @@ const applyIncomingData = async (
             // For new items, _id will be generated by Mongoose's create method
             // If it's a new item, create it from the schema's caster type
             currentArrayItem = targetMongooseDoc[fieldNameInSchema].create({}); // This creates a new subdocument instance
-            console.log(
-              `    [DEBUG - applyIncomingData] CREATING NEW array item at '${fullPath}'.`
-            );
+            // console.log(
+            //   `    [DEBUG - applyIncomingData] CREATING NEW array item at '${fullPath}'.`
+            // );
             await applyIncomingData(
               currentArrayItem,
               itemData,
@@ -2197,9 +2197,9 @@ const applyIncomingData = async (
 
         // Any items remaining in existingItemsMap were not found in incomingValue, so they are removed
         if (existingItemsMap.size > 0) {
-          console.log(
-            `    [DEBUG - applyIncomingData] Detected ${existingItemsMap.size} items REMOVED from array at '${fullPath}'.`
-          );
+          // console.log(
+          //   `    [DEBUG - applyIncomingData] Detected ${existingItemsMap.size} items REMOVED from array at '${fullPath}'.`
+          // );
           changesDetectedInArrayStructure = true;
         }
 
@@ -2228,13 +2228,13 @@ const applyIncomingData = async (
         if (changesDetectedInArrayStructure || changesDetectedInArrayContent) {
           targetMongooseDoc.set(fieldNameInSchema, newArrayForMongoose);
           targetMongooseDoc.markModified(fieldNameInSchema);
-          console.log(
-            `    [DEBUG - applyIncomingData] SETTING new array for '${fullPath}'. Marked parent modified. Structure Changed: ${changesDetectedInArrayStructure}, Content Changed: ${changesDetectedInArrayContent}`
-          );
+          // console.log(
+          //   `    [DEBUG - applyIncomingData] SETTING new array for '${fullPath}'. Marked parent modified. Structure Changed: ${changesDetectedInArrayStructure}, Content Changed: ${changesDetectedInArrayContent}`
+          // );
         } else {
-          console.log(
-            `    [DEBUG - applyIncomingData] NO CHANGES to array '${fullPath}' structure or content.`
-          );
+          // console.log(
+          //   `    [DEBUG - applyIncomingData] NO CHANGES to array '${fullPath}' structure or content.`
+          // );
         }
       } else {
         console.warn(
@@ -2257,29 +2257,29 @@ const applyIncomingData = async (
         if (String(oldValue || "") !== String(newValue || "")) {
           // Compare as strings, treat null/undefined as empty string
           targetMongooseDoc.set(fieldNameInSchema, newValue);
-          console.log(
-            `    [DEBUG - applyIncomingData] SETTING SCALAR (Photo/Public ID) '${fullPath}': '${oldValue}' -> '${newValue}'.`
-          );
+          // console.log(
+          //   `    [DEBUG - applyIncomingData] SETTING SCALAR (Photo/Public ID) '${fullPath}': '${oldValue}' -> '${newValue}'.`
+          // );
         } else {
-          console.log(
-            `    [DEBUG - applyIncomingData] NO CHANGE for SCALAR (Photo/Public ID) '${fullPath}'.`
-          );
+          // console.log(
+          //   `    [DEBUG - applyIncomingData] NO CHANGE for SCALAR (Photo/Public ID) '${fullPath}'.`
+          // );
         }
       } else if (oldValue !== incomingValue) {
         targetMongooseDoc.set(fieldNameInSchema, incomingValue);
-        console.log(
-          `    [DEBUG - applyIncomingData] SETTING SCALAR '${fullPath}': '${oldValue}' -> '${incomingValue}'.`
-        );
+        // console.log(
+        //   `    [DEBUG - applyIncomingData] SETTING SCALAR '${fullPath}': '${oldValue}' -> '${incomingValue}'.`
+        // );
       } else {
-        console.log(
-          `    [DEBUG - applyIncomingData] NO CHANGE for SCALAR '${fullPath}'.`
-        );
+        // console.log(
+        //   `    [DEBUG - applyIncomingData] NO CHANGE for SCALAR '${fullPath}'.`
+        // );
       }
     }
   }
-  console.log(
-    `[DEBUG - applyIncomingData] END PROCESSING: Path '${currentPath}'. Target Mongoose Doc isModified(): ${targetMongooseDoc.isModified()}`
-  );
+  // console.log(
+  //   `[DEBUG - applyIncomingData] END PROCESSING: Path '${currentPath}'. Target Mongoose Doc isModified(): ${targetMongooseDoc.isModified()}`
+  // );
 };
 
 
@@ -2301,9 +2301,9 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     category_data_item_id,
   } = req.body;
 
-  console.log(`--- START updateQuotation Controller ---`);
-  console.log(`Quotation ID from params: ${quotation_id}`);
-  console.log("Incoming Request Body:", req.body); // Check if category_data is already an object or string
+  // console.log(`--- START updateQuotation Controller ---`);
+  // console.log(`Quotation ID from params: ${quotation_id}`);
+  // console.log("Incoming Request Body:", req.body); // Check if category_data is already an object or string
 
   if (!quotation_id) {
     res.status(400);
@@ -2384,17 +2384,17 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       res.status(404);
       throw new Error(`Room with ID '${room_id}' not found in this quotation.`);
     }
-    console.log(`Found existing room by ID: '${room_id}'.`);
+    // console.log(`Found existing room by ID: '${room_id}'.`);
   } else if (room_name) {
     targetRoom = quotation.rooms.find((r) => r.room_name === room_name);
     if (!targetRoom) {
       quotation.rooms.push({ room_name, category_data: [] });
       targetRoom = quotation.rooms[quotation.rooms.length - 1];
-      console.log(
-        `Room '${room_name}' not found. Creating new room for category data.`
-      );
+      // console.log(
+      //   `Room '${room_name}' not found. Creating new room for category data.`
+      // );
     } else {
-      console.log(`Found existing room by name: '${room_name}'.`);
+      // console.log(`Found existing room by name: '${room_name}'.`);
     }
   } else {
     if (category_id || category_data !== undefined || category_data_item_id) {
@@ -2426,10 +2426,10 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           "Invalid category_data format. Expected an object or JSON string."
         );
       }
-      console.log(
-        "Parsed category_data for room/category item updates:",
-        parsedCategoryData
-      );
+      // console.log(
+      //   "Parsed category_data for room/category item updates:",
+      //   parsedCategoryData
+      // );
     } catch (e) {
       res.status(400);
       throw new Error(
@@ -2474,9 +2474,9 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           `Category data item with ID '${category_data_item_id}' not found in room '${targetRoom.room_name}'.`
         );
       }
-      console.log(
-        `Updating existing category data item with ID: ${category_data_item_id}`
-      );
+      // console.log(
+      //   `Updating existing category data item with ID: ${category_data_item_id}`
+      // );
 
       // Apply all incoming data (including nested objects/arrays/photos) to the existing Mongoose subdocument
       await applyIncomingData(
@@ -2501,14 +2501,14 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         discriminatorModel.schema
       );
 
-      console.log(
-        `Adding new category data item to room: ${targetRoom.room_name}`
-      );
+      // console.log(
+      //   `Adding new category data item to room: ${targetRoom.room_name}`
+      // );
     }
   } else {
-    console.log(
-      "No room-specific category_id or category_data provided. Skipping category item updates."
-    );
+    // console.log(
+    //   "No room-specific category_id or category_data provided. Skipping category item updates."
+    // );
   }
 
   // 4. Save the quotation document (this will save all remaining changes)

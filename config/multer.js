@@ -12,18 +12,18 @@ const allowedMimeTypes = [
 // File filter function for type checking
 const fileFilter = (req, file, cb) => {
   // console.log("file", file);
-  console.log("📦 Multer got:", file.fieldname, file.originalname);
-  console.log("Multer File Filter: Checking file...");
-  console.log("File originalname:", file.originalname);
-  console.log("File mimetype:", file.mimetype);
+  // console.log("📦 Multer got:", file.fieldname, file.originalname);
+  // console.log("Multer File Filter: Checking file...");
+  // console.log("File originalname:", file.originalname);
+  // console.log("File mimetype:", file.mimetype);
   if (allowedMimeTypes.includes(file.mimetype)) {
-    console.log("Multer File Filter: File type ALLOWED.");
+    // console.log("Multer File Filter: File type ALLOWED.");
     cb(null, true);
   } else {
-    console.log(
-      "Multer File Filter: File type REJECTED. Mimetype:",
-      file.mimetype
-    );
+    // console.log(
+    //   "Multer File Filter: File type REJECTED. Mimetype:",
+    //   file.mimetype
+    // );
     cb(
       new Error(
         `Invalid file type for ${file.originalname}. Only JPG, JPEG, PNG, WEBP and SVG files are allowed. Received: ${file.mimetype}`

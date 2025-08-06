@@ -5,7 +5,7 @@ import mongoose from "mongoose";
 import CategoryModel from "../models/category.model.js";
 // Utils
 import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
-import { mongo } from "mongoose";
+
 
 // ---------------------------------------------------------------------
 
