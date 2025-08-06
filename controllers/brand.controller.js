@@ -51,6 +51,11 @@ export const getAllBrands = asyncHandler(async (req, res) => {
         
       },
     },
+    {
+      $sort: {
+        name: 1,
+      },
+    }
   ]);
 
   if (!brands || brands.length === 0) {
