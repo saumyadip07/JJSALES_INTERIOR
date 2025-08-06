@@ -2541,13 +2541,24 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     quotation_id: quotation._id,
   };
 
+  // Check if a category item was the primary subject of the update
   if (targetCategoryItem) {
-  
-    responseData.message = "Category item processed successfully.";
+    // 1. Get the category_id from the item that was just updated.
+    const targetCategoryId = targetCategoryItem.category_id.toString();
+
+
+    const roomItemsOfCategory = targetRoom.category_data
+      .filter(
+        (item) =>
+          item.category_id && item.category_id.toString() === targetCategoryId
+      )
+      .map((item) => item.toObject()); // Convert each found item to a clean object
+
+    // 3. Build the specific response with the filtered list for that room
+    responseData.message = `Data for category ${targetCategoryId} in room '${targetRoom.room_name}' retrieved successfully.`;
     responseData.room_id = targetRoom._id;
-    responseData.updated_item = targetCategoryItem.toObject();
-
-
+    responseData.category_id = targetCategoryId;
+    responseData.category_items = roomItemsOfCategory; // The array of matching items from this room only
   } else if (targetRoom) {
     // If only a room was targeted but not a specific item
     responseData.room_id = targetRoom._id;
