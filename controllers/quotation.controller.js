@@ -2555,7 +2555,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       .map((item) => item.toObject()); // Convert each found item to a clean object
 
     // 3. Build the specific response with the filtered list for that room
-    responseData.message = `Data for category ${targetCategoryId} in room '${targetRoom.room_name}' retrieved successfully.`;
+    responseData.message = `Data for category ${targetCategoryId} in room '${targetRoom.room_name}' updated successfully.`;
     responseData.room_id = targetRoom._id;
     responseData.category_id = targetCategoryId;
     responseData.category_items = roomItemsOfCategory; // The array of matching items from this room only
