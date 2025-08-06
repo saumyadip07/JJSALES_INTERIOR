@@ -2335,14 +2335,13 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     quotation.set("contact_phone", contact_phone);
   if (timeZone !== undefined) quotation.set("timeZone", timeZone);
   if (customer_id !== undefined) {
-    quotation.set("customer_id", customer_id)
+    quotation.set("customer_id", customer_id);
     let customer = await CustomerModel.findOne({
       _id: customer_id,
       isDeleted: false,
     }).select("+full_name");
     quotation.set("full_name", customer?.full_name);
-  };
-  
+  }
 
   // --- Special Case: Create a new empty room ---
   if (
@@ -2515,27 +2514,47 @@ export const updateQuotation = asyncHandler(async (req, res) => {
   // 4. Save the quotation document (this will save all remaining changes)
   await quotation.save();
 
-  const data = {
+  //   const data = {
+  //     success: true,
+  //     message: "Quotation updated successfully",
+  //     quotation_id: quotation?._id,
+  //     room_id: targetRoom?._id,
+  //     // updatedQuotation: quotation, // Send the full updated quotation back
+
+  //   };
+
+  //   if (targetRoom) {
+  //     data.room_id = targetRoom._id;
+  //   }
+  //   if (targetCategoryItem) {
+  //     data.category_data_item_id = targetCategoryItem._id;
+  //   }
+
+  //   res.status(200).json({
+  //     data,
+  //   });
+  // });
+
+  const responseData = {
     success: true,
-    message: "Quotation updated successfully",
-    quotation_id: quotation?._id,
-    room_id: targetRoom?._id,
-    updatedQuotation: quotation, // Send the full updated quotation back
+    message: "Quotation updated successfully.", // Default message
+    quotation_id: quotation._id,
   };
 
-  if (targetRoom) {
-    data.room_id = targetRoom._id;
-  }
   if (targetCategoryItem) {
-    data.category_data_item_id = targetCategoryItem._id;
+  
+    responseData.message = "Category item processed successfully.";
+    responseData.room_id = targetRoom._id;
+    responseData.updated_item = targetCategoryItem.toObject();
+
+
+  } else if (targetRoom) {
+    // If only a room was targeted but not a specific item
+    responseData.room_id = targetRoom._id;
   }
 
-  res.status(200).json({
-    data,
-  });
+  res.status(200).json(responseData);
 });
-
-
 
 
 /**
