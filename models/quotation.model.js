@@ -66,7 +66,7 @@ const quotationSchema = new mongoose.Schema(
     rooms: [roomSchema],
     isDeleted: { type: Boolean, default: false },
   },
-  { timestamps: true }
+  { timestamps: true , versionKey: false}
 );
 
 // Step 5: Register discriminators directly on embedded array

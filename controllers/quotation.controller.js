@@ -313,7 +313,7 @@ export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
     quotation_id: quotation._id,
     message: quotation_id
       ? "Quotation updated successfully"
-      : "Quotation created successfully",
+      : "Quotation creation started ",
     quotation,
   });
 });
