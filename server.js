@@ -56,26 +56,11 @@ app.use("/api/v1/type", typeRouter);
 app.use("/api/v1/quotation", quotationRouter);
 app.use("/api/v1/file", fileRouter);
 
+
+
+
 // error handler middleware
 app.use(errorHandler);
-
-//Test route
-const upload = multer({ storage: multer.memoryStorage() });
-
-app.post(
-  "/upload-test",
-  upload.fields([
-    { name: "pharma_photo", maxCount: 1 },
-    { name: "fabrics_0_photo", maxCount: 1 },
-    { name: "fabrics_1_photo", maxCount: 1 },
-  ]),
-  (req, res) => {
-    console.log("✅ req.files:", req.files);
-    console.log("✅ req.body:", req.body);
-    res.json({ success: true, files: req.files });
-  }
-);
-
 app.get("/", (req, res) => {
   res.send(
     `JJ-SALES server is running successfully on ${process.env.NODE_ENV} mode`

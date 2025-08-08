@@ -9,7 +9,7 @@ import {
 // @desc    Upload a new photo
 // @route   POST /api/files/upload
 // @access  Public (or adjust based on your auth needs)
-export const uploadPhoto = async (req, res) => {
+export const uploadPhoto = async (req, res,next) => {
   try {
     if (!req.file) {
       return res.status(400).json({ message: "No file uploaded" });
@@ -45,6 +45,7 @@ export const uploadPhoto = async (req, res) => {
       return res.status(400).json({success: false, message: error.message });
     }
     res.status(500).json({success: false, message: "Server error", error: error.message });
+    // next(error);
   }
 };
 
