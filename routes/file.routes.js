@@ -6,7 +6,7 @@ import {
   updatePhoto,
   deletePhoto,
   getAllPhotos,
-  getPhotoById,
+  getPhotoByPublicId,
 } from "../controllers/file.controller.js"; // Adjust path if needed
 
 //config
@@ -29,15 +29,17 @@ router.post("/upload",
 
 //update photo
 //PUT
-router.put("/update/:id",
+router.put(
+  "/update",
   isAuthenticated,
   isEmployee,
   upload.single("photo"),
-  updatePhoto);
+  updatePhoto
+);
 
 //delete photo
 //DELETE
-router.delete("/delete/:id",
+router.delete("/delete",
   isAuthenticated,
   isEmployee,
   deletePhoto);
@@ -51,9 +53,9 @@ router.get("/",
 
 //get photo by id
 //GET
-router.get("/:id",
+router.get("/get-by-public-id",
   isAuthenticated,
   isEmployee,
-  getPhotoById);
+  getPhotoByPublicId);
 
 export default router;

@@ -50,19 +50,21 @@ export const uploadPhoto = async (req, res,next) => {
 };
 
 // @desc    Update an existing photo
-// @route   PUT /api/files/:id
+// @route   PUT /api/files/update
 // @access  Public (or adjust based on your auth needs)
 export const updatePhoto = async (req, res) => {
   try {
-    const { id } = req.params;
-    const existingFile = await filesModel.findById(id);
+    const { publicId } = req.query; // renamed for clarity
+    const existingFile = await filesModel.findOne({
+      photo_public_id: publicId,
+    });
 
     if (!existingFile) {
       return res.status(404).json({ message: "File not found" });
     }
 
-    // If a new file is uploaded, delete the old one from Cloudinary and upload the new one
     if (req.file) {
+      // Delete the old one from Cloudinary
       if (existingFile.photo_public_id) {
         const deleteResult = await deleteFromCloudinary(
           existingFile.photo_public_id
@@ -71,11 +73,11 @@ export const updatePhoto = async (req, res) => {
           console.warn(
             `Failed to delete old Cloudinary asset ${existingFile.photo_public_id}: ${deleteResult.message}`
           );
-          // Decide if you want to abort the update or proceed. For now, we'll log and proceed.
         }
       }
 
-      const folderName = "JJ_Sales"; // Use the same folder or a different one
+      // Upload new one
+      const folderName = "JJ_Sales";
       const cloudinaryResult = await uploadToCloudinary(
         req.file.buffer,
         folderName
@@ -84,17 +86,6 @@ export const updatePhoto = async (req, res) => {
       existingFile.photo = cloudinaryResult.secure_url;
       existingFile.photo_public_id = cloudinaryResult.public_id;
     }
-    // else if (req.body.photo) {
-    //   // This block handles cases where the photo URL might be sent directly,
-    //   // without a new file upload. Be cautious with this as it bypasses Cloudinary upload.
-    //   // You might want to remove this if all photo updates MUST involve a file upload.
-    //   // If you keep this, ensure you understand its implications regarding public_id and old image deletion.
-    //   existingFile.photo = req.body.photo;
-    //   // If updating with a new photo URL, you might need to nullify photo_public_id
-    //   // or update it based on the new URL if it's a Cloudinary URL.
-    //   // For now, if no new file, we assume public_id remains the same unless explicitly set to null.
-    //   existingFile.photo_public_id = existingFile.photo_public_id || null; // Or handle as per your logic
-    // }
 
     const updatedFile = await existingFile.save();
 
@@ -103,8 +94,8 @@ export const updatePhoto = async (req, res) => {
       message: "Photo updated successfully",
       data: {
         _id: updatedFile._id,
-        photo: updatedFile.photo, // This is the URL
-        photo_public_id: updatedFile.photo_public_id, // This is the public_id
+        photo: updatedFile.photo,
+        photo_public_id: updatedFile.photo_public_id,
         createdAt: updatedFile.createdAt,
         updatedAt: updatedFile.updatedAt,
       },
@@ -112,19 +103,24 @@ export const updatePhoto = async (req, res) => {
   } catch (error) {
     console.error("Error updating photo:", error);
     if (error.message.includes("Invalid file type")) {
-      return res.status(400).json({success: false, message: error.message });
+      return res.status(400).json({ success: false, message: error.message });
     }
-    res.status(500).json({success: false, message: "Server error", error: error.message });
+    res
+      .status(500)
+      .json({ success: false, message: "Server error", error: error.message });
   }
 };
 
+
 // @desc    Delete a photo
-// @route   DELETE /api/files/:id
+// @route   DELETE /api/files/delete
 // @access  Public (or adjust based on your auth needs)
 export const deletePhoto = async (req, res) => {
   try {
-    const { id } = req.params;
-    const fileToDelete = await filesModel.findById(id);
+    const { publicId } = req.query;
+    const fileToDelete = await filesModel.findOne({
+      photo_public_id: publicId,
+    });
 
     if (!fileToDelete) {
       return res.status(404).json({ message: "File not found" });
@@ -150,7 +146,7 @@ export const deletePhoto = async (req, res) => {
     }
 
     // Delete from MongoDB
-    await filesModel.findByIdAndDelete(id);
+    await filesModel.findOneAndDelete({photo_public_id: publicId});
 
     res.status(200).json({success: true, message: "Photo deleted successfully" });
   } catch (error) {
@@ -190,13 +186,15 @@ export const getAllPhotos = async (req, res) => {
   }
 };
 
-// @desc    Get a single photo by ID
-// @route   GET /api/files/:id
+// @desc    Get a single photo by public ID
+// @route   GET /api/files/get-by-public-id
 // @access  Public (or adjust based on your auth needs)
-export const getPhotoById = async (req, res) => {
+export const getPhotoByPublicId = async (req, res) => {
   try {
-    const { id } = req.params;
-    const photo = await filesModel.findById(id);
+    const { publicId } = req.query;
+    const photo = await filesModel.findOne({
+      photo_public_id: publicId,
+    });
 
     if (!photo) {
       return res.status(404).json({ message: "Photo not found" });

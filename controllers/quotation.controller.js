@@ -1049,7 +1049,7 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
 
 /*
 @desc    get category data of a quotation (BY quotation id)
-@route   GET /quotation/:quotation_id/:room_id/:category_id
+@route   GET /quotation/:quotation_id/:room_id
 @access  Private
 */
 
