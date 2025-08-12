@@ -11,7 +11,7 @@ import {
 
 import mongoose from "mongoose";
 import filesModel from "../models/file.model.js";
-
+import { generateQuotationId } from "../helper/randomNumberGenerator.js";
 
 // Helper function for photo upload (keep this as is from your original code)
 async function handlePhotoUpload(file, folderName) {
@@ -735,18 +735,17 @@ export const createOrUpdateQuotation = asyncHandler(async (req, res) => {
 @access Private
 */
 
-
 // Helper function to collect public_ids from a category_data object
 const collectPublicIdsFromCategory = (category) => {
   const ids = [];
   if (category.pharma && category.pharma.photo_public_id) {
     ids.push(category.pharma.photo_public_id);
   }
-  if(category.sofa && category.sofa.photo_public_id) {
+  if (category.sofa && category.sofa.photo_public_id) {
     ids.push(category.sofa.photo_public_id);
   }
 
-  if(category.design && category.design.photo_public_id) {
+  if (category.design && category.design.photo_public_id) {
     ids.push(category.design.photo_public_id);
   }
 
@@ -758,7 +757,7 @@ const collectPublicIdsFromCategory = (category) => {
     });
   }
 
-  if(category.catalogs && category.catalogs.length > 0) {
+  if (category.catalogs && category.catalogs.length > 0) {
     category.catalogs.forEach((catalog) => {
       if (catalog.photo_public_id) {
         ids.push(catalog.photo_public_id);
@@ -766,7 +765,7 @@ const collectPublicIdsFromCategory = (category) => {
     });
   }
 
-  if(category.products && category.products.length > 0) {
+  if (category.products && category.products.length > 0) {
     category.products.forEach((product) => {
       if (product.photo_public_id) {
         ids.push(product.photo_public_id);
@@ -777,9 +776,9 @@ const collectPublicIdsFromCategory = (category) => {
 };
 
 export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
-  const { quotation_id,room_id } = req.params;
+  const { quotation_id, room_id } = req.params;
   // Query parameters for deletion targets
-  const {  category_id, category_data_item_id } = req.query;
+  const { category_id, category_data_item_id } = req.query;
 
   // 1. Validate mandatory room_id for any deletion operation
   if (!room_id) {
@@ -904,7 +903,6 @@ export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
 
     // Attempt to delete the photo document from the database
     try {
-
       // Assuming your FileModel (or PhotoModel) stores photo_public_id
       if (cloudinaryDeletionSuccessful === true) {
         const deletedPhotoDoc = await filesModel.findOneAndDelete({
@@ -934,7 +932,6 @@ export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
     message: message,
   });
 });
-
 
 /*
 @desc    delete quotation
@@ -969,34 +966,46 @@ export const deleteQuotation = asyncHandler(async (req, res) => {
 @access  Private
 */
 export const getAllQuotations = asyncHandler(async (req, res) => {
+  const { name, page, limit, quotationId } = req.query;
   const query = {
     isDeleted: false,
   };
 
-  const page = parseInt(req.query.page) || 1;
-  const limit = parseInt(req.query.limit) || 10;
-  const skip = (page - 1) * limit;
+  if (name) {
+    query.$or = [
+      {
+        full_name: {
+          $regex: name,
+          $options: "i",
+        },
+      },
+      { quotationId: quotationId },
+    ];
+  }
+
+  const pageNum = parseInt(page) || 1;
+  const pageLimit = parseInt(limit) || 10;
+  const skip = (pageNum - 1) * pageLimit;
   const total = await QuotationModel.countDocuments();
   const count = await QuotationModel.countDocuments(query);
 
   const quotations = await QuotationModel.aggregate([
+    { $match: query },
     {
-      $match: {
-        isDeleted: false,
+      $project: {
+        quotationId: 1,
+        full_name: 1,
+        createdAt: 1,
+        delivery_date: 1,
       },
     },
     {
       $skip: skip,
     },
     {
-      $limit: limit,
+      $limit: pageLimit,
     },
   ]);
-
-  if (!quotations || quotations.length === 0) {
-    res.status(404);
-    throw new Error("Quotation not found");
-  }
 
   res.status(200).json({
     success: true,
@@ -1079,12 +1088,13 @@ export const getCategoryData = asyncHandler(async (req, res) => {
     categoryDataList = room.category_data;
 
     //line added to remove category_id and category_type
-    categoryDataList = categoryDataList.map(({ category_id, category_type, ...rest }) => {
-      return rest ;
-    })
+    categoryDataList = categoryDataList.map(
+      ({ category_id, category_type, ...rest }) => {
+        return rest;
+      }
+    );
     if (!categoryDataList || categoryDataList.length === 0) {
       categoryDataList = [];
-    
     }
   }
 
@@ -1104,21 +1114,15 @@ export const getCategoryData = asyncHandler(async (req, res) => {
       categoryDataList = [];
     }
   }
-  
-    res.status(200).json({
-      success: true,
-      message: "Category data fetched successfully",
-      data: [{ room_id: room_id, room_name: room.room_name, categoryDataList }],
-    });
-  
+
+  res.status(200).json({
+    success: true,
+    message: "Category data fetched successfully",
+    data: [{ room_id: room_id, room_name: room.room_name, categoryDataList }],
+  });
 });
 
-
-
-
-
-
-// quotation create 
+// quotation create
 export const createQuotation = asyncHandler(async (req, res) => {
   const {
     customer_id,
@@ -1130,8 +1134,11 @@ export const createQuotation = asyncHandler(async (req, res) => {
     timeZone,
   } = req.body;
 
-  const customer = await CustomerModel.findById(customer_id).select("+full_name")
- 
+  const customer = await CustomerModel.findById(customer_id).select(
+    "+full_name"
+  );
+
+  const quotationId=await generateQuotationId();
   // 1. Create the base quotation document
   const newQuotation = await QuotationModel.create({
     customer_id,
@@ -1142,6 +1149,8 @@ export const createQuotation = asyncHandler(async (req, res) => {
     contact_person_name,
     contact_phone,
     timeZone,
+    quotationId
+    
   });
 
   if (!newQuotation) {
@@ -1152,8 +1161,6 @@ export const createQuotation = asyncHandler(async (req, res) => {
   // 2. Generate a new ObjectId for the default room
   const defaultRoomId = new mongoose.Types.ObjectId();
 
- 
-
   // Pushing the object directly will cause Mongoose to instantiate a subdocument with an _id
   newQuotation.rooms.push({
     room_name: "Room 1",
@@ -1162,16 +1169,17 @@ export const createQuotation = asyncHandler(async (req, res) => {
     // We'll then retrieve it for the response.
   });
 
-
   const createdDefaultRoom = newQuotation.rooms[newQuotation.rooms.length - 1];
 
   // 4. Save the quotation to persist the default room
   // Note: If you don't save here, the room won't be in the database.
+
+
+
   await newQuotation.save();
 
   // 5. Send response
   res.status(200).json({
- 
     success: true,
     message: "Quotation created successfully with a default room.",
     quotation_id: newQuotation._id, // The ID of the main quotation
@@ -1179,7 +1187,6 @@ export const createQuotation = asyncHandler(async (req, res) => {
     data: newQuotation, // Send the full quotation object which now includes the room
   });
 });
-
 
 async function handlePhotoUploadToUpdate(file, folderName, oldPublicId = null) {
   if (file && file.buffer) {
@@ -1669,11 +1676,6 @@ async function handlePhotoUploadToUpdate(file, folderName, oldPublicId = null) {
 //   );
 // };
 
-
-
-
-
-
 //update quotation
 // export const updateQuotation = asyncHandler(async (req, res) => {
 //   const { quotation_id } = req.params;
@@ -1959,9 +1961,6 @@ async function handlePhotoUploadToUpdate(file, folderName, oldPublicId = null) {
 //     data,
 //   });
 // });
-
-
-
 
 const applyIncomingData = async (
   targetMongooseDoc,
@@ -2282,7 +2281,6 @@ const applyIncomingData = async (
   // );
 };
 
-
 export const updateQuotation = asyncHandler(async (req, res) => {
   const { quotation_id } = req.params;
   let {
@@ -2344,44 +2342,44 @@ export const updateQuotation = asyncHandler(async (req, res) => {
   }
 
   // --- Special Case: Create a new empty room ---
-if (
-  isNewRoom === "true" &&
-  room_name &&
-  !category_id &&
-  category_data === undefined
-) {
-  const existingRoomByName = quotation.rooms.find(
-    (r) => r.room_name === room_name
-  );
-  if (existingRoomByName) {
-    res.status(400);
-    throw new Error(
-      `Room with name '${room_name}' already exists in this quotation.`
+  if (
+    isNewRoom === "true" &&
+    room_name &&
+    !category_id &&
+    category_data === undefined
+  ) {
+    const existingRoomByName = quotation.rooms.find(
+      (r) => r.room_name === room_name
     );
+    if (existingRoomByName) {
+      res.status(400);
+      throw new Error(
+        `Room with name '${room_name}' already exists in this quotation.`
+      );
+    }
+
+    // 1. Push the plain object data into the array
+    quotation.rooms.push({
+      room_name: room_name,
+      category_data: [],
+    });
+
+    // 2. Get a direct reference to the newly added Mongoose subdocument
+    // It's the last item in the array.
+    const addedRoom = quotation.rooms[quotation.rooms.length - 1];
+
+    // 3. Save the parent document
+    await quotation.save();
+
+    // 4. Use the reference 'addedRoom' to get the _id in the response
+    return res.status(201).json({
+      success: true,
+      message: "New room added successfully to quotation.",
+      quotation_id: quotation?._id,
+      room_id: addedRoom?._id, // ✅ Correctly sends the new room's ID
+      room_name: addedRoom?.room_name,
+    });
   }
-
-  // 1. Push the plain object data into the array
-  quotation.rooms.push({
-    room_name: room_name,
-    category_data: [],
-  });
-
-  // 2. Get a direct reference to the newly added Mongoose subdocument
-  // It's the last item in the array.
-  const addedRoom = quotation.rooms[quotation.rooms.length - 1];
-
-  // 3. Save the parent document
-  await quotation.save();
-
-  // 4. Use the reference 'addedRoom' to get the _id in the response
-  return res.status(201).json({
-    success: true,
-    message: "New room added successfully to quotation.",
-    quotation_id: quotation?._id,
-    room_id: addedRoom?._id, // ✅ Correctly sends the new room's ID
-    room_name: addedRoom?.room_name,
-  });
-}
 
   let targetRoom = null;
   let targetCategoryItem = null;
@@ -2554,7 +2552,6 @@ if (
     // 1. Get the category_id from the item that was just updated.
     const targetCategoryId = targetCategoryItem.category_id.toString();
 
-
     const roomItemsOfCategory = targetRoom.category_data
       .filter(
         (item) =>
@@ -2574,7 +2571,6 @@ if (
 
   res.status(200).json(responseData);
 });
-
 
 /**
  * @desc change room name
@@ -2607,4 +2603,4 @@ export const changeRoomName = asyncHandler(async (req, res) => {
     room_id: room_id,
     updatedQuotation: quotation, // Send the full updated quotation back
   });
-})
+});

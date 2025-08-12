@@ -63,6 +63,10 @@ const quotationSchema = new mongoose.Schema(
       type: String,
       default: "Asia/Kolkata",
     },
+    quotationId: {
+      type: String,
+      
+    },
     rooms: [roomSchema],
     isDeleted: { type: Boolean, default: false },
   },
