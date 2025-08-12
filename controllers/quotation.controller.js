@@ -965,21 +965,124 @@ export const deleteQuotation = asyncHandler(async (req, res) => {
 @route   GET /quotation/get-all
 @access  Private
 */
+// export const getAllQuotations = asyncHandler(async (req, res) => {
+//   const { name, page, limit } = req.query;
+//   const query = {
+//     isDeleted: false,
+//   };
+
+//   if (name) {
+//     query.$or = [
+//       {
+//         full_name: {
+//           $regex: name,
+//           $options: "i",
+//         },
+//       },
+//       { quotationId: name },
+//     ];
+//   }
+
+//   const pageNum = parseInt(page) || 1;
+//   const pageLimit = parseInt(limit) || 10;
+//   const skip = (pageNum - 1) * pageLimit;
+//   const total = await QuotationModel.countDocuments();
+//   const count = await QuotationModel.countDocuments(query);
+//   const allCategories = [
+//     "Mattress",
+//     "Roman Blinds",
+//     "Other Blinds",
+//     "Curtains",
+//     "Flooring",
+//     "Sofa",
+//     "Wallpaper",
+//     "Panels",
+//     "Head Boards",
+//     "Chair",
+//   ]; // your known types
+
+
+//   const quotations = await QuotationModel.aggregate([
+//     { $match: query },
+//     { $unwind: { path: "$rooms", preserveNullAndEmptyArrays: true } },
+//     {
+//       $unwind: {
+//         path: "$rooms.category_data",
+//         preserveNullAndEmptyArrays: true,
+//       },
+//     },
+//     {
+//       $group: {
+//         _id: {
+//           quotationId: "$quotationId",
+//           full_name: "$full_name",
+//           createdAt: "$createdAt",
+//           delivery_date: "$delivery_date",
+//         },
+//         categories: {
+//           $push: {
+//             k: {
+//               $toLower: {
+//                 $ifNull: ["$rooms.category_data.category_type", null],
+//               },
+//             },
+//             v: {
+//               $cond: [
+//                 { $ifNull: ["$rooms.category_data.category_type", false] },
+//                 1,
+//                 0,
+//               ],
+//             },
+//           },
+//         },
+//       },
+//     },
+//     {
+//       $project: {
+//         _id: 0,
+//         quotationId: "$_id.quotationId",
+//         full_name: "$_id.full_name",
+//         createdAt: {
+//           $dateToString: { format: "%Y-%m-%d", date: "$_id.createdAt" },
+//         },
+//         delivery_date: {
+//           $dateToString: { format: "%Y-%m-%d", date: "$_id.delivery_date" },
+//         },
+//         items: {
+//           $mergeObjects: [
+//             // Default zero values for all known categories
+//             allCategories.reduce((acc, cat) => ({ ...acc, [cat]: 0 }), {}),
+//             // Actual counts from DB
+//             { $arrayToObject: "$categories" },
+//           ],
+//         },
+//       },
+//     },
+//     { $skip: skip },
+//     { $limit: pageLimit },
+//   ]);
+
+//   res.status(200).json({
+//     success: true,
+//     message: "Quotations fetched successfully",
+//     data: quotations,
+//     total: total,
+//     count: count,
+//     page: page,
+//     limit: limit,
+//     totalPages: Math.ceil(total / limit),
+//   });
+// });
+
+
 export const getAllQuotations = asyncHandler(async (req, res) => {
-  const { name, page, limit, quotationId } = req.query;
-  const query = {
-    isDeleted: false,
-  };
+  const { name, page, limit } = req.query;
+  const query = { isDeleted: false };
 
   if (name) {
     query.$or = [
-      {
-        full_name: {
-          $regex: name,
-          $options: "i",
-        },
-      },
-      { quotationId: quotationId },
+      { full_name: { $regex: name, $options: "i" } },
+      { quotationId: name },
     ];
   }
 
@@ -989,33 +1092,122 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
   const total = await QuotationModel.countDocuments();
   const count = await QuotationModel.countDocuments(query);
 
-  const quotations = await QuotationModel.aggregate([
-    { $match: query },
-    {
-      $project: {
-        quotationId: 1,
-        full_name: 1,
-        createdAt: 1,
-        delivery_date: 1,
-      },
-    },
-    {
-      $skip: skip,
-    },
-    {
-      $limit: pageLimit,
-    },
-  ]);
+  const allCategories = [
+    "Mattress",
+    "Roman Blinds",
+    "Other Blinds",
+    "Curtains",
+    "Flooring",
+    "Sofa",
+    "Wallpaper",
+    "Panels",
+    "Head Boards",
+    "Chair",
+  ];
+
+ const quotations = await QuotationModel.aggregate([
+   { $match: query },
+
+   { $unwind: { path: "$rooms", preserveNullAndEmptyArrays: true } },
+   {
+     $unwind: {
+       path: "$rooms.category_data",
+       preserveNullAndEmptyArrays: true,
+     },
+   },
+
+   // Group by quotationId + category
+   {
+     $group: {
+       _id: {
+         quotationId: "$quotationId",
+         full_name: "$full_name",
+         createdAt: "$createdAt",
+         delivery_date: "$delivery_date",
+         category: {
+           $ifNull: ["$rooms.category_data.category_type", null],
+         },
+       },
+       count: {
+         $sum: {
+           $cond: [
+             { $ifNull: ["$rooms.category_data.category_type", false] },
+             1,
+             0,
+           ],
+         },
+       },
+     },
+   },
+
+   // Group back to quotation level
+   {
+     $group: {
+       _id: {
+         quotationId: "$_id.quotationId",
+         full_name: "$_id.full_name",
+         createdAt: "$_id.createdAt",
+         delivery_date: "$_id.delivery_date",
+       },
+       categories: {
+         $push: {
+           k: { $ifNull: ["$_id.category", "Unknown"] },
+           v: "$count",
+         },
+       },
+     },
+   },
+
+   // Ensure only valid k/v pairs are sent to $arrayToObject
+   {
+     $project: {
+       _id: 0,
+       quotationId: "$_id.quotationId",
+       full_name: "$_id.full_name",
+       createdAt: {
+         $dateToString: { format: "%Y-%m-%d", date: "$_id.createdAt" },
+       },
+       delivery_date: {
+         $dateToString: { format: "%Y-%m-%d", date: "$_id.delivery_date" },
+       },
+       items: {
+         $mergeObjects: [
+           // Default 0 for all categories
+           allCategories.reduce((acc, cat) => ({ ...acc, [cat]: 0 }), {}),
+           // Convert categories array to object, but only valid ones
+           {
+             $arrayToObject: {
+               $filter: {
+                 input: "$categories",
+                 as: "cat",
+                 cond: {
+                   $and: [
+                     { $ne: ["$$cat.k", null] },
+                     { $ne: ["$$cat.k", "Unknown"] },
+                   ],
+                 },
+               },
+             },
+           },
+         ],
+       },
+     },
+   },
+
+   { $skip: skip },
+   { $limit: pageLimit },
+ ]);
+
 
   res.status(200).json({
     success: true,
     message: "Quotations fetched successfully",
     data: quotations,
-    total: total,
-    count: count,
-    page: page,
-    limit: limit,
-    totalPages: Math.ceil(total / limit),
+    total,
+    count,
+    page: pageNum,
+    limit: pageLimit,
+    totalPages: Math.ceil(total / pageLimit),
   });
 });
 
@@ -1062,9 +1254,72 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
 @access  Private
 */
 
+// export const getCategoryData = asyncHandler(async (req, res) => {
+//   const { quotation_id, room_id } = req.params;
+//   const { category_id } = req.query;
+
+//   const quotation = await QuotationModel.findOne({
+//     _id: quotation_id,
+//     isDeleted: false,
+//   }).lean();
+
+//   if (!quotation) {
+//     res.status(404);
+//     throw new Error("Quotation not found");
+//   }
+
+//   const room = quotation.rooms.find((room) => room._id.toString() === room_id);
+
+//   if (!room) {
+//     res.status(404);
+//     throw new Error("Room not found");
+//   }
+
+//   let categoryDataList;
+//   if (!category_id) {
+//     categoryDataList = room.category_data;
+
+//     //line added to remove category_id and category_type
+//     categoryDataList = categoryDataList.map(
+//       ({ category_id, category_type, ...rest }) => {
+//         return rest;
+//       }
+//     );
+//     if (!categoryDataList || categoryDataList.length === 0) {
+//       categoryDataList = [];
+//     }
+//   }
+
+//   if (category_id) {
+//     categoryDataList = room.category_data.filter(
+//       (categoryData) => categoryData.category_id.toString() === category_id
+//     );
+
+//     //line added to remove category_id and category_type
+//     categoryDataList = categoryDataList.map(
+//       ({ category_id, category_type, ...rest }) => {
+//         return rest;
+//       }
+//     );
+
+//     if (!categoryDataList || categoryDataList.length === 0) {
+//       categoryDataList = [];
+//     }
+//   }
+
+//   res.status(200).json({
+//     success: true,
+//     message: "Category data fetched successfully",
+//     data: [{ room_id: room_id, room_name: room.room_name, categoryDataList }],
+//   });
+// });
+
+
+
+
 export const getCategoryData = asyncHandler(async (req, res) => {
   const { quotation_id, room_id } = req.params;
-  const { category_id } = req.query;
+  const { category_id, category_data_item_id } = req.query;
 
   const quotation = await QuotationModel.findOne({
     _id: quotation_id,
@@ -1076,6 +1331,7 @@ export const getCategoryData = asyncHandler(async (req, res) => {
     throw new Error("Quotation not found");
   }
 
+  // Your baseline: Everything is scoped to the room_id
   const room = quotation.rooms.find((room) => room._id.toString() === room_id);
 
   if (!room) {
@@ -1083,37 +1339,33 @@ export const getCategoryData = asyncHandler(async (req, res) => {
     throw new Error("Room not found");
   }
 
-  let categoryDataList;
-  if (!category_id) {
-    categoryDataList = room.category_data;
+  let rawData = [];
 
-    //line added to remove category_id and category_type
-    categoryDataList = categoryDataList.map(
-      ({ category_id, category_type, ...rest }) => {
-        return rest;
-      }
+  // This block handles your specified priority perfectly.
+  if (category_data_item_id) {
+    // PRIORITY 1: Find the single, specific item.
+    const foundItem = room.category_data.find(
+      (item) => item._id.toString() === category_data_item_id
     );
-    if (!categoryDataList || categoryDataList.length === 0) {
-      categoryDataList = [];
+    if (foundItem) {
+      rawData = [foundItem];
     }
+  } else if (category_id) {
+    // PRIORITY 2: If no item_id, find all items in the category.
+    rawData = room.category_data.filter(
+      (item) => item.category_id.toString() === category_id
+    );
+  } else {
+    // DEFAULT: If no IDs, get all items in the room.
+    rawData = room.category_data;
   }
 
-  if (category_id) {
-    categoryDataList = room.category_data.filter(
-      (categoryData) => categoryData.category_id.toString() === category_id
-    );
-
-    //line added to remove category_id and category_type
-    categoryDataList = categoryDataList.map(
-      ({ category_id, category_type, ...rest }) => {
-        return rest;
-      }
-    );
-
-    if (!categoryDataList || categoryDataList.length === 0) {
-      categoryDataList = [];
+  // This part remains the same, cleaning the final output
+  const categoryDataList = rawData.map(
+    ({ category_id, category_type, ...rest }) => {
+      return rest;
     }
-  }
+  );
 
   res.status(200).json({
     success: true,
@@ -1121,6 +1373,13 @@ export const getCategoryData = asyncHandler(async (req, res) => {
     data: [{ room_id: room_id, room_name: room.room_name, categoryDataList }],
   });
 });
+
+
+
+
+
+
+
 
 // quotation create
 export const createQuotation = asyncHandler(async (req, res) => {
@@ -1138,7 +1397,7 @@ export const createQuotation = asyncHandler(async (req, res) => {
     "+full_name"
   );
 
-  const quotationId=await generateQuotationId();
+  const quotationId = await generateQuotationId();
   // 1. Create the base quotation document
   const newQuotation = await QuotationModel.create({
     customer_id,
@@ -1149,8 +1408,7 @@ export const createQuotation = asyncHandler(async (req, res) => {
     contact_person_name,
     contact_phone,
     timeZone,
-    quotationId
-    
+    quotationId,
   });
 
   if (!newQuotation) {
@@ -1173,8 +1431,6 @@ export const createQuotation = asyncHandler(async (req, res) => {
 
   // 4. Save the quotation to persist the default room
   // Note: If you don't save here, the room won't be in the database.
-
-
 
   await newQuotation.save();
 
