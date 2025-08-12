@@ -151,15 +151,18 @@ export const addCustomer = asyncHandler(async (req, res) => {
  */
 
 export const getAllCustomers = asyncHandler(async (req, res) => {
+  const {page,limit} = req.query
   const query = {
     isDeleted: false,
   };
 
-  const page = parseInt(req.query.page) || 1;
-  const limit = parseInt(req.query.limit) || 10;
-  const skip = (page - 1) * limit;
+  const pageNumber = parseInt(page) || 1;
+  const pagelimit = parseInt(limit) || 10;
+  const skip = (pageNumber - 1) * pagelimit;
   const total = await CustomerModel.countDocuments();
   const count = await CustomerModel.countDocuments(query);
+
+
 
   const customers = await CustomerModel.aggregate([
     {
@@ -167,6 +170,28 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
         isDeleted: false,
       },
     },
+    {
+      $lookup: {
+        from: "quotations", // actual MongoDB collection name
+        let: { customerId: "$_id" },
+        pipeline: [
+          {
+            $match: {
+              $expr: { $eq: ["$customer_id", "$$customerId"] },
+              isDeleted: false,
+            },
+          },
+        ],
+        as: "quotation",
+      },
+    },
+
+    {
+      $addFields: {
+        openQuotation: { $size: "$quotation" },
+      },
+    },
+
     {
       $project: {
         _id: 1,
@@ -178,6 +203,7 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
         interior_desiger_name: 1,
         reference: 1,
         createdAt: 1,
+        openQuotation: 1,
       },
     },
     {
@@ -189,7 +215,7 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
       $skip: skip,
     },
     {
-      $limit: limit,
+      $limit: pagelimit,
     },
   ]);
 
@@ -204,9 +230,9 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
     data: customers,
     total: total,
     count: count,
-    page: page,
-    limit: limit,
-    totalPages: Math.ceil(total / limit),
+    page: pageNumber,
+    limit: pagelimit,
+    totalPages: Math.ceil(total / pagelimit),
   });
 });
 
@@ -244,12 +270,35 @@ export const getCustomerBySearch = asyncHandler(async (req, res) => {
       },
     },
     {
+      $lookup: {
+        from: "quotations", // actual MongoDB collection name
+        let: { customerId: "$_id" },
+        pipeline: [
+          {
+            $match: {
+              $expr: { $eq: ["$customer_id", "$$customerId"] },
+              isDeleted: false,
+            },
+          },
+        ],
+        as: "quotation",
+      },
+    },
+
+    {
+      $addFields: {
+        openQuotation: { $size: "$quotation" },
+      },
+    },
+    {
       $project: {
         _id: 1,
         full_name: 1,
         phone: 1,
         reference: 1,
         address: 1,
+
+        openQuotation: 1,
       },
     },
     {
