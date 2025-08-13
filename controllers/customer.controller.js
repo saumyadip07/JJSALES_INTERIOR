@@ -32,8 +32,6 @@ export const addCustomer = asyncHandler(async (req, res) => {
     reference,
     alternate_phone,
     interior_desiger_name,
-    // "    family_member_name,
-    //     family_member_phone,
 
     family_members,
   } = req.body;
@@ -299,5 +297,90 @@ export const getCustomerBySearch = asyncHandler(async (req, res) => {
     message: "Customer fetched successfully",
     data: customer,
     limit: limit,
+  });
+});
+
+/**
+ * @desc update customer
+ * @route PUT /api/v1/customer/update/:id
+ * @access Private
+ */
+
+export const updateCustomer = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const {
+    full_name,
+    email,
+    phone,
+    age,
+    street,
+    block_no,
+    flat_no,
+    map_location,
+    site_address,
+    city,
+    state,
+    pinCode,
+    interior_desiger_name,
+    family_members,
+    alternate_phone,
+    reference,
+  } = req.body;
+  const customer = await CustomerModel.findById(id, { isDeleted: false });
+  if (!customer) {
+    res.status(400);
+    throw new Error("Customer not found");
+  }
+  const updatedCustomer = await CustomerModel.findByIdAndUpdate(
+    id,
+    {
+      full_name,
+      email,
+      phone,
+      age,
+      address,
+      interior_desiger_name,
+      family_members,
+      alternate_phone,
+      reference,
+    },
+    { new: true }
+  );
+  if (!updatedCustomer) {
+    res.status(400);
+    throw new Error("Failed to update customer");
+  }
+  res.status(200).json({
+    success: true,
+    message: "Customer updated successfully",
+    data: updatedCustomer,
+  });
+});
+
+/**
+ * @desc delete customer
+ * @route DELETE /api/v1/customer/delete/:id
+ * @access Private
+ */
+
+export const deleteCustomer = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const customer = await CustomerModel.findById(id, { isDeleted: false });
+  if (!customer) {
+    res.status(400);
+    throw new Error("Customer not found");
+  }
+  const updatedCustomer = await CustomerModel.findByIdAndUpdate(
+    id,
+    { isDeleted: true },
+    { new: true }
+  );
+  if (!updatedCustomer) {
+    res.status(400);
+    throw new Error("Failed to delete customer");
+  }
+  res.status(200).json({
+    success: true,
+    message: "Customer deleted successfully",
   });
 });

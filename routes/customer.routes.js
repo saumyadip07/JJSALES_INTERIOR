@@ -4,6 +4,7 @@ import express from "express";
 //Controllers
 import {
   addCustomer,
+  deleteCustomer,
   getAllCustomers,
   getCustomerBySearch,
 } from "../controllers/customer.controller.js";
@@ -37,5 +38,9 @@ router.get("/get-all", isAuthenticated, isEmployee, getAllCustomers);
 //GET
 //get customer by name or phone
 router.get("/search", isAuthenticated, isEmployee, getCustomerBySearch);
+
+//DELETE
+//delete customer
+router.delete("/delete/:id", isAuthenticated, isEmployee, deleteCustomer);
 
 export default router;
