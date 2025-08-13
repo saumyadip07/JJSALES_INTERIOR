@@ -11,7 +11,7 @@ export const addCustomerValidator = Joi.object({
   full_name: Joi.string().required().messages({
     "string.empty": "Full name is required",
   }),
-  email: Joi.string().email().empty("").optional().messages({
+  email: Joi.string().email().empty("").allow(null).optional().messages({
     "string.email": "Invalid email format",
   }),
 
@@ -23,24 +23,24 @@ export const addCustomerValidator = Joi.object({
       "string.pattern.base": "Phone number must be a 10-digit number",
     }),
 
-  password: Joi.string().min(6).empty("").optional().messages({
+  password: Joi.string().min(6).empty("").allow(null).optional().messages({
     "string.min": "Password must be at least 6 characters long",
   }),
 
-  street: Joi.string().empty("").optional(),
-  block_no: Joi.string().empty("").optional(),
-  flat_no: Joi.string().empty("").optional(),
-  map_location: Joi.string().empty("").optional(),
-  site_address: Joi.string().empty("").optional(),
-  city: Joi.string().empty("").optional(),
-  state: Joi.string().empty("").optional(),
+  street: Joi.string().empty("").allow(null).optional(),
+  block_no: Joi.string().empty("").allow(null).optional(),
+  flat_no: Joi.string().empty("").allow(null).optional(),
+  map_location: Joi.string().empty("").allow(null).optional(),
+  site_address: Joi.string().empty("").allow(null).optional(),
+  city: Joi.string().empty("").allow(null).optional(),
+  state: Joi.string().empty("").allow(null).optional(),
   pinCode: Joi.alternatives()
     .try(
       Joi.number().integer().messages({
         "number.base": "Pin code must be a number",
         "number.integer": "Pin code must be an integer",
       }),
-      Joi.string().empty("")
+      Joi.string().empty("").allow(null)
     )
     .optional(),
 
@@ -51,15 +51,16 @@ export const addCustomerValidator = Joi.object({
         "number.integer": "Age must be an integer",
         "number.min": "Age must be greater than 0",
       }),
-      Joi.string().empty("")
+      Joi.string().empty("").allow(null)
     )
     .optional(),
 
-  reference: Joi.string().empty("").optional(),
-  interior_desiger_name: Joi.string().empty("").optional(),
+  reference: Joi.string().empty("").allow(null).optional(),
+  interior_desiger_name: Joi.string().empty("").allow(null).optional(),
   alternate_phone: Joi.string()
     .pattern(/^[0-9]{10}$/)
     .empty("")
+    .allow(null)
     .optional()
     .messages({
       "string.pattern.base": "Phone number must be a 10-digit number",
@@ -67,10 +68,11 @@ export const addCustomerValidator = Joi.object({
 
   family_members: Joi.array().items(
     Joi.object({
-      family_member_name: Joi.string().empty("").optional(),
+      family_member_name: Joi.string().empty("").allow(null).optional(),
       family_member_phone: Joi.string()
         .pattern(/^[0-9]{10}$/)
         .empty("")
+        .allow(null)
         .optional()
         .messages({
           "string.pattern.base": "Phone number must be a 10-digit number",
@@ -86,9 +88,9 @@ export const addCustomerValidator = Joi.object({
   // role: objectId().required().messages({
   //   "string.pattern.base": "Invalid ObjectId format for role",
   // }),
-  isDeleted: Joi.boolean().optional(),
-  resetPasswordToken: Joi.string().optional(),
-  resetPasswordExpire: Joi.string().optional(),
+  isDeleted: Joi.boolean().allow(null).optional(),
+  resetPasswordToken: Joi.string().allow(null).optional(),
+  resetPasswordExpire: Joi.string().allow(null).optional(),
 });
 
 
@@ -99,7 +101,7 @@ export const updateCustomerValidator = Joi.object({
   full_name: Joi.string().required().messages({
     "string.empty": "Full name is required",
   }),
-  email: Joi.string().email().empty("").optional().messages({
+  email: Joi.string().email().empty("").allow(null).optional().messages({
     "string.email": "Invalid email format",
   }),
 
@@ -111,22 +113,20 @@ export const updateCustomerValidator = Joi.object({
       "string.pattern.base": "Phone number must be a 10-digit number",
     }),
 
-
-
-  street: Joi.string().empty("").optional(),
-  block_no: Joi.string().empty("").optional(),
-  flat_no: Joi.string().empty("").optional(),
-  map_location: Joi.string().empty("").optional(),
-  site_address: Joi.string().empty("").optional(),
-  city: Joi.string().empty("").optional(),
-  state: Joi.string().empty("").optional(),
+  street: Joi.string().empty("").allow(null).optional(),
+  block_no: Joi.string().empty("").allow(null).optional(),
+  flat_no: Joi.string().empty("").allow(null).optional(),
+  map_location: Joi.string().empty("").allow(null).optional(),
+  site_address: Joi.string().empty("").allow(null).optional(),
+  city: Joi.string().empty("").allow(null).optional(),
+  state: Joi.string().empty("").allow(null).optional(),
   pinCode: Joi.alternatives()
     .try(
       Joi.number().integer().messages({
         "number.base": "Pin code must be a number",
         "number.integer": "Pin code must be an integer",
       }),
-      Joi.string().empty("")
+      Joi.string().empty("").allow(null)
     )
     .optional(),
 
@@ -137,15 +137,16 @@ export const updateCustomerValidator = Joi.object({
         "number.integer": "Age must be an integer",
         "number.min": "Age must be greater than 0",
       }),
-      Joi.string().empty("")
+      Joi.string().empty("").allow(null)
     )
     .optional(),
 
-  reference: Joi.string().empty("").optional(),
-  interior_desiger_name: Joi.string().empty("").optional(),
+  reference: Joi.string().empty("").allow(null).optional(),
+  interior_desiger_name: Joi.string().empty("").allow(null).optional(),
   alternate_phone: Joi.string()
     .pattern(/^[0-9]{10}$/)
     .empty("")
+    .allow(null)
     .optional()
     .messages({
       "string.pattern.base": "Phone number must be a 10-digit number",
@@ -153,10 +154,11 @@ export const updateCustomerValidator = Joi.object({
 
   family_members: Joi.array().items(
     Joi.object({
-      family_member_name: Joi.string().empty("").optional(),
+      family_member_name: Joi.string().empty("").allow(null).optional(),
       family_member_phone: Joi.string()
         .pattern(/^[0-9]{10}$/)
         .empty("")
+        .allow(null)
         .optional()
         .messages({
           "string.pattern.base": "Phone number must be a 10-digit number",
@@ -164,8 +166,7 @@ export const updateCustomerValidator = Joi.object({
     }).optional()
   ),
 
-
-  isDeleted: Joi.boolean().optional(),
-  resetPasswordToken: Joi.string().optional(),
-  resetPasswordExpire: Joi.string().optional(),
+  isDeleted: Joi.boolean().allow(null).optional(),
+  resetPasswordToken: Joi.string().allow(null).optional(),
+  resetPasswordExpire: Joi.string().allow(null).optional(),
 });
