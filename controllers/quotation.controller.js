@@ -261,6 +261,16 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
     ];
   }
 
+  if (startDate && endDate) {
+  
+    
+    query.createdAt = {
+      $gte: new Date(startDate).setHours(0, 0, 0, 0),
+      $lte: new Date(endDate).setHours(23, 59, 59, 999),
+    };
+  }
+
+  console.log("query", query);
   const pageNum = parseInt(page) || 1;
   const pageLimit = parseInt(limit) || 10;
   const skip = (pageNum - 1) * pageLimit;
@@ -388,7 +398,7 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
     count,
     page: pageNum,
     limit: pageLimit,
-    totalPages: Math.ceil(total / pageLimit),
+    totalPages: Math.ceil(count / pageLimit),
   });
 });
 
