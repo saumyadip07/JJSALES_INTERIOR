@@ -160,7 +160,7 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
   const pageNumber = parseInt(page) || 1;
   const pagelimit = parseInt(limit) || 10;
   const skip = (pageNumber - 1) * pagelimit;
-  const total = await CustomerModel.countDocuments();
+  const total = await CustomerModel.countDocuments({ isDeleted: false });
   const count = await CustomerModel.countDocuments(query);
 
   const customers = await CustomerModel.aggregate([
@@ -226,7 +226,7 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
     count: count,
     page: pageNumber,
     limit: pagelimit,
-    totalPages: Math.ceil(total / pagelimit),
+    totalPages: Math.ceil(count / pagelimit),
   });
 });
 
@@ -333,7 +333,7 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     full_name,
     email,
     phone,
-    age,
+
     street,
     block_no,
     flat_no,
@@ -342,28 +342,75 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     city,
     state,
     pinCode,
+    age,
+    reference,
+    alternate_phone,
     interior_desiger_name,
     family_members,
-    alternate_phone,
-    reference,
   } = req.body;
+
   const customer = await CustomerModel.findById(id, { isDeleted: false });
   if (!customer) {
     res.status(400);
     throw new Error("Customer not found");
   }
+
+  
+  
+
+  //  if (email && email !== "") {
+  //    let existedCustomer = await CustomerModel.findOne({
+  //       email : 
+
+  //      isDeleted: false,
+  //    });
+
+  //    if (existedCustomer) {
+  //      res.status(400);
+  //      throw new Error("Customer already exists with this email ");
+  //    }
+  //  }
+
+   if (phone && phone !== "") {
+     let existedCustomer = await CustomerModel.findOne({
+       phone: phone,
+       isDeleted: false,
+     });
+
+     if (existedCustomer) {
+       res.status(400);
+       throw new Error("Customer already exists with this phone number");
+     }
+   }
+
+   if (family_members) {
+     family_members = family_members.filter((member) => {
+       return member.family_member_name || member.family_member_phone;
+     });
+   }
+
+
   const updatedCustomer = await CustomerModel.findByIdAndUpdate(
     id,
     {
-      full_name,
-      email,
-      phone,
-      age,
-      address,
-      interior_desiger_name,
-      family_members,
-      alternate_phone,
-      reference,
+      full_name: full_name,
+      email: email ,
+      phone: phone,
+      address: {
+        street: street,
+        block_no: block_no,
+        flat_no: flat_no,
+        map_location: map_location,
+        site_address: site_address,
+        city: city,
+        state: state,
+        pinCode: pinCode,
+      },
+      age: age,
+      reference: reference,
+      alternate_phone: alternate_phone,
+      interior_desiger_name: interior_desiger_name,
+      family_members: family_members,
     },
     { new: true }
   );
