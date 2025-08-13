@@ -200,6 +200,8 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
         age: 1,
         address: 1,
         interior_desiger_name: 1,
+        family_members: 1,
+        alternate_phone: 1,
         reference: 1,
         createdAt: 1,
         openQuotation: 1,
@@ -282,7 +284,8 @@ export const getCustomerBySearch = asyncHandler(async (req, res) => {
         phone: 1,
         reference: 1,
         address: 1,
-
+        family_members: 1,
+        alternate_phone: 1,
         openQuotation: 1,
       },
     },
