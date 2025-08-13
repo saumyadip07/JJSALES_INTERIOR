@@ -349,7 +349,7 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     family_members,
   } = req.body;
 
-  const customer = await CustomerModel.findById(id, { isDeleted: false });
+  const customer = await CustomerModel.findByOne(id, { isDeleted: false });
   if (!customer) {
     res.status(400);
     throw new Error("Customer not found");
