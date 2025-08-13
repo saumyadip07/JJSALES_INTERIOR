@@ -10,6 +10,11 @@ import {
 } from "../utils/uploadToCloudinary.js";
 
 import mongoose from "mongoose";
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc.js";
+import timezone from "dayjs/plugin/timezone.js";
+dayjs.extend(utc);
+dayjs.extend(timezone);
 import filesModel from "../models/file.model.js";
 import { generateQuotationId } from "../helper/randomNumberGenerator.js";
 
@@ -251,7 +256,8 @@ export const deleteQuotation = asyncHandler(async (req, res) => {
 */
 
 export const getAllQuotations = asyncHandler(async (req, res) => {
-  const { name, page, limit ,startDate,endDate, minAmount ,maxAmount} = req.query;
+  const { name, page, limit, startDate, endDate, minAmount, maxAmount } =
+    req.query;
   const query = { isDeleted: false };
 
   if (name) {
@@ -260,13 +266,11 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
       { quotationId: name },
     ];
   }
-
+  const timeZone = "Asia/Kolkata";
   if (startDate && endDate) {
-  
-    
     query.createdAt = {
-      $gte: new Date(startDate).setHours(0, 0, 0, 0),
-      $lte: new Date(endDate).setHours(23, 59, 59, 999),
+      $gte: dayjs.tz(startDate, timeZone).startOf("day").utc().toDate(),
+      $lte: dayjs.tz(endDate, timeZone).endOf("day").utc().toDate(),
     };
   }
 
@@ -344,8 +348,8 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
     },
     {
       $addFields: {
-          total_amount: 0,
-        }
+        total_amount: 0,
+      },
     },
 
     // Ensure only valid k/v pairs are sent to $arrayToObject
@@ -381,7 +385,7 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
             },
           ],
         },
-       total_amount: 1
+        total_amount: 1,
       },
     },
 
@@ -436,7 +440,7 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
     success: true,
     message: "Quotation fetched successfully",
     data: roomCategoryData,
-    total_amount:  0,
+    total_amount: 0,
   });
 });
 
@@ -1186,7 +1190,10 @@ export const changeRoomName = asyncHandler(async (req, res) => {
   const { quotation_id, room_id } = req.params;
   const { room_name } = req.body;
 
-  const quotation = await QuotationModel.findOne({_id:quotation_id,isDeleted:false});
+  const quotation = await QuotationModel.findOne({
+    _id: quotation_id,
+    isDeleted: false,
+  });
   if (!quotation) {
     res.status(400);
     throw new Error("Quotation not found");
