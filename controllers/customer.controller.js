@@ -355,46 +355,43 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     throw new Error("Customer not found");
   }
 
-  
-  
+  if (email && email !== "") {
+    const existedEmail = await CustomerModel.find({
+      email: email,
+      isDeleted: false,
+      _id: { $ne: id },
+    });
 
-  //  if (email && email !== "") {
-  //    let existedCustomer = await CustomerModel.findOne({
-  //       email : 
+    if (existedEmail.length > 0) {
+      res.status(400);
+      throw new Error("Customer already exists with this email ");
+    }
+  }
 
-  //      isDeleted: false,
-  //    });
+  if (phone && phone !== "") {
+    const existedPhone = await CustomerModel.findOne({
+      phone: phone,
+      isDeleted: false,
+      _id: { $ne: id },
+    });
 
-  //    if (existedCustomer) {
-  //      res.status(400);
-  //      throw new Error("Customer already exists with this email ");
-  //    }
-  //  }
+    if (existedPhone.length > 0) {
+      res.status(400);
+      throw new Error("Customer already exists with this phone number");
+    }
+  }
 
-   if (phone && phone !== "") {
-     let existedCustomer = await CustomerModel.findOne({
-       phone: phone,
-       isDeleted: false,
-     });
-
-     if (existedCustomer) {
-       res.status(400);
-       throw new Error("Customer already exists with this phone number");
-     }
-   }
-
-   if (family_members) {
-     family_members = family_members.filter((member) => {
-       return member.family_member_name || member.family_member_phone;
-     });
-   }
-
+  if (family_members) {
+    family_members = family_members.filter((member) => {
+      return member.family_member_name || member.family_member_phone;
+    });
+  }
 
   const updatedCustomer = await CustomerModel.findByIdAndUpdate(
     id,
     {
       full_name: full_name,
-      email: email ,
+      email: email,
       phone: phone,
       address: {
         street: street,
