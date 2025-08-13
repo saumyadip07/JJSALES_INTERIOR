@@ -1,5 +1,5 @@
 //Packages
-import express from 'express';
+import express from "express";
 
 //Controllers
 import {
@@ -9,29 +9,33 @@ import {
 } from "../controllers/customer.controller.js";
 
 //Middlewares
-import { validateRequest } from '../middlewares/validator.js';
+import { validateRequest } from "../middlewares/validator.js";
 import { isAuthenticated, isEmployee } from "../middlewares/auth.middleware.js";
 
 //Validators
-import { addCustomerValidator } from '../validators/customer.validator.js';
+import { addCustomerValidator } from "../validators/customer.validator.js";
 
 //Routes
 const router = express.Router();
-
 
 //---------------------------------------------------------------------
 
 //POST
 // add customer
-router.post("/add",isAuthenticated,isEmployee, validateRequest(addCustomerValidator), addCustomer)
+router.post(
+  "/add",
+  isAuthenticated,
+  isEmployee,
+  validateRequest(addCustomerValidator),
+  addCustomer
+);
 
 //GET
 //get all customer
-router.get("/get-all", isAuthenticated, isEmployee, getAllCustomers)
+router.get("/get-all", isAuthenticated, isEmployee, getAllCustomers);
 
 //GET
 //get customer by name or phone
-router.get("/search/:nameOrphone", isAuthenticated, isEmployee, getCustomerBySearch)
-
+router.get("/search", isAuthenticated, isEmployee, getCustomerBySearch);
 
 export default router;
