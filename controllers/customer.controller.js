@@ -307,7 +307,8 @@ export const getCustomerBySearch = asyncHandler(async (req, res) => {
 
 export const getSingleCustomer = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  const customer = await CustomerModel.findById(id, {
+  const customer = await CustomerModel.findByOne({
+    _id: id,
     isDeleted: false,
   }).select("-password");
 
@@ -349,7 +350,7 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     family_members,
   } = req.body;
 
-  const customer = await CustomerModel.findByOne(id, { isDeleted: false });
+  const customer = await CustomerModel.findByOne({ _id: id, isDeleted: false });
   if (!customer) {
     res.status(400);
     throw new Error("Customer not found");
@@ -430,7 +431,7 @@ export const updateCustomer = asyncHandler(async (req, res) => {
 
 export const deleteCustomer = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  const customer = await CustomerModel.findById(id, { isDeleted: false });
+  const customer = await CustomerModel.findByOne({ _id: id, isDeleted: false });
   if (!customer) {
     res.status(400);
     throw new Error("Customer not found");
