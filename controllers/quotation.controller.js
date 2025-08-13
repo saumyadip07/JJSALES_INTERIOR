@@ -332,6 +332,11 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
         },
       },
     },
+    {
+      $addFields: {
+          total_amount: 0,
+        }
+    },
 
     // Ensure only valid k/v pairs are sent to $arrayToObject
     {
@@ -366,6 +371,7 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
             },
           ],
         },
+       total_amount: 1
       },
     },
 
@@ -377,6 +383,7 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
     success: true,
     message: "Quotations fetched successfully",
     data: quotations,
+
     total,
     count,
     page: pageNum,
@@ -419,6 +426,7 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
     success: true,
     message: "Quotation fetched successfully",
     data: roomCategoryData,
+    total_amount:  0,
   });
 });
 
