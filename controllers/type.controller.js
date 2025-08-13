@@ -132,7 +132,7 @@ export const updateType = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const { name } = req.body;
 
-  const type = await TypeModel.findById(id, { isDeleted: false });
+  const type = await TypeModel.findOne({_id:id, isDeleted: false });
   if(!type) {
     res.status(400);
     throw new Error("Type not found");
@@ -159,7 +159,7 @@ export const updateType = asyncHandler(async (req, res) => {
 export const deleteType = asyncHandler(async (req, res) => {
   const { id } = req.params;
   
-  const type = await TypeModel.findById(id, { isDeleted: false });
+  const type = await TypeModel.findOne({_id:id,  isDeleted: false });
   if(!type) {
     res.status(400);
     throw new Error("Type not found");

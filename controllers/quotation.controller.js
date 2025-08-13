@@ -1176,7 +1176,7 @@ export const changeRoomName = asyncHandler(async (req, res) => {
   const { quotation_id, room_id } = req.params;
   const { room_name } = req.body;
 
-  const quotation = await QuotationModel.findById(quotation_id);
+  const quotation = await QuotationModel.findOne({_id:quotation_id,isDeleted:false});
   if (!quotation) {
     res.status(400);
     throw new Error("Quotation not found");
