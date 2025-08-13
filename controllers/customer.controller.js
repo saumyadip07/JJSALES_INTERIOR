@@ -370,7 +370,7 @@ export const updateCustomer = asyncHandler(async (req, res) => {
   }
 
   if (phone && phone !== "") {
-    const existedPhone = await CustomerModel.findOne({
+    const existedPhone = await CustomerModel.find({
       phone: phone,
       isDeleted: false,
       _id: { $ne: id },

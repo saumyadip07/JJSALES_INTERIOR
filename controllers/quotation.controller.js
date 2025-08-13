@@ -251,7 +251,7 @@ export const deleteQuotation = asyncHandler(async (req, res) => {
 */
 
 export const getAllQuotations = asyncHandler(async (req, res) => {
-  const { name, page, limit ,dateRange,total_amount} = req.query;
+  const { name, page, limit ,startDate,endDate, minAmount ,maxAmount} = req.query;
   const query = { isDeleted: false };
 
   if (name) {
@@ -264,7 +264,7 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
   const pageNum = parseInt(page) || 1;
   const pageLimit = parseInt(limit) || 10;
   const skip = (pageNum - 1) * pageLimit;
-  const total = await QuotationModel.countDocuments();
+  const total = await QuotationModel.countDocuments({ isDeleted: false });
   const count = await QuotationModel.countDocuments(query);
 
   const allCategories = [
