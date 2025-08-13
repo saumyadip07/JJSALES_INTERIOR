@@ -282,8 +282,7 @@ export const getCustomerBySearch = asyncHandler(async (req, res) => {
         phone: 1,
         reference: 1,
         address: 1,
-        family_members: 1,
-        alternate_phone: 1,
+
         openQuotation: 1,
       },
     },
@@ -300,6 +299,28 @@ export const getCustomerBySearch = asyncHandler(async (req, res) => {
   });
 });
 
+/**
+ * @desc    Get a single customer
+ * @route   GET /api/v1/customer/:id
+ * @access  Private
+ */
+
+export const getSingleCustomer = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const customer = await CustomerModel.findById(id, {
+    isDeleted: false,
+  }).select("-password");
+
+  if (!customer) {
+    res.status(400);
+    throw new Error("Customer not found");
+  }
+  res.status(200).json({
+    success: true,
+    message: "Customer fetched successfully",
+    data: customer,
+  });
+});
 /**
  * @desc update customer
  * @route PUT /api/v1/customer/update/:id

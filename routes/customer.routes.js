@@ -7,6 +7,7 @@ import {
   deleteCustomer,
   getAllCustomers,
   getCustomerBySearch,
+  getSingleCustomer,
 } from "../controllers/customer.controller.js";
 
 //Middlewares
@@ -34,6 +35,10 @@ router.post(
 //GET
 //get all customer
 router.get("/get-all", isAuthenticated, isEmployee, getAllCustomers);
+
+//GET
+//get single customer
+router.get("/get/:id", isAuthenticated, isEmployee, getSingleCustomer);
 
 //GET
 //get customer by name or phone
