@@ -55,18 +55,7 @@ const uploadFields = [
 
 // create quotation
 
-// router.post(
-//   "/create",
-//   isAuthenticated,
-//   isEmployee,
-//   upload.fields(uploadFields), // 👈 Dynamic fields used here
-//   (req, res, next) => {
-//     console.log("Incoming Files:", req.files);
-//     console.log("Incoming Body:", req.body);
-//     next();
-//   },
-//   createOrUpdateQuotation
-// );
+
 
 router.post(
   "/create",
@@ -86,19 +75,7 @@ router.put(
 );
 
 
-// // update quotation
-// router.put(
-//   "/update/:quotation_id/:room_id/:category_data_id",
-//   isAuthenticated,
-//   isEmployee,
-//   upload.fields(uploadFields), // 👈 Dynamic fields used here
-//   (req, res, next) => {
-//     console.log("Incoming Files:", req.files);
-//     console.log("Incoming Body:", req.body);
-//     next();
-//   },
-//   updateCategoryDataInQuotation
-// );
+
 
 
 // delete category object or room

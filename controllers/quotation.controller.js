@@ -251,7 +251,7 @@ export const deleteQuotation = asyncHandler(async (req, res) => {
 */
 
 export const getAllQuotations = asyncHandler(async (req, res) => {
-  const { name, page, limit } = req.query;
+  const { name, page, limit ,dateRange,total_amount} = req.query;
   const query = { isDeleted: false };
 
   if (name) {
