@@ -73,10 +73,7 @@ export const getAllTypes = asyncHandler(async (req, res) => {
 
   // console.log("types", types);
 
-  if(!types || types.length === 0) {
-    res.status(400);
-    throw new Error("Failed to get types");
-  }
+ 
   res.status(200).json({
     success: true,
     message: "Types fetched successfully",

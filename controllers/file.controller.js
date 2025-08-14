@@ -161,10 +161,7 @@ export const deletePhoto = async (req, res) => {
 export const getAllPhotos = async (req, res) => {
   try {
     const photos = await filesModel.find({});
-    if(!photos) {
-      res.status(404);
-      throw new Error("No photos found");
-    }
+
     res.status(200).json(
       {
         success: true,
