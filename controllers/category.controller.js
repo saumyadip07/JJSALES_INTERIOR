@@ -3,8 +3,9 @@ import asyncHandler from "express-async-handler";
 import mongoose from "mongoose";
 // Models
 import CategoryModel from "../models/category.model.js";
+import QuotationModel from "../models/quotation.model.js";
 // Utils
-import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
+import { deleteFromCloudinary, uploadToCloudinary } from "../utils/uploadToCloudinary.js";
 
 
 // ---------------------------------------------------------------------
@@ -17,6 +18,14 @@ import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
 export const createCategory = asyncHandler(async (req, res) => {
   const { name, position } = req.body;
 
+  const existedCategoryName = await CategoryModel.findOne({ name: name, isDeleted: false });
+  if (existedCategoryName) {
+    res.status(400);
+    throw new Error("Category name  already exists");
+  }
+
+
+  
   // console.log(req.file);
   if (!req.file) {
     res.status(400);
@@ -155,15 +164,58 @@ export const updateCategory = asyncHandler(async (req, res) => {
     throw new Error("Category not found");
   }
 
-  let oldPosition = category.position;
+  if (newPosition) {
 
-  const prevCategory = await CategoryModel.findOne({ position: newPosition, isDeleted: false });
+    let oldPosition = category.position;
 
-  if(prevCategory) {
-    prevCategory.position = oldPosition;
-    await prevCategory.save();
+    const prevCategory = await CategoryModel.findOne({ position: newPosition, isDeleted: false });
+
+    if (prevCategory) {
+      prevCategory.position = oldPosition;
+      await prevCategory.save();
+    }
+    category.position = newPosition;
+    
   }
-  category.position = newPosition;
+
+  if (name) {
+
+    const sameNameCategory = await CategoryModel.findOne({ name: name, isDeleted: false });
+
+    if (sameNameCategory) {
+      res.status(400);
+      throw new Error("Category name already exists");
+    }
+
+    category.name = name;
+  }
+
+  if (req.file) {
+    let oldImagePublicId = category.image_public_id;
+
+    if (oldImagePublicId) {
+      await deleteFromCloudinary(oldImagePublicId);
+    }
+
+
+    // Upload to Cloudinary
+
+    const uploadResult = await uploadToCloudinary(req.file.buffer, "categories");
+
+    if (!uploadResult) {
+      res.status(500);
+      throw new Error("Failed to upload category image to Cloudinary");
+    }
+
+    category.image = uploadResult.secure_url;
+    category.image_public_id = uploadResult.public_id;
+
+  }
+
+
+
+
+
   const updatedCategory=await CategoryModel.findByIdAndUpdate(id,category,{new:true})
   if(!updatedCategory) {
     res.status(400);
@@ -176,4 +228,52 @@ export const updateCategory = asyncHandler(async (req, res) => {
   });
   
 
+})
+
+
+
+/**
+ * @desc    delete a category
+ * @route   DELETE /api/v1/category/delete/:id
+ * @access  Private
+ */
+
+export const deleteCategory = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  const category= await CategoryModel.findOne({_id:id, isDeleted: false });
+  if(!category) {
+    res.status(400);
+    throw new Error("Category not found");
+  }
+
+  // is the category present in any quotation
+  const quotationWithCategory = await QuotationModel.findOne({
+    "rooms.category_data.category_id": new mongoose.Types.ObjectId(id),
+    isDeleted: false, // check for active quotations only
+  });
+
+  if(quotationWithCategory) {
+    res.status(400); 
+    throw new Error(
+      `Cannot delete category. It is currently in use in quotation with ID: ${quotationWithCategory._id}.`
+    );
+  }
+
+  const deletedCategory = await CategoryModel.findByIdAndUpdate(
+    id,
+    { isDeleted: true },
+    { new: true } // Return the updated document
+  );
+
+  if (!deletedCategory) {
+    res.status(400);
+    throw new Error("Failed to delete category");
+  }
+  res.status(200).json(
+    {
+      success: true,
+      message: "Category deleted successfully",
+    }
+  )
 })

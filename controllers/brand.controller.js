@@ -17,6 +17,11 @@ import QuotationModel from "../models/quotation.model.js";
 export const createBrand = asyncHandler(async (req, res) => {
   const { name } = req.body;
 
+  const existedBrand = await BrandModel.findOne({ name: name, isDeleted: false });
+  if (existedBrand) {
+    res.status(400);
+    throw new Error("Brand name already exists");
+  }
   //create a new brand
   const newBrand = await BrandModel.create({
     name: name,
