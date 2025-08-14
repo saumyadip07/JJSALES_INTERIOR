@@ -104,7 +104,7 @@ router.get("/get-all",
 
 
 // single quotation
-router.get("/single/:quotation_id",
+router.get("/:quotation_id",
   isAuthenticated,
   isEmployee,
   getSingleQuotation
