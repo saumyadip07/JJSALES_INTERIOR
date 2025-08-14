@@ -17,7 +17,7 @@ import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
 export const createCategory = asyncHandler(async (req, res) => {
   const { name, position } = req.body;
 
-  console.log(req.file);
+  // console.log(req.file);
   if (!req.file) {
     res.status(400);
     throw new Error("Category image file is required");
@@ -68,6 +68,11 @@ export const createCategory = asyncHandler(async (req, res) => {
 export const getAllCategories = asyncHandler(async (req, res) => {
   const categories = await CategoryModel.aggregate([
     {
+      $match: {
+        isDeleted: false,
+      }
+    },
+    {
 
       $project: {
         _id: 1,
@@ -107,7 +112,8 @@ export const getSingleCategory = asyncHandler(async (req, res) => {
   const category = await CategoryModel.aggregate([
     {
       $match: {
-        _id: new mongoose.Types.ObjectId(id)
+        _id: new mongoose.Types.ObjectId(id),
+        isDeleted: false
       }
     },
     {

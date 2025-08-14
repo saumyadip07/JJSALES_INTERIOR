@@ -11,3 +11,11 @@ export const createBrandValidator = Joi.object({
   
   isDeleted: Joi.boolean().optional(),
 });
+
+//validation for brand update
+export const updateBrandValidator = Joi.object({
+  name: Joi.string().required().messages({
+    "string.empty": "Brand name is required",
+  }),
+  isDeleted: Joi.boolean().optional(),
+});

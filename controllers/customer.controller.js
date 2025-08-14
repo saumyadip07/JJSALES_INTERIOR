@@ -307,7 +307,7 @@ export const getCustomerBySearch = asyncHandler(async (req, res) => {
 
 export const getSingleCustomer = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  const customer = await CustomerModel.findByOne({
+  const customer = await CustomerModel.findOne({
     _id: id,
     isDeleted: false,
   }).select("-password");
