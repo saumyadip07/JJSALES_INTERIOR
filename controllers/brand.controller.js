@@ -81,7 +81,7 @@ export const getAllBrands = asyncHandler(async (req, res) => {
 
 /**
  * @desc    Get a single brand
- * @route   GET /api/v1/brand/single/:id
+ * @route   GET /api/v1/brand/:id
  * @access  Private
  */
 

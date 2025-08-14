@@ -44,7 +44,7 @@ router.get("/get-all",
 
 //GET
 // get single brand
-router.get("/single/:id",
+router.get("/:id",
   isAuthenticated,
   isEmployee,
   getSingleBrand);
