@@ -29,8 +29,6 @@ import RoleModel from "../models/role.model.js";
 //     family_members,
 //   } = req.body;
 
-  
-
 //   if (email && email !== "") {
 //     let existedCustomer = await CustomerModel.findOne({
 //       email: email,
@@ -56,7 +54,6 @@ import RoleModel from "../models/role.model.js";
 //   }
 
 //   //address
-  
 
 //   // check if family member array's any object is empty or not
 
@@ -112,8 +109,6 @@ import RoleModel from "../models/role.model.js";
 //     data: newCustomer,
 //   });
 // });
-
-
 
 export const addCustomer = asyncHandler(async (req, res) => {
   const { id } = req.user; // employee ID (created_by)
@@ -216,7 +211,7 @@ export const addCustomer = asyncHandler(async (req, res) => {
  * @access  Private
  */
 export const getAllCustomers = asyncHandler(async (req, res) => {
-  const { page, limit, name } = req.query;
+  const { page, limit, name, sortField, sortDirection = -1 } = req.query;
   const query = {
     isDeleted: false,
   };
@@ -227,6 +222,10 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
       { phone: { $regex: `^${name}`, $options: "i" } },
     ];
   }
+
+  // Ensure sortDirection is a number and set default field
+  const sortCriteria = {};
+  sortCriteria[sortField || "createdAt"] = parseInt(sortDirection) || -1;
 
   const pageNumber = parseInt(page) || 1;
   const pagelimit = parseInt(limit) || 10;
@@ -267,9 +266,6 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
         email: 1,
         phone: 1,
         age: 1,
-        address: 1,
-        interior_desiger_name: 1,
-        family_members: 1,
         alternate_phone: 1,
         reference: 1,
         createdAt: 1,
@@ -278,7 +274,7 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
     },
     {
       $sort: {
-        createdAt: -1,
+        ...sortCriteria,
       },
     },
     {
@@ -473,7 +469,7 @@ export const updateCustomer = asyncHandler(async (req, res) => {
       full_name: full_name?.trim(),
       email: email?.trim().toLowerCase() || null,
       phone: phone?.trim() || null,
- 
+
       address,
       age: age || null,
       reference: reference?.trim() || null,
