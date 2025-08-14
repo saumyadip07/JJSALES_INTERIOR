@@ -1,7 +1,6 @@
 import mongoose from "mongoose";
 import crypto from "crypto";
 
-
 const customerSchema = new mongoose.Schema(
   {
     full_name: {
@@ -26,40 +25,33 @@ const customerSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
-    address: {
-      street: {
+    address: [
+      {
+        address_type: {
+          type: String,
+        },
+       street_address: {
         type: String,
         default: null,
+       },
+        map_location: {
+          type: String,
+          default: null,
+        },
+        city: {
+          type: String,
+          default: null,
+        },
+        state: {
+          type: String,
+          default: null,
+        },
+        pinCode: {
+          type: Number,
+          default: null,
+        },
       },
-      block_no: {
-        type: String,
-        default: null,
-      },
-      flat_no: {
-        type: String,
-        default: null,
-      },
-      map_location: {
-        type: String,
-        default: null,
-      },
-      site_address: {
-        type: String,
-        default: null,
-      },
-      city: {
-        type: String,
-        default: null,
-      },
-      state: {
-        type: String,
-        default: null,
-      },
-      pinCode: {
-        type: Number,
-        default: null,
-      },
-    },
+    ],
     age: {
       type: Number,
       default: null,
@@ -84,7 +76,6 @@ const customerSchema = new mongoose.Schema(
         family_member_phone: {
           type: String,
         },
-      
       },
     ],
     created_by: {

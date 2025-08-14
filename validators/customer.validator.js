@@ -27,20 +27,24 @@ export const addCustomerValidator = Joi.object({
     "string.min": "Password must be at least 6 characters long",
   }),
 
-  street: Joi.string().empty("").allow(null).optional(),
-  block_no: Joi.string().empty("").allow(null).optional(),
-  flat_no: Joi.string().empty("").allow(null).optional(),
-  map_location: Joi.string().empty("").allow(null).optional(),
-  site_address: Joi.string().empty("").allow(null).optional(),
-  city: Joi.string().empty("").allow(null).optional(),
-  state: Joi.string().empty("").allow(null).optional(),
-  pinCode: Joi.alternatives()
-    .try(
-      Joi.number().integer().messages({
-        "number.base": "Pin code must be a number",
-        "number.integer": "Pin code must be an integer",
-      }),
-      Joi.string().empty("").allow(null)
+  address: Joi.array()
+    .items(
+      Joi.object({
+        address_type: Joi.string().empty("").allow(null).optional(),
+        street_address: Joi.string().empty("").allow(null).optional(),
+        map_location: Joi.string().empty("").allow(null).optional(),
+        city: Joi.string().empty("").allow(null).optional(),
+        state: Joi.string().empty("").allow(null).optional(),
+        pinCode: Joi.alternatives()
+          .try(
+            Joi.number().integer().messages({
+              "number.base": "Pin code must be a number",
+              "number.integer": "Pin code must be an integer",
+            }),
+            Joi.string().empty("").allow(null)
+          )
+          .optional(),
+      }).optional()
     )
     .optional(),
 
@@ -113,23 +117,27 @@ export const updateCustomerValidator = Joi.object({
       "string.pattern.base": "Phone number must be a 10-digit number",
     }),
 
-  street: Joi.string().empty("").allow(null).optional(),
-  block_no: Joi.string().empty("").allow(null).optional(),
-  flat_no: Joi.string().empty("").allow(null).optional(),
-  map_location: Joi.string().empty("").allow(null).optional(),
-  site_address: Joi.string().empty("").allow(null).optional(),
-  city: Joi.string().empty("").allow(null).optional(),
-  state: Joi.string().empty("").allow(null).optional(),
-  pinCode: Joi.alternatives()
-    .try(
-      Joi.number().integer().messages({
-        "number.base": "Pin code must be a number",
-        "number.integer": "Pin code must be an integer",
-      }),
-      Joi.string().empty("").allow(null)
+  address: Joi.array()
+    .items(
+      Joi.object({
+        address_type: Joi.string().empty("").allow(null).optional(),
+        street_address: Joi.string().empty("").allow(null).optional(),
+        map_location: Joi.string().empty("").allow(null).optional(),
+        city: Joi.string().empty("").allow(null).optional(),
+        state: Joi.string().empty("").allow(null).optional(),
+        pinCode: Joi.alternatives()
+          .try(
+            Joi.number().integer().messages({
+              "number.base": "Pin code must be a number",
+              "number.integer": "Pin code must be an integer",
+            }),
+            Joi.string().empty("").allow(null)
+          )
+          .optional(),
+      }).optional()
     )
     .optional(),
-
+  
   age: Joi.alternatives()
     .try(
       Joi.number().integer().min(1).messages({

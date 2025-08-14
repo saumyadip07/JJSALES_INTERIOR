@@ -13,112 +13,183 @@ import RoleModel from "../models/role.model.js";
  * @route   POST /api/v1/customer/add
  * @access  Private
  */
+// export const addCustomer = asyncHandler(async (req, res) => {
+//   const { id } = req.user;
+//   let {
+//     full_name,
+//     email,
+//     phone,
+//     password,
+//     address,
+//     age,
+//     reference,
+//     alternate_phone,
+//     interior_desiger_name,
+
+//     family_members,
+//   } = req.body;
+
+  
+
+//   if (email && email !== "") {
+//     let existedCustomer = await CustomerModel.findOne({
+//       email: email,
+//       isDeleted: false,
+//     });
+
+//     if (existedCustomer) {
+//       res.status(400);
+//       throw new Error("Customer already exists with this email ");
+//     }
+//   }
+
+//   if (phone && phone !== "") {
+//     let existedCustomer = await CustomerModel.findOne({
+//       phone: phone,
+//       isDeleted: false,
+//     });
+
+//     if (existedCustomer) {
+//       res.status(400);
+//       throw new Error("Customer already exists with this phone number");
+//     }
+//   }
+
+//   //address
+  
+
+//   // check if family member array's any object is empty or not
+
+//   if (family_members) {
+//     family_members = family_members.filter((member) => {
+//       return member.family_member_name || member.family_member_phone;
+//     });
+//   }
+
+//   //hash the password
+//   let hashedPassword;
+//   // if (password) {
+//   hashedPassword = await hashPassword("123456");
+//   // }
+
+//   // Create a new customer
+//   let newCustomer = await CustomerModel.create({
+//     full_name: full_name,
+//     email: email,
+//     phone: phone,
+//     password: hashedPassword,
+//     address: {
+//       street: street,
+//       block_no: block_no,
+//       flat_no: flat_no,
+//       map_location: map_location,
+//       site_address: site_address,
+//       city: city,
+//       state: state,
+//       pinCode: pinCode,
+//     },
+//     age: age,
+//     reference: reference,
+//     alternate_phone: alternate_phone,
+//     interior_desiger_name: interior_desiger_name,
+//     family_members: family_members,
+//     created_by: id,
+//   });
+
+//   if (!newCustomer) {
+//     res.status(400);
+//     throw new Error("Failed to add customer");
+//   }
+
+//   //step : not to send password in response
+
+//   newCustomer = await CustomerModel.findById(newCustomer._id).select(
+//     "-password"
+//   );
+//   res.status(200).json({
+//     success: true,
+//     message: "Customer added successfully",
+//     data: newCustomer,
+//   });
+// });
+
+
+
 export const addCustomer = asyncHandler(async (req, res) => {
-  const { id } = req.user;
+  const { id } = req.user; // employee ID (created_by)
   let {
     full_name,
     email,
     phone,
     password,
-    street,
-    block_no,
-    flat_no,
-    map_location,
-    site_address,
-    city,
-    state,
-    pinCode,
+    address = [], // expecting array of address objects
     age,
     reference,
     alternate_phone,
     interior_desiger_name,
-
-    family_members,
+    family_members = [],
   } = req.body;
 
-  //   let query = [];
-  //   if (phone) {
-  //     query.push({ phone: phone, isDeleted: false });
-  //   }
-
-  //   if (email) {
-  //     query.push({ email: email, isDeleted: false });
-  //   }
-
-  //   let existedCustomer = null;
-
-  //   if (query.length > 0) {
-  //     existedCustomer = await CustomerModel.findOne({
-  //       $or: query,
-  //     });
-  //   }
-
-  //   console.log("existedCustomer", existedCustomer);
-
-  //  if (existedCustomer) {
-  //    res.status(400);
-  //    throw new Error("Customer already exists with this email or phone number");
-  //  }
-
-  if (email && email !== "") {
-    let existedCustomer = await CustomerModel.findOne({
-      email: email,
+  // ===== Check for existing email =====
+  if (email && email.trim() !== "") {
+    const existedCustomer = await CustomerModel.findOne({
+      email: email.toLowerCase(),
       isDeleted: false,
     });
-
     if (existedCustomer) {
       res.status(400);
-      throw new Error("Customer already exists with this email ");
+      throw new Error("Customer already exists with this email");
     }
   }
 
-  if (phone && phone !== "") {
-    let existedCustomer = await CustomerModel.findOne({
-      phone: phone,
+  // ===== Check for existing phone =====
+  if (phone && phone.trim() !== "") {
+    const existedCustomer = await CustomerModel.findOne({
+      phone: phone.trim(),
       isDeleted: false,
     });
-
     if (existedCustomer) {
       res.status(400);
       throw new Error("Customer already exists with this phone number");
     }
   }
 
-  // check if family member array's any object is empty or not
-
+  // ===== Filter family members with at least one field filled =====
   if (family_members) {
-    family_members = family_members.filter((member) => {
-      return member.family_member_name || member.family_member_phone;
-    });
+    family_members = family_members.filter(
+      (member) =>
+        member.family_member_name?.trim() || member.family_member_phone?.trim()
+    );
   }
 
-  //hash the password
-  let hashedPassword;
-  // if (password) {
-  hashedPassword = await hashPassword("123456");
-  // }
+  // ===== Ensure address is an array of valid objects =====
+  if (address) {
+    if (!Array.isArray(address)) {
+      address = [address]; // wrap single object into array
+    }
+    address = address.filter(
+      (addr) =>
+        addr.address_type?.trim() ||
+        addr.street_address?.trim() ||
+        addr.city?.trim()
+    );
+  }
 
-  // Create a new customer
+  // ===== Hash password (use provided or default) =====
+  const hashedPassword = await hashPassword(password || "123456");
+
+  // ===== Create customer =====
   let newCustomer = await CustomerModel.create({
-    full_name: full_name,
-    email: email,
-    phone: phone,
+    full_name: full_name?.trim(),
+    email: email?.trim().toLowerCase() || null,
+    phone: phone?.trim() || null,
     password: hashedPassword,
-    address: {
-      street: street,
-      block_no: block_no,
-      flat_no: flat_no,
-      map_location: map_location,
-      site_address: site_address,
-      city: city,
-      state: state,
-      pinCode: pinCode,
-    },
-    age: age,
-    reference: reference,
-    alternate_phone: alternate_phone,
-    interior_desiger_name: interior_desiger_name,
-    family_members: family_members,
+    address,
+    age: age || null,
+    reference: reference?.trim() || null,
+    alternate_phone: alternate_phone || null,
+    interior_desiger_name: interior_desiger_name?.trim() || null,
+    family_members,
     created_by: id,
   });
 
@@ -127,12 +198,12 @@ export const addCustomer = asyncHandler(async (req, res) => {
     throw new Error("Failed to add customer");
   }
 
-  //step : not to send password in response
-
+  // ===== Remove password in response =====
   newCustomer = await CustomerModel.findById(newCustomer._id).select(
     "-password"
   );
-  res.status(200).json({
+
+  res.status(201).json({
     success: true,
     message: "Customer added successfully",
     data: newCustomer,
@@ -334,20 +405,13 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     full_name,
     email,
     phone,
-
-    street,
-    block_no,
-    flat_no,
-    map_location,
-    site_address,
-    city,
-    state,
-    pinCode,
+    password,
+    address = [], // expecting array of address objects
     age,
     reference,
     alternate_phone,
     interior_desiger_name,
-    family_members,
+    family_members = [],
   } = req.body;
 
   const customer = await CustomerModel.findOne({ _id: id, isDeleted: false });
@@ -356,59 +420,66 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     throw new Error("Customer not found");
   }
 
-  if (email && email !== "") {
+  // ===== Check for existing email =====
+  if (email && email.trim() !== "") {
     const existedEmail = await CustomerModel.find({
-      email: email,
+      email: email.toLowerCase(),
       isDeleted: false,
       _id: { $ne: id },
     });
-
     if (existedEmail.length > 0) {
       res.status(400);
-      throw new Error("Customer already exists with this email ");
+      throw new Error("Customer already exists with this email");
     }
   }
 
-  if (phone && phone !== "") {
+  // ===== Check for existing phone =====
+  if (phone && phone.trim() !== "") {
     const existedPhone = await CustomerModel.find({
-      phone: phone,
+      phone: phone.trim(),
       isDeleted: false,
       _id: { $ne: id },
     });
-
     if (existedPhone.length > 0) {
       res.status(400);
       throw new Error("Customer already exists with this phone number");
     }
   }
 
+  // ===== Filter family members with at least one field filled =====
   if (family_members) {
-    family_members = family_members.filter((member) => {
-      return member.family_member_name || member.family_member_phone;
-    });
+    family_members = family_members.filter(
+      (member) =>
+        member.family_member_name?.trim() || member.family_member_phone?.trim()
+    );
+  }
+
+  // ===== Ensure address is an array of valid objects =====
+  if (address) {
+    if (!Array.isArray(address)) {
+      address = [address]; // wrap single object into array
+    }
+    address = address.filter(
+      (addr) =>
+        addr.address_type?.trim() ||
+        addr.street_address?.trim() ||
+        addr.city?.trim()
+    );
   }
 
   const updatedCustomer = await CustomerModel.findByIdAndUpdate(
     id,
     {
-      full_name: full_name,
-      email: email,
-      phone: phone,
-      address: {
-        street: street,
-        block_no: block_no,
-        flat_no: flat_no,
-        map_location: map_location,
-        site_address: site_address,
-        city: city,
-        state: state,
-        pinCode: pinCode,
-      },
-      age: age,
-      reference: reference,
-      alternate_phone: alternate_phone,
-      interior_desiger_name: interior_desiger_name,
-      family_members: family_members,
+      full_name: full_name?.trim(),
+      email: email?.trim().toLowerCase() || null,
+      phone: phone?.trim() || null,
+ 
+      address,
+      age: age || null,
+      reference: reference?.trim() || null,
+      alternate_phone: alternate_phone || null,
+      interior_desiger_name: interior_desiger_name?.trim() || null,
+      family_members,
     },
     { new: true }
   );
