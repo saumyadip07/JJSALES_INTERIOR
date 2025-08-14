@@ -4,6 +4,7 @@ import asyncHandler from "express-async-handler";
 //Models
 import TypeModel from "../models/type.model.js";
 import BrandModel from "../models/brand.model.js";
+import QuotationModel from "../models/quotation.model.js";
 import mongoose from "mongoose";
 
 
@@ -20,6 +21,28 @@ import mongoose from "mongoose";
 export const createType = asyncHandler(async (req, res) => {
   const { name, brand } = req.body;
 
+  if(name && !brand) {
+     const existedType = await TypeModel.findOne({
+       name: name,
+       isDeleted: false,
+     });
+
+     if (existedType && !existedType.brand) {
+       res.status(400);
+       throw new Error("Type name already exists");
+     }
+  }else if(name && brand){
+    const existedType = await TypeModel.findOne({
+      name: name,
+      brand: brand,
+      isDeleted: false,
+    });
+    if (existedType) {
+      res.status(400);
+      throw new Error("Type with similar brand already exists");
+    }
+  }
+ 
   //create a new type
   const newType = await TypeModel.create({
     name: name,
@@ -161,7 +184,32 @@ export const deleteType = asyncHandler(async (req, res) => {
     res.status(400);
     throw new Error("Type not found");
   }
-  const deletedType=await TypeModel.findByIdAndDelete(id)
+
+  // is the type present in any quotation
+  const quotationWithType = await QuotationModel.findOne({
+    $or: [
+      {
+        "rooms.category_data.type": new mongoose.Types.ObjectId(id),
+      },
+      {
+        "rooms.category_data.model": new mongoose.Types.ObjectId(id),
+      },
+    ],
+
+    isDeleted: false, // check for active quotations only
+  });
+  if(quotationWithType) {
+    res.status(400); 
+    throw new Error(
+      `Cannot delete type. It is currently in use in quotation with ID: ${quotationWithType._id}.`
+    );
+  }
+
+  const deletedType = await TypeModel.findByIdAndUpdate(
+    id,
+    { isDeleted: true },
+    { new: true }
+  )
   if(!deletedType) {
     res.status(400);
     throw new Error("Failed to delete type");
@@ -169,6 +217,6 @@ export const deleteType = asyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
     message: "Type deleted successfully",
-    data: deletedType,
+    // data: deletedType,
   });
 })
