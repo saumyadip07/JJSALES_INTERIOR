@@ -88,7 +88,7 @@ export const updateBrand = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const { name } = req.body;
 
-  const brand = await BrandModel.findById(id, { isDeleted: false });
+  const brand = await BrandModel.findOne({ _id: id, isDeleted: false });
   if(!brand) {
     res.status(400);
     throw new Error("Brand not found");
@@ -115,7 +115,7 @@ export const updateBrand = asyncHandler(async (req, res) => {
 export const deleteBrand =asyncHandler(async (req, res) => {
 
   const { id } = req.params;
-  const brand = await BrandModel.findById(id,{isDeleted: false});
+  const brand = await BrandModel.findOne({_id:id,isDeleted: false});
 
   if (!brand) {
     res.status(400);
