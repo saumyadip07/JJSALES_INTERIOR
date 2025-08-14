@@ -117,6 +117,13 @@ export const updateBrand = asyncHandler(async (req, res) => {
     res.status(400);
     throw new Error("Brand not found");
   }
+
+  const sameNameBrand = await BrandModel.findOne({ name: name, isDeleted: false });
+
+  if (sameNameBrand) {
+    res.status(400);
+    throw new Error("Brand name already exists");
+  }
   const updatedBrand=await BrandModel.findByIdAndUpdate(id,{name:name},{new:true})
   if(!updatedBrand) {
     res.status(400);

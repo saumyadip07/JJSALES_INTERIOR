@@ -126,11 +126,54 @@ export const getSingleCategory = asyncHandler(async (req, res) => {
 
   if (!category) {
     res.status(404);
-    throw new Error("Category not found with this idc");
+    throw new Error("Category not found with this id");
   }
 
   res.status(200).json({
     success: true,
     data: category,
   });
+})
+
+
+/**
+ * @desc    update a category
+ * @route   PUT /api/v1/category/update/:id
+ * @access  Private
+ */
+
+
+export const updateCategory = asyncHandler(async (req, res) => {
+  
+  const { id } = req.params;
+
+  const { name, newPosition } = req.body;
+
+  const category = await CategoryModel.findOne({_id:id, isDeleted: false });
+  if(!category) {
+    res.status(400);
+    throw new Error("Category not found");
+  }
+
+  let oldPosition = category.position;
+
+  const prevCategory = await CategoryModel.findOne({ position: newPosition, isDeleted: false });
+
+  if(prevCategory) {
+    prevCategory.position = oldPosition;
+    await prevCategory.save();
+  }
+  category.position = newPosition;
+  const updatedCategory=await CategoryModel.findByIdAndUpdate(id,category,{new:true})
+  if(!updatedCategory) {
+    res.status(400);
+    throw new Error("Failed to update category");
+  }
+  res.status(200).json({
+    success: true,
+    message: "Category updated successfully",
+    data: updatedCategory,
+  });
+  
+
 })
