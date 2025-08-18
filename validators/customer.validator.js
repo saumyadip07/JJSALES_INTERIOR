@@ -26,7 +26,7 @@ export const addCustomerValidator = Joi.object({
   password: Joi.string().min(6).empty("").allow(null).optional().messages({
     "string.min": "Password must be at least 6 characters long",
   }),
-
+  isSameAddress: Joi.boolean().required(),
   address: Joi.array()
     .items(
       Joi.object({
@@ -137,7 +137,7 @@ export const updateCustomerValidator = Joi.object({
       }).optional()
     )
     .optional(),
-  
+  isSameAddress: Joi.boolean().required(),
   age: Joi.alternatives()
     .try(
       Joi.number().integer().min(1).messages({
