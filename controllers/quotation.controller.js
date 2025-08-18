@@ -256,9 +256,22 @@ export const deleteQuotation = asyncHandler(async (req, res) => {
 */
 
 export const getAllQuotations = asyncHandler(async (req, res) => {
-  const { name, page, limit, startDate, endDate, minAmount, maxAmount } =
-    req.query;
+  const {
+    name,
+    page,
+    limit,
+    startDate,
+    endDate,
+    minAmount,
+    maxAmount,
+    isOpen = true,
+  } = req.query;
   const query = { isDeleted: false };
+
+  // ✅ Only add isOpen if provided
+  if (isOpen !== undefined) {
+    query.isOpen = isOpen === "true"; // convert string → boolean
+  }
 
   if (name) {
     query.$or = [
@@ -955,7 +968,6 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     }
   }
 
-  // if(contact_person_name)
 
   const quotation = await QuotationModel.findOne({
     _id: quotation_id,

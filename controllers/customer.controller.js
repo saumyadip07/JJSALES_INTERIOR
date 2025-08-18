@@ -271,11 +271,11 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
     name,
     sortField,
     sortDirection = -1,
-    isOpen,
+    isOpen=true,
   } = req.query;
-
-  const query = { isDeleted: false };
-
+ console.log("isOpen", isOpen);
+ const query = { isDeleted: false };
+ 
   if (name) {
     query.$or = [
       { full_name: { $regex: name, $options: "i" } },
