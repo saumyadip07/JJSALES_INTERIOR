@@ -306,9 +306,9 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
     name,
     sortField,
     sortDirection = -1,
-    isOpen=true,
+    isOpen
   } = req.query;
- console.log("isOpen", isOpen);
+//  console.log("isOpen", isOpen);
  const query = { isDeleted: false };
  
   if (name) {
