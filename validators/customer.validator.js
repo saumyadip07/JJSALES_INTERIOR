@@ -60,13 +60,23 @@ export const addCustomerValidator = Joi.object({
     .optional(),
 
   reference_name: Joi.string().empty("").allow(null).optional(),
-  reference_phone: Joi.string().pattern(/^[0-9]{10}$/).empty("").allow(null).optional().messages({
-    "string.pattern.base": "Phone number must be a 10-digit number",
-  }),
-  interior_desiger_name: Joi.string().empty("").allow(null).optional(),
-  interior_desiger_phone: Joi.string().pattern(/^[0-9]{10}$/).empty("").allow(null).optional().messages({
-    "string.pattern.base": "Phone number must be a 10-digit number",
-  }),
+  reference_phone: Joi.string()
+    .pattern(/^[0-9]{10}$/)
+    .empty("")
+    .allow(null)
+    .optional()
+    .messages({
+      "string.pattern.base": "Phone number must be a 10-digit number",
+    }),
+  interior_designer_name: Joi.string().empty("").allow(null).optional(),
+  interior_designer_phone: Joi.string()
+    .pattern(/^[0-9]{10}$/)
+    .empty("")
+    .allow(null)
+    .optional()
+    .messages({
+      "string.pattern.base": "Phone number must be a 10-digit number",
+    }),
   alternate_phone: Joi.string()
     .pattern(/^[0-9]{10}$/)
     .empty("")
@@ -89,7 +99,6 @@ export const addCustomerValidator = Joi.object({
         }),
     }).optional()
   ),
-  
 
   // created_by: objectId().required().messages({
   //   "any.required": "Created by is required",
@@ -156,8 +165,24 @@ export const updateCustomerValidator = Joi.object({
     )
     .optional(),
 
-  reference: Joi.string().empty("").allow(null).optional(),
-  interior_desiger_name: Joi.string().empty("").allow(null).optional(),
+  reference_name: Joi.string().empty("").allow(null).optional(),
+  reference_phone: Joi.string()
+    .pattern(/^[0-9]{10}$/)
+    .empty("")
+    .allow(null)
+    .optional()
+    .messages({
+      "string.pattern.base": "Phone number must be a 10-digit number",
+    }),
+  interior_designer_name: Joi.string().empty("").allow(null).optional(),
+  interior_designer_phone: Joi.string()
+    .pattern(/^[0-9]{10}$/)
+    .empty("")
+    .allow(null)
+    .optional()
+    .messages({
+      "string.pattern.base": "Phone number must be a 10-digit number",
+    }),
   alternate_phone: Joi.string()
     .pattern(/^[0-9]{10}$/)
     .empty("")

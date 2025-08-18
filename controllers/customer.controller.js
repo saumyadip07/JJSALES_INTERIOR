@@ -122,8 +122,8 @@ export const addCustomer = asyncHandler(async (req, res) => {
     reference_name,
     reference_phone,
     alternate_phone,
-    interior_desiger_name,
-    interior_desiger_phone,
+    interior_designer_name,
+    interior_designer_phone,
     family_members = [],
     isSameAddress
   } = req.body;
@@ -228,15 +228,15 @@ export const addCustomer = asyncHandler(async (req, res) => {
   }
 
   //add interior designer as a customer
-  if (interior_desiger_name && interior_desiger_phone) {
+  if (interior_designer_name && interior_designer_phone) {
     let existedCustomer = await CustomerModel.findOne({
-      phone: interior_desiger_phone.toLowerCase(),
+      phone: interior_designer_phone.toLowerCase(),
       isDeleted: false,
     });
     if (!existedCustomer) {
       await CustomerModel.create({
-        full_name: interior_desiger_name,
-        phone: interior_desiger_phone,
+        full_name: interior_designer_name,
+        phone: interior_designer_phone,
         type: "Interior Designer",
         created_by: id,
       });
@@ -271,8 +271,8 @@ export const addCustomer = asyncHandler(async (req, res) => {
     reference_name: reference_name?.trim() || null,
     reference_phone: reference_phone || null,
     alternate_phone: alternate_phone || null,
-    interior_desiger_name: interior_desiger_name?.trim() || null,
-    interior_desiger_phone: interior_desiger_phone || null,
+    interior_designer_name: interior_designer_name?.trim() || null,
+    interior_designer_phone: interior_designer_phone || null,
     family_members,
     created_by: id,
   });
@@ -580,8 +580,8 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     reference_name,
     reference_phone,
     alternate_phone,
-    interior_desiger_name,
-    interior_desiger_phone,
+    interior_designer_name,
+    interior_designer_phone,
     family_members = [],
   } = req.body;
 
@@ -686,15 +686,15 @@ export const updateCustomer = asyncHandler(async (req, res) => {
   }
 
   //add interior designer as a customer
-  if (interior_desiger_name && interior_desiger_phone) {
+  if (interior_designer_name && interior_designer_phone) {
     let existedCustomer = await CustomerModel.findOne({
-      phone: interior_desiger_phone.toLowerCase(),
+      phone: interior_designer_phone.toLowerCase(),
       isDeleted: false,
     });
     if (!existedCustomer) {
       await CustomerModel.create({
-        full_name: interior_desiger_name,
-        phone: interior_desiger_phone,
+        full_name: interior_designer_name,
+        phone: interior_designer_phone,
         type: "Interior Designer",
         created_by: id,
       });
@@ -727,8 +727,8 @@ export const updateCustomer = asyncHandler(async (req, res) => {
       reference_name: reference_name?.trim() || null,
       reference_phone: reference_phone || null,
       alternate_phone: alternate_phone || null,
-      interior_desiger_name: interior_desiger_name?.trim() || null,
-      interior_desiger_phone: interior_desiger_phone || null,
+      interior_designer_name: interior_designer_name?.trim() || null,
+      interior_designer_phone: interior_designer_phone || null,
       family_members,
     },
     { new: true }

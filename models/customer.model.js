@@ -68,11 +68,11 @@ const customerSchema = new mongoose.Schema(
       type: Number,
       default: null,
     },
-    interior_desiger_name: {
+    interior_designer_name: {
       type: String,
       default: null,
     },
-    interior_desiger_phone: {
+    interior_designer_phone: {
       type: Number,
       default: null,
     },
