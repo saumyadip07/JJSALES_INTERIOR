@@ -60,16 +60,24 @@ const customerSchema = new mongoose.Schema(
       type: Number,
       default: null,
     },
-    reference: {
+    reference_name: {
       type: String,
+      default: null,
+    },
+    reference_phone: {
+      type: Number,
       default: null,
     },
     interior_desiger_name: {
       type: String,
       default: null,
     },
-    alternate_phone: {
+    interior_desiger_phone: {
       type: Number,
+      default: null,
+    },
+    alternate_phone: {
+      type: String,
       default: null,
     },
     family_members: [
@@ -90,6 +98,10 @@ const customerSchema = new mongoose.Schema(
     isDeleted: {
       type: Boolean,
       default: false,
+    },
+    type: {
+      type: String,
+      default: "Customer",
     },
 
     resetPasswordToken: {

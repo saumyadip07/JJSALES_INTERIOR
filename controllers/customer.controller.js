@@ -119,9 +119,11 @@ export const addCustomer = asyncHandler(async (req, res) => {
     password,
     address = [], // expecting array of address objects
     age,
-    reference,
+    reference_name,
+    reference_phone,
     alternate_phone,
     interior_desiger_name,
+    interior_desiger_phone,
     family_members = [],
     isSameAddress
   } = req.body;
@@ -210,6 +212,37 @@ export const addCustomer = asyncHandler(async (req, res) => {
     }
   }
 
+  //add reference as a customer
+  if (reference_name && reference_phone) {
+    let existedCustomer = await CustomerModel.findOne({
+      phone: reference_phone.toLowerCase(),
+      isDeleted: false,
+    });
+    if (!existedCustomer) {
+      await CustomerModel.create({
+        full_name: reference_name,
+        phone: reference_phone,
+        created_by: id,
+      });
+    }
+  }
+
+  //add interior designer as a customer
+  if (interior_desiger_name && interior_desiger_phone) {
+    let existedCustomer = await CustomerModel.findOne({
+      phone: interior_desiger_phone.toLowerCase(),
+      isDeleted: false,
+    });
+    if (!existedCustomer) {
+      await CustomerModel.create({
+        full_name: interior_desiger_name,
+        phone: interior_desiger_phone,
+        type: "Interior Designer",
+        created_by: id,
+      });
+    }
+  }
+
   // ===== Ensure address is an array of valid objects =====
   if (address) {
     if (!Array.isArray(address)) {
@@ -235,9 +268,11 @@ export const addCustomer = asyncHandler(async (req, res) => {
     address,
     isSameAddress,
     age: age || null,
-    reference: reference?.trim() || null,
+    reference_name: reference_name?.trim() || null,
+    reference_phone: reference_phone || null,
     alternate_phone: alternate_phone || null,
     interior_desiger_name: interior_desiger_name?.trim() || null,
+    interior_desiger_phone: interior_desiger_phone || null,
     family_members,
     created_by: id,
   });
@@ -352,7 +387,7 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
         phone: 1,
         age: 1,
         alternate_phone: 1,
-        reference: 1,
+        reference_name: 1,
         createdAt: 1,
         openQuotation: 1,
         closedQuotation: 1,
@@ -484,7 +519,7 @@ export const getCustomerBySearch = asyncHandler(async (req, res) => {
         _id: 1,
         full_name: 1,
         phone: 1,
-        reference: 1,
+        reference_name: 1,
         address: 1,
         isSameAddress: 1,
         openQuotation: 1,
@@ -539,12 +574,14 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     email,
     phone,
     password,
-    address = [],// expecting array of address objects
+    address = [], // expecting array of address objects
     isSameAddress,
     age,
-    reference,
+    reference_name,
+    reference_phone,
     alternate_phone,
     interior_desiger_name,
+    interior_desiger_phone,
     family_members = [],
   } = req.body;
 
@@ -588,6 +625,82 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     );
   }
 
+  // ✅ Step 1: Check duplicate family phones within same request
+  const familyPhones = family_members.map((m) => m.family_member_phone.trim());
+  const uniquePhones = new Set(familyPhones);
+  if (uniquePhones.size !== familyPhones.length) {
+    res.status(400);
+    throw new Error("Duplicate family member phone numbers in request");
+  }
+
+  // ✅ Step 2: Check if any family phone already exists in DB
+  for (let i = 0; i < family_members.length; i++) {
+    const { family_member_name, family_member_phone } = family_members[i];
+
+    if (family_member_phone && family_member_phone.trim() !== "") {
+      const existedCustomer = await CustomerModel.findOne({
+        phone: family_member_phone.trim(),
+        isDeleted: false,
+      });
+      if (existedCustomer) {
+        res.status(400);
+        throw new Error(
+          `Family member with phone ${family_member_phone} already exists as a customer`
+        );
+      }
+    }
+  }
+
+  //add family member as a customer
+  for (let i = 0; i < family_members.length; i++) {
+    const { family_member_name, family_member_phone } = family_members[i];
+
+    if (family_member_phone && family_member_phone.trim() !== "") {
+      let existedCustomer = await CustomerModel.findOne({
+        phone: family_member_phone.toLowerCase(),
+        isDeleted: false,
+      });
+      if (!existedCustomer) {
+        await CustomerModel.create({
+          full_name: family_member_name,
+          phone: family_member_phone,
+          created_by: id,
+        });
+      }
+    }
+  }
+
+  //add reference as a customer
+  if (reference_name && reference_phone) {
+    let existedCustomer = await CustomerModel.findOne({
+      phone: reference_phone.toLowerCase(),
+      isDeleted: false,
+    });
+    if (!existedCustomer) {
+      await CustomerModel.create({
+        full_name: reference_name,
+        phone: reference_phone,
+        created_by: id,
+      });
+    }
+  }
+
+  //add interior designer as a customer
+  if (interior_desiger_name && interior_desiger_phone) {
+    let existedCustomer = await CustomerModel.findOne({
+      phone: interior_desiger_phone.toLowerCase(),
+      isDeleted: false,
+    });
+    if (!existedCustomer) {
+      await CustomerModel.create({
+        full_name: interior_desiger_name,
+        phone: interior_desiger_phone,
+        type: "Interior Designer",
+        created_by: id,
+      });
+    }
+  }
+
   // ===== Ensure address is an array of valid objects =====
   if (address) {
     if (!Array.isArray(address)) {
@@ -611,9 +724,11 @@ export const updateCustomer = asyncHandler(async (req, res) => {
       address,
       isSameAddress,
       age: age || null,
-      reference: reference?.trim() || null,
+      reference_name: reference_name?.trim() || null,
+      reference_phone: reference_phone || null,
       alternate_phone: alternate_phone || null,
       interior_desiger_name: interior_desiger_name?.trim() || null,
+      interior_desiger_phone: interior_desiger_phone || null,
       family_members,
     },
     { new: true }
