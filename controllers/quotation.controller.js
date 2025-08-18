@@ -523,6 +523,26 @@ export const createQuotation = asyncHandler(async (req, res) => {
     "+full_name"
   );
 
+  // if contact person is not register as a customer add it as a customer
+
+  if (contact_person_name && contact_phone) {
+    const existedCustomer = await CustomerModel.findOne({
+      phone: contact_phone.trim(),
+      isDeleted: false,
+    });
+    if (!existedCustomer) {
+      const newCustomer = await CustomerModel.create({
+        full_name: contact_person_name?.trim(),
+        phone: contact_phone?.trim(),
+      });
+      if (!newCustomer) {
+        res.status(400);
+        throw new Error("Failed to add contact person as a customer");
+      }
+     
+    }
+  }
+
   const quotationId = await generateQuotationId();
   // 1. Create the base quotation document
   const newQuotation = await QuotationModel.create({
@@ -919,6 +939,23 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     res.status(400);
     throw new Error("Missing required field: customer_id in request body.");
   }
+
+  if(contact_person_name && contact_phone){
+    
+    const customer = await CustomerModel.findOne({
+      full_name: contact_person_name,
+      phone: contact_phone,
+      isDeleted: false,
+    });
+    if (!customer) {
+      const newCustomer = await CustomerModel.create({
+        full_name: contact_person_name,
+        phone: contact_phone,
+      })
+    }
+  }
+
+  // if(contact_person_name)
 
   const quotation = await QuotationModel.findOne({
     _id: quotation_id,

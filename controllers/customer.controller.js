@@ -123,6 +123,7 @@ export const addCustomer = asyncHandler(async (req, res) => {
     alternate_phone,
     interior_desiger_name,
     family_members = [],
+    isSameAddress
   } = req.body;
 
   // ===== Check for existing email =====
@@ -153,8 +154,60 @@ export const addCustomer = asyncHandler(async (req, res) => {
   if (family_members) {
     family_members = family_members.filter(
       (member) =>
-        member.family_member_name?.trim() || member.family_member_phone?.trim()
+        member.family_member_name?.trim() && member.family_member_phone?.trim()
     );
+    
+  }
+
+     // ✅ Step 1: Check duplicate family phones within same request
+    const familyPhones = family_members.map((m) => m.family_member_phone.trim());
+    const uniquePhones = new Set(familyPhones);
+    if (uniquePhones.size !== familyPhones.length) {
+      res.status(400);
+      throw new Error("Duplicate family member phone numbers in request");
+    }
+
+    // ✅ Step 2: Check if any family phone already exists in DB
+    for (let i = 0; i < family_members.length; i++) {
+      const { family_member_name, family_member_phone } = family_members[i];
+
+      if (family_member_phone && family_member_phone.trim() !== "") {
+        const existedCustomer = await CustomerModel.findOne({
+          phone: family_member_phone.trim(),
+          isDeleted: false,
+        });
+        if (existedCustomer) {
+          res.status(400);
+          throw new Error(
+            `Family member with phone ${family_member_phone} already exists as a customer`
+          );
+        }
+      }
+    }
+  
+
+
+  // add family member as a customer if they not register as a customer
+  if (family_members) {
+    for (let i = 0; i < family_members.length; i++) {
+      let { family_member_name, family_member_phone } =
+        family_members[i];
+
+      if (family_member_phone && family_member_phone.trim() !== "") {
+        let existedCustomer = await CustomerModel.findOne({
+          phone: family_member_phone.toLowerCase(),
+          isDeleted: false,
+        });
+        if (!existedCustomer) {
+          await CustomerModel.create({
+            full_name: family_member_name,
+          
+            phone: family_member_phone,
+            created_by: id,
+          });
+        }
+      }
+    }
   }
 
   // ===== Ensure address is an array of valid objects =====
@@ -180,6 +233,7 @@ export const addCustomer = asyncHandler(async (req, res) => {
     phone: phone?.trim() || null,
     password: hashedPassword,
     address,
+    isSameAddress,
     age: age || null,
     reference: reference?.trim() || null,
     alternate_phone: alternate_phone || null,
@@ -211,10 +265,16 @@ export const addCustomer = asyncHandler(async (req, res) => {
  * @access  Private
  */
 export const getAllCustomers = asyncHandler(async (req, res) => {
-  const { page, limit, name, sortField, sortDirection = -1 } = req.query;
-  const query = {
-    isDeleted: false,
-  };
+  const {
+    page,
+    limit,
+    name,
+    sortField,
+    sortDirection = -1,
+    isOpen,
+  } = req.query;
+
+  const query = { isDeleted: false };
 
   if (name) {
     query.$or = [
@@ -223,23 +283,21 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
     ];
   }
 
-  // Ensure sortDirection is a number and set default field
   const sortCriteria = {};
   sortCriteria[sortField || "createdAt"] = parseInt(sortDirection) || -1;
 
   const pageNumber = parseInt(page) || 1;
   const pagelimit = parseInt(limit) || 10;
   const skip = (pageNumber - 1) * pagelimit;
-  const total = await CustomerModel.countDocuments({ isDeleted: false });
-  const count = await CustomerModel.countDocuments(query);
 
+  const total = await CustomerModel.countDocuments({ isDeleted: false });
+
+  // Main pipeline (with pagination)
   const customers = await CustomerModel.aggregate([
-    {
-      $match: query,
-    },
+    { $match: query },
     {
       $lookup: {
-        from: "quotations", // actual MongoDB collection name
+        from: "quotations",
         let: { customerId: "$_id" },
         pipeline: [
           {
@@ -252,13 +310,40 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
         as: "quotation",
       },
     },
-
     {
       $addFields: {
-        openQuotation: { $size: "$quotation" },
+        openQuotation: {
+          $size: {
+            $filter: {
+              input: "$quotation",
+              as: "q",
+              cond: { $eq: ["$$q.isOpen", true] },
+            },
+          },
+        },
+        closedQuotation: {
+          $size: {
+            $filter: {
+              input: "$quotation",
+              as: "q",
+              cond: { $eq: ["$$q.isOpen", false] },
+            },
+          },
+        },
       },
     },
-
+    ...(isOpen !== undefined
+      ? [
+          {
+            $match: {
+              $expr:
+                isOpen === "true"
+                  ? { $gt: ["$openQuotation", 0] }
+                  : { $gt: ["$closedQuotation", 0] },
+            },
+          },
+        ]
+      : []),
     {
       $project: {
         _id: 1,
@@ -270,32 +355,84 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
         reference: 1,
         createdAt: 1,
         openQuotation: 1,
+        closedQuotation: 1,
       },
     },
-    {
-      $sort: {
-        ...sortCriteria,
-      },
-    },
-    {
-      $skip: skip,
-    },
-    {
-      $limit: pagelimit,
-    },
+    { $sort: sortCriteria },
+    { $skip: skip },
+    { $limit: pagelimit },
   ]);
+
+  // Count matching customers (without skip/limit)
+  const countPipeline = [
+    { $match: query },
+    {
+      $lookup: {
+        from: "quotations",
+        let: { customerId: "$_id" },
+        pipeline: [
+          {
+            $match: {
+              $expr: { $eq: ["$customer_id", "$$customerId"] },
+              isDeleted: false,
+            },
+          },
+        ],
+        as: "quotation",
+      },
+    },
+    {
+      $addFields: {
+        openQuotation: {
+          $size: {
+            $filter: {
+              input: "$quotation",
+              as: "q",
+              cond: { $eq: ["$$q.isOpen", true] },
+            },
+          },
+        },
+        closedQuotation: {
+          $size: {
+            $filter: {
+              input: "$quotation",
+              as: "q",
+              cond: { $eq: ["$$q.isOpen", false] },
+            },
+          },
+        },
+      },
+    },
+    ...(isOpen !== undefined
+      ? [
+          {
+            $match: {
+              $expr:
+                isOpen === "true"
+                  ? { $gt: ["$openQuotation", 0] }
+                  : { $gt: ["$closedQuotation", 0] },
+            },
+          },
+        ]
+      : []),
+    { $count: "count" },
+  ];
+
+  const countResult = await CustomerModel.aggregate(countPipeline);
+  const count = countResult[0]?.count || 0;
 
   res.status(200).json({
     success: true,
     message: "All Customers fetched successfully",
     data: customers,
-    total: total,
-    count: count,
+    total, // total customers (ignoring isOpen filter)
+    count, // filtered customers (with isOpen filter applied)
     page: pageNumber,
     limit: pagelimit,
     totalPages: Math.ceil(count / pagelimit),
   });
 });
+
 
 /**
  * @desc    Get a single customer
@@ -349,7 +486,7 @@ export const getCustomerBySearch = asyncHandler(async (req, res) => {
         phone: 1,
         reference: 1,
         address: 1,
-
+        isSameAddress: 1,
         openQuotation: 1,
       },
     },
@@ -402,7 +539,8 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     email,
     phone,
     password,
-    address = [], // expecting array of address objects
+    address = [],// expecting array of address objects
+    isSameAddress,
     age,
     reference,
     alternate_phone,
@@ -471,6 +609,7 @@ export const updateCustomer = asyncHandler(async (req, res) => {
       phone: phone?.trim() || null,
 
       address,
+      isSameAddress,
       age: age || null,
       reference: reference?.trim() || null,
       alternate_phone: alternate_phone || null,

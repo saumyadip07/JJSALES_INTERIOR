@@ -68,6 +68,7 @@ const quotationSchema = new mongoose.Schema(
       
     },
     rooms: [roomSchema],
+    isOpen: { type: Boolean, default: true },
     isDeleted: { type: Boolean, default: false },
   },
   { timestamps: true , versionKey: false}

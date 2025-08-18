@@ -52,6 +52,10 @@ const customerSchema = new mongoose.Schema(
         },
       },
     ],
+    isSameAddress: {
+      type: Boolean,
+      default: false,
+    },
     age: {
       type: Number,
       default: null,
