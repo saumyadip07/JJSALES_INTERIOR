@@ -387,6 +387,7 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
       $project: {
         _id: 1,
         full_name: 1,
+        type: 1,  
         email: 1,
         phone: 1,
         age: 1,
