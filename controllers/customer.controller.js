@@ -173,9 +173,11 @@ export const addCustomer = asyncHandler(async (req, res) => {
     const { family_member_name, family_member_phone } = family_members[i];
 
     if (family_member_phone && family_member_phone.trim() !== "") {
+  
       const existedCustomer = await CustomerModel.findOne({
         phone: family_member_phone.trim(),
         isDeleted: false,
+     
       });
       if (existedCustomer) {
         res.status(400);
@@ -647,7 +649,7 @@ export const updateCustomer = asyncHandler(async (req, res) => {
       if (existedCustomer) {
         res.status(400);
         throw new Error(
-          `Family member with phone ${family_member_phone} already exists as a customer`
+          `Family member with phone ${family_member_phone} already exists as a customer ggtgtgtgtg`
         );
       }
     }
