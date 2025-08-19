@@ -264,12 +264,12 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
     endDate,
     minAmount,
     maxAmount,
-    isOpen = true,
+    isOpen 
   } = req.query;
   const query = { isDeleted: false };
 
   // ✅ Only add isOpen if provided
-  if (isOpen !== undefined) {
+  if (isOpen) {
     query.isOpen = isOpen === "true"; // convert string → boolean
   }
 

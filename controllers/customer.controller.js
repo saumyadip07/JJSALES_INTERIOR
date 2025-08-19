@@ -319,7 +319,7 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
     ];
   }
 
-  if (type && type !== "undefined") {
+  if (type ) {
     query.type = type;
   }
 
@@ -374,7 +374,7 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
     },
     //  This is the corrected, stricter filter.
     // It only applies when `isOpen` is present and will exclude customers with 0 quotations.
-    ...(isOpen !== undefined
+    ...(isOpen 
       ? [
           {
             $match: {
