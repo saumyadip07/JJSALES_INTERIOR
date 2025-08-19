@@ -305,8 +305,9 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
     sortField,
     sortDirection = -1,
     isOpen,
+    type
   } = req.query;
-  //  console.log("isOpen", isOpen);
+   console.log("type", type);
   const query = { isDeleted: false };
 
   if (name) {
@@ -314,6 +315,10 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
       { full_name: { $regex: name, $options: "i" } },
       { phone: { $regex: `^${name}`, $options: "i" } },
     ];
+  }
+
+  if (type) {
+    query.type = type;
   }
 
   const sortCriteria = {};
@@ -328,6 +333,7 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
   // Main pipeline (with pagination)
   const customers = await CustomerModel.aggregate([
     { $match: query },
+ 
     {
       $lookup: {
         from: "quotations",
