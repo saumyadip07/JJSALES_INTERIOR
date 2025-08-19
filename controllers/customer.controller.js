@@ -297,6 +297,8 @@ export const addCustomer = asyncHandler(async (req, res) => {
  * @route   GET /api/v1/customer/get-all
  * @access  Private
  */
+
+
 export const getAllCustomers = asyncHandler(async (req, res) => {
   const {
     page,
@@ -305,9 +307,9 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
     sortField,
     sortDirection = -1,
     isOpen,
-    type
+    type,
   } = req.query;
-   console.log("type", type);
+
   const query = { isDeleted: false };
 
   if (name) {
@@ -317,7 +319,7 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
     ];
   }
 
-  if (type !== "undefined") {
+  if (type && type !== "undefined") {
     query.type = type;
   }
 
@@ -330,10 +332,9 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
 
   const total = await CustomerModel.countDocuments({ isDeleted: false });
 
-  // Main pipeline (with pagination)
-  const customers = await CustomerModel.aggregate([
+  // Define the common pipeline stages to avoid repetition
+  const commonStages = [
     { $match: query },
- 
     {
       $lookup: {
         from: "quotations",
@@ -371,6 +372,8 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
         },
       },
     },
+    //  This is the corrected, stricter filter.
+    // It only applies when `isOpen` is present and will exclude customers with 0 quotations.
     ...(isOpen !== undefined
       ? [
           {
@@ -383,11 +386,16 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
           },
         ]
       : []),
+  ];
+
+  // --- Main Pipeline to fetch paginated customers ---
+  const customersPipeline = [
+    ...commonStages,
     {
       $project: {
         _id: 1,
         full_name: 1,
-        type: 1,  
+        type: 1,
         email: 1,
         phone: 1,
         age: 1,
@@ -401,63 +409,13 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
     { $sort: sortCriteria },
     { $skip: skip },
     { $limit: pagelimit },
-  ]);
-
-  // Count matching customers (without skip/limit)
-  const countPipeline = [
-    { $match: query },
-    {
-      $lookup: {
-        from: "quotations",
-        let: { customerId: "$_id" },
-        pipeline: [
-          {
-            $match: {
-              $expr: { $eq: ["$customer_id", "$$customerId"] },
-              isDeleted: false,
-            },
-          },
-        ],
-        as: "quotation",
-      },
-    },
-    {
-      $addFields: {
-        openQuotation: {
-          $size: {
-            $filter: {
-              input: "$quotation",
-              as: "q",
-              cond: { $eq: ["$$q.isOpen", true] },
-            },
-          },
-        },
-        closedQuotation: {
-          $size: {
-            $filter: {
-              input: "$quotation",
-              as: "q",
-              cond: { $eq: ["$$q.isOpen", false] },
-            },
-          },
-        },
-      },
-    },
-    ...(isOpen !== undefined
-      ? [
-          {
-            $match: {
-              $expr:
-                isOpen === "true"
-                  ? { $gt: ["$openQuotation", 0] }
-                  : { $gt: ["$closedQuotation", 0] },
-            },
-          },
-        ]
-      : []),
-    { $count: "count" },
   ];
 
+  // --- Count Pipeline to get the total count of filtered customers ---
+  const countPipeline = [...commonStages, { $count: "count" }];
+
+  // Execute both pipelines
+  const customers = await CustomerModel.aggregate(customersPipeline);
   const countResult = await CustomerModel.aggregate(countPipeline);
   const count = countResult[0]?.count || 0;
 
@@ -465,8 +423,8 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
     success: true,
     message: "All Customers fetched successfully",
     data: customers,
-    total, // total customers (ignoring isOpen filter)
-    count, // filtered customers (with isOpen filter applied)
+    total, // This is the total count of ALL customers, ignoring filters.
+    count, //  This is the count of customers MATCHING your filters.
     page: pageNumber,
     limit: pagelimit,
     totalPages: Math.ceil(count / pagelimit),
