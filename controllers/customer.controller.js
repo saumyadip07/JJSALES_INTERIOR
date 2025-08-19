@@ -125,7 +125,7 @@ export const addCustomer = asyncHandler(async (req, res) => {
     interior_designer_name,
     interior_designer_phone,
     family_members = [],
-    isSameAddress
+    isSameAddress,
   } = req.body;
 
   // ===== Check for existing email =====
@@ -158,42 +158,38 @@ export const addCustomer = asyncHandler(async (req, res) => {
       (member) =>
         member.family_member_name?.trim() && member.family_member_phone?.trim()
     );
-    
   }
 
-     // ✅ Step 1: Check duplicate family phones within same request
-    const familyPhones = family_members.map((m) => m.family_member_phone.trim());
-    const uniquePhones = new Set(familyPhones);
-    if (uniquePhones.size !== familyPhones.length) {
-      res.status(400);
-      throw new Error("Duplicate family member phone numbers in request");
-    }
+  // ✅ Step 1: Check duplicate family phones within same request
+  const familyPhones = family_members.map((m) => m.family_member_phone.trim());
+  const uniquePhones = new Set(familyPhones);
+  if (uniquePhones.size !== familyPhones.length) {
+    res.status(400);
+    throw new Error("Duplicate family member phone numbers in request");
+  }
 
-    // ✅ Step 2: Check if any family phone already exists in DB
-    for (let i = 0; i < family_members.length; i++) {
-      const { family_member_name, family_member_phone } = family_members[i];
+  // ✅ Step 2: Check if any family phone already exists in DB
+  for (let i = 0; i < family_members.length; i++) {
+    const { family_member_name, family_member_phone } = family_members[i];
 
-      if (family_member_phone && family_member_phone.trim() !== "") {
-        const existedCustomer = await CustomerModel.findOne({
-          phone: family_member_phone.trim(),
-          isDeleted: false,
-        });
-        if (existedCustomer) {
-          res.status(400);
-          throw new Error(
-            `Family member with phone ${family_member_phone} already exists as a customer`
-          );
-        }
+    if (family_member_phone && family_member_phone.trim() !== "") {
+      const existedCustomer = await CustomerModel.findOne({
+        phone: family_member_phone.trim(),
+        isDeleted: false,
+      });
+      if (existedCustomer) {
+        res.status(400);
+        throw new Error(
+          `Family member with phone ${family_member_phone} already exists as a customer`
+        );
       }
     }
-  
-
+  }
 
   // add family member as a customer if they not register as a customer
   if (family_members) {
     for (let i = 0; i < family_members.length; i++) {
-      let { family_member_name, family_member_phone } =
-        family_members[i];
+      let { family_member_name, family_member_phone } = family_members[i];
 
       if (family_member_phone && family_member_phone.trim() !== "") {
         let existedCustomer = await CustomerModel.findOne({
@@ -203,7 +199,7 @@ export const addCustomer = asyncHandler(async (req, res) => {
         if (!existedCustomer) {
           await CustomerModel.create({
             full_name: family_member_name,
-          
+
             phone: family_member_phone,
             created_by: id,
           });
@@ -306,11 +302,11 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
     name,
     sortField,
     sortDirection = -1,
-    isOpen
+    isOpen,
   } = req.query;
-//  console.log("isOpen", isOpen);
- const query = { isDeleted: false };
- 
+  //  console.log("isOpen", isOpen);
+  const query = { isDeleted: false };
+
   if (name) {
     query.$or = [
       { full_name: { $regex: name, $options: "i" } },
@@ -467,7 +463,6 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
     totalPages: Math.ceil(count / pagelimit),
   });
 });
-
 
 /**
  * @desc    Get a single customer
@@ -638,9 +633,16 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     const { family_member_name, family_member_phone } = family_members[i];
 
     if (family_member_phone && family_member_phone.trim() !== "") {
+
+      const doc = await CustomerModel.findOne({
+        phone: family_member_phone.trim(),
+        isDeleted: false,
+      });
+      const _id = doc._id;
       const existedCustomer = await CustomerModel.findOne({
         phone: family_member_phone.trim(),
         isDeleted: false,
+        _id: { $ne: _id },
       });
       if (existedCustomer) {
         res.status(400);
@@ -656,9 +658,16 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     const { family_member_name, family_member_phone } = family_members[i];
 
     if (family_member_phone && family_member_phone.trim() !== "") {
+      const doc = await CustomerModel.findOne({
+        phone: family_member_phone.trim(),
+        isDeleted: false,
+      });
+      const _id = doc._id;
+
       let existedCustomer = await CustomerModel.findOne({
         phone: family_member_phone.toLowerCase(),
         isDeleted: false,
+        _id: { $ne: _id },
       });
       if (!existedCustomer) {
         await CustomerModel.create({
@@ -672,9 +681,15 @@ export const updateCustomer = asyncHandler(async (req, res) => {
 
   //add reference as a customer
   if (reference_name && reference_phone) {
+    const doc = await CustomerModel.findOne({
+      phone: reference_phone.toLowerCase(),
+      isDeleted: false,
+    });
+    const _id = doc._id;
     let existedCustomer = await CustomerModel.findOne({
       phone: reference_phone.toLowerCase(),
       isDeleted: false,
+      _id: { $ne: _id },
     });
     if (!existedCustomer) {
       await CustomerModel.create({
@@ -687,9 +702,15 @@ export const updateCustomer = asyncHandler(async (req, res) => {
 
   //add interior designer as a customer
   if (interior_designer_name && interior_designer_phone) {
+    const doc = await CustomerModel.findOne({
+      phone: interior_designer_phone.toLowerCase(),
+      isDeleted: false,
+    });
+    const _id = doc._id;
     let existedCustomer = await CustomerModel.findOne({
       phone: interior_designer_phone.toLowerCase(),
       isDeleted: false,
+      _id: { $ne: _id },
     });
     if (!existedCustomer) {
       await CustomerModel.create({
