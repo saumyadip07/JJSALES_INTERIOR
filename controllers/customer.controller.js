@@ -317,7 +317,7 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
     ];
   }
 
-  if (type) {
+  if (type !== "undefined") {
     query.type = type;
   }
 
