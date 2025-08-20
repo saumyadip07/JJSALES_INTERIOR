@@ -364,11 +364,12 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
         total_amount: 0,
         lastNumber: {
           $toInt: {
-            $arrayElemAt: [{ $split: ["$quotationId", "-"] }, -1],
+            $arrayElemAt: [{ $split: ["$_id.quotationId", "-"] }, -1],
           },
         },
       },
     },
+    { $sort: { lastNumber: 1 } },
 
     // Ensure only valid k/v pairs are sent to $arrayToObject
     {
@@ -407,11 +408,11 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
       },
     },
 
-    { $sort: { lastNumber: 1 } },
     { $skip: skip },
     { $limit: pageLimit },
   ]);
 
+  console.log("quotations", quotations);
   res.status(200).json({
     success: true,
     message: "Quotations fetched successfully",
