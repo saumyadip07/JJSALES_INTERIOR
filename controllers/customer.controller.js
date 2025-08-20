@@ -194,9 +194,15 @@ export const addCustomer = asyncHandler(async (req, res) => {
       let { family_member_name, family_member_phone } = family_members[i];
 
       if (family_member_phone && family_member_phone.trim() !== "") {
+        const doc=await CustomerModel.findOne({
+          phone: family_member_phone.toLowerCase(),
+          isDeleted: false,
+        })
+        const _id = doc._id;
         let existedCustomer = await CustomerModel.findOne({
           phone: family_member_phone.toLowerCase(),
           isDeleted: false,
+          _id: { $ne: _id },
         });
         if (!existedCustomer) {
           await CustomerModel.create({
@@ -653,12 +659,13 @@ export const updateCustomer = asyncHandler(async (req, res) => {
       isDeleted: false,
     });
     const _id = doc._id;
+    
     let existedCustomer = await CustomerModel.findOne({
       phone: reference_phone.toLowerCase(),
       isDeleted: false,
       _id: { $ne: _id },
     });
-    if (!existedCustomer) {
+    if (!existedCustomer ) {
       await CustomerModel.create({
         full_name: reference_name,
         phone: reference_phone,
