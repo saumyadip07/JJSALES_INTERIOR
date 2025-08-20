@@ -492,6 +492,7 @@ export const getCustomerBySearch = asyncHandler(async (req, res) => {
         phone: 1,
         reference_name: 1,
         address: 1,
+        family_members: 1,
         isSameAddress: 1,
         openQuotation: 1,
       },
