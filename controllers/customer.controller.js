@@ -160,61 +160,51 @@ export const addCustomer = asyncHandler(async (req, res) => {
     );
   }
 
-  // ✅ Step 1: Check duplicate family phones within same request
-  const familyPhones = family_members.map((m) => m.family_member_phone.trim());
-  const uniquePhones = new Set(familyPhones);
-  if (uniquePhones.size !== familyPhones.length) {
+  // Assume 'family_members' and 'id' (for created_by) are available
+
+  // Step 1: Sanitize input and check for duplicates within the request itself. This part remains the same.
+  const familyPhones = family_members
+    .map((m) => m.family_member_phone?.trim())
+    .filter(Boolean); // Filter out any empty or null phone numbers
+
+  const uniquePhonesInRequest = new Set(familyPhones);
+  if (uniquePhonesInRequest.size !== familyPhones.length) {
     res.status(400);
-    throw new Error("Duplicate family member phone numbers in request");
+    throw new Error(
+      "Duplicate family member phone numbers found in the request."
+    );
   }
 
-  // ✅ Step 2: Check if any family phone already exists in DB
-  for (let i = 0; i < family_members.length; i++) {
-    const { family_member_name, family_member_phone } = family_members[i];
+  // Step 2: Perform a SINGLE database query to find which of these phones already exist.
+  const existingCustomers = await CustomerModel.find({
+    phone: { $in: familyPhones },
+    isDeleted: false,
+  }).select("phone");
 
-    if (family_member_phone && family_member_phone.trim() !== "") {
-  
-      const existedCustomer = await CustomerModel.findOne({
-        phone: family_member_phone.trim(),
-        isDeleted: false,
-     
-      });
-      if (existedCustomer) {
-        res.status(400);
-        throw new Error(
-          `Family member with phone ${family_member_phone} already exists as a customer`
-        );
+  // ✅ Step 3: Identify which family members are NEW by filtering out the existing ones. (THE KEY CHANGE)
+  const existingPhones = new Set(existingCustomers.map((c) => c.phone));
+
+  const newFamilyMembersToCreate = family_members
+    .filter((member) => !existingPhones.has(member.family_member_phone.trim()))
+    .map((member) => ({
+      full_name: member.family_member_name,
+      phone: member.family_member_phone.trim(),
+      type: ["Customer"],
+      created_by: id,
+      // Add any other required fields for a new customer
+    }));
+
+  // Step 4: If there are any truly new members, create them in one efficient bulk operation.
+  if (newFamilyMembersToCreate.length > 0) {
+    if (newFamilyMembersToCreate.map((m) => {
+      if(!m.type.includes("Customer")){
+        m.type.push("Customer")
       }
-    }
-  }
+    }))
+    await CustomerModel.insertMany(newFamilyMembersToCreate);
+  } // Update existing interior designers and references to have "Customer" type
 
-  // add family member as a customer if they not register as a customer
-  if (family_members) {
-    for (let i = 0; i < family_members.length; i++) {
-      let { family_member_name, family_member_phone } = family_members[i];
-
-      if (family_member_phone && family_member_phone.trim() !== "") {
-        const doc=await CustomerModel.findOne({
-          phone: family_member_phone.toLowerCase(),
-          isDeleted: false,
-        })
-        const _id = doc._id;
-        let existedCustomer = await CustomerModel.findOne({
-          phone: family_member_phone.toLowerCase(),
-          isDeleted: false,
-          _id: { $ne: _id },
-        });
-        if (!existedCustomer) {
-          await CustomerModel.create({
-            full_name: family_member_name,
-
-            phone: family_member_phone,
-            created_by: id,
-          });
-        }
-      }
-    }
-  }
+ 
 
   //add reference as a customer
   if (reference_name && reference_phone) {
@@ -226,6 +216,7 @@ export const addCustomer = asyncHandler(async (req, res) => {
       await CustomerModel.create({
         full_name: reference_name,
         phone: reference_phone,
+        type: ["Customer"],
         created_by: id,
       });
     }
@@ -237,11 +228,23 @@ export const addCustomer = asyncHandler(async (req, res) => {
       phone: interior_designer_phone.toLowerCase(),
       isDeleted: false,
     });
+    if (existedCustomer) {
+      // Ensure 'type' is always an array
+      if (!Array.isArray(existedCustomer.type)) {
+        existedCustomer.type = [existedCustomer.type].filter(Boolean);
+      }
+
+      // Add "Interior Designer" role if missing
+      if (!existedCustomer.type.includes("Interior Designer")) {
+        existedCustomer.type.push("Interior Designer");
+        await existedCustomer.save();
+      }
+    }
     if (!existedCustomer) {
       await CustomerModel.create({
         full_name: interior_designer_name,
         phone: interior_designer_phone,
-        type: "Interior Designer",
+        type: ["Interior Designer"],
         created_by: id,
       });
     }
@@ -272,6 +275,7 @@ export const addCustomer = asyncHandler(async (req, res) => {
     address,
     isSameAddress,
     age: age || null,
+    type: ["Customer"],
     reference_name: reference_name?.trim() || null,
     reference_phone: reference_phone || null,
     alternate_phone: alternate_phone || null,
@@ -304,7 +308,6 @@ export const addCustomer = asyncHandler(async (req, res) => {
  * @access  Private
  */
 
-
 export const getAllCustomers = asyncHandler(async (req, res) => {
   const {
     page,
@@ -325,7 +328,7 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
     ];
   }
 
-  if (type ) {
+  if (type) {
     query.type = type;
   }
 
@@ -380,7 +383,7 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
     },
     //  This is the corrected, stricter filter.
     // It only applies when `isOpen` is present and will exclude customers with 0 quotations.
-    ...(isOpen 
+    ...(isOpen
       ? [
           {
             $match: {
@@ -593,107 +596,200 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     );
   }
 
-  // ✅ Step 1: Check duplicate family phones within same request
-  const familyPhones = family_members.map((m) => m.family_member_phone.trim());
-  const uniquePhones = new Set(familyPhones);
-  if (uniquePhones.size !== familyPhones.length) {
+  // Step 1: Sanitize input and check for duplicates within the request payload.
+  const familyPhones = family_members
+    .map((m) => m.family_member_phone?.trim())
+    .filter(Boolean); // This removes any empty or null phone numbers
+
+  const uniquePhonesInRequest = new Set(familyPhones);
+  if (uniquePhonesInRequest.size !== family_members.length) {
     res.status(400);
-    throw new Error("Duplicate family member phone numbers in request");
+    throw new Error(
+      "Duplicate family member phone numbers found in the request."
+    );
   }
 
-  // ✅ Step 2: Check if any family phone already exists in DB
-  for (let i = 0; i < family_members.length; i++) {
-    const { family_member_name, family_member_phone } = family_members[i];
-
-    if (family_member_phone && family_member_phone.trim() !== "") {
-
-      const doc = await CustomerModel.findOne({
-        phone: family_member_phone.trim(),
-        isDeleted: false,
-      });
-      const _id = doc._id;
-      const existedCustomer = await CustomerModel.findOne({
-        phone: family_member_phone.trim(),
-        isDeleted: false,
-        _id: { $ne: _id },
-      });
-      if (existedCustomer) {
-        res.status(400);
-        throw new Error(
-          `Family member with phone ${family_member_phone} already exists as a customer ggtgtgtgtg`
-        );
-      }
-    }
-  }
-
-  //add family member as a customer
-  for (let i = 0; i < family_members.length; i++) {
-    const { family_member_name, family_member_phone } = family_members[i];
-
-    if (family_member_phone && family_member_phone.trim() !== "") {
-      const doc = await CustomerModel.findOne({
-        phone: family_member_phone.trim(),
-        isDeleted: false,
-      });
-      const _id = doc._id;
-
-      let existedCustomer = await CustomerModel.findOne({
-        phone: family_member_phone.toLowerCase(),
-        isDeleted: false,
-        _id: { $ne: _id },
-      });
-      if (!existedCustomer) {
-        await CustomerModel.create({
-          full_name: family_member_name,
-          phone: family_member_phone,
-          created_by: id,
-        });
-      }
-    }
-  }
-
-  //add reference as a customer
-  if (reference_name && reference_phone) {
-    const doc = await CustomerModel.findOne({
-      phone: reference_phone.toLowerCase(),
+  if (familyPhones.length > 0) {
+    // Step 2: Perform a SINGLE database query to find which of these phones already exist.
+    const existingCustomers = await CustomerModel.find({
+      phone: { $in: familyPhones },
       isDeleted: false,
-    });
-    const _id = doc._id;
-    
+    }).select("phone");
+
+    // Step 3: Identify which family members are TRULY NEW by filtering out the existing ones.
+    const existingPhones = new Set(existingCustomers.map((c) => c.phone));
+
+    const newFamilyMembersToCreate = family_members
+      .filter((member) => {
+        const trimmedPhone = member.family_member_phone?.trim();
+        // Keep the member only if their phone is not in the existing set
+        return trimmedPhone && !existingPhones.has(trimmedPhone);
+      })
+      .map((member) => ({
+        full_name: member.family_member_name,
+        phone: member.family_member_phone.trim(),
+        type: ["Customer"],
+        created_by: id,
+        // Add any other required fields for a new customer
+      }));
+
+    // Step 4: If there are any new members, create them in one efficient bulk operation.
+    if (newFamilyMembersToCreate.length > 0) {
+      if (
+        newFamilyMembersToCreate.map((m) => {
+          if (!m.type.includes("Customer")) {
+            m.type.push("Customer");
+          }
+        })
+      )
+        await CustomerModel.insertMany(newFamilyMembersToCreate);
+      console.log(
+        `Created ${newFamilyMembersToCreate.length} new family member(s).`
+      );
+    } else {
+      console.log("No new family members to create.");
+    }
+  }
+  //add reference as a customer
+  // if (reference_name && reference_phone) {
+  //   const doc = await CustomerModel.findOne({
+  //     phone: reference_phone.toLowerCase(),
+  //     isDeleted: false,
+  //   });
+  //   const _id = doc._id;
+
+  //   let existedCustomer = await CustomerModel.findOne({
+  //     phone: reference_phone.toLowerCase(),
+  //     isDeleted: false,
+  //     _id: { $ne: _id },
+  //   });
+  //   if (!existedCustomer ) {
+  //     await CustomerModel.create({
+  //       full_name: reference_name,
+  //       phone: reference_phone,
+  //       created_by: id,
+  //     });
+  //   }
+  // }
+
+  if (
+    reference_name &&
+    reference_phone &&
+    reference_phone.trim() !== customer.reference_phone
+  ) {
     let existedCustomer = await CustomerModel.findOne({
       phone: reference_phone.toLowerCase(),
       isDeleted: false,
-      _id: { $ne: _id },
     });
-    if (!existedCustomer ) {
+    if(existedCustomer){
+      if(!existedCustomer.type.includes("Customer")){
+        existedCustomer.type.push("Customer");
+        await existedCustomer.save();
+      }
+    }
+    if (!existedCustomer) {
       await CustomerModel.create({
         full_name: reference_name,
         phone: reference_phone,
+        type: ["Customer"],
         created_by: id,
       });
     }
   }
 
-  //add interior designer as a customer
-  if (interior_designer_name && interior_designer_phone) {
-    const doc = await CustomerModel.findOne({
-      phone: interior_designer_phone.toLowerCase(),
-      isDeleted: false,
-    });
-    const _id = doc._id;
+  // // ===== Handle Interior Designer =====
+  // let updatedTypes = Array.isArray(customer.type)
+  //   ? [...customer.type]
+  //   : ["Customer"];
+
+  // // Always make sure "Customer" is there
+  // if (!updatedTypes.includes("Customer")) {
+  //   updatedTypes.push("Customer");
+  // }
+  // if (
+  //   interior_designer_name &&
+  //   interior_designer_phone &&
+  //   interior_designer_phone.trim() !== customer.interior_designer_phone
+  // ) {
+  //   let existedCustomer = await CustomerModel.findOne({
+  //     phone: interior_designer_phone.toLowerCase(),
+  //     isDeleted: false,
+  //   });
+
+  //   console.log("Existing customer", existedCustomer);
+  //   if (existedCustomer) {
+  //     // Ensure 'type' is always an array
+  //     if (!Array.isArray(existedCustomer.type)) {
+  //       existedCustomer.type = [existedCustomer.type].filter(Boolean);
+  //     }
+
+  //     // Add "Interior Designer" role if missing
+  //     console.log("existedCustomer.type", existedCustomer.type);
+  //     if (!existedCustomer.type.includes("Interior Designer")) {
+  //       existedCustomer.type.push("Interior Designer");
+  //       await existedCustomer.save();
+  //       console.log("existedCustomer after save", existedCustomer);
+  //     }
+  //   }
+  //   if (!existedCustomer) {
+  //     await CustomerModel.create({
+  //       full_name: interior_designer_name,
+  //       phone: interior_designer_phone,
+  //       type: ["Interior Designer"],
+  //       created_by: id,
+  //     });
+  //   }
+  // }
+
+  let updatedTypes;
+
+  console.log("interior_designer_phone", interior_designer_phone);
+  console.log(
+    "customer.interior_designer_phone",
+    customer.interior_designer_phone
+  );
+  if (
+    interior_designer_name &&
+    interior_designer_phone
+    &&interior_designer_phone.trim() !== customer.interior_designer_phone
+
+  ) {
+    // updatedTypes = Array.isArray(customer.type)
+    //   ? [...customer.type]
+    //   : ["Customer"];
+    // console.log("updatedTypes", updatedTypes);
+
+    // if (!updatedTypes.includes("Interior Designer")) {
+    //   updatedTypes.push("Interior Designer");
+    // }
+
     let existedCustomer = await CustomerModel.findOne({
-      phone: interior_designer_phone.toLowerCase(),
+      phone: interior_designer_phone.trim(),
       isDeleted: false,
-      _id: { $ne: _id },
     });
-    if (!existedCustomer) {
+
+    if (existedCustomer) {
+      if (!Array.isArray(existedCustomer.type)) {
+        existedCustomer.type = [existedCustomer.type].filter(Boolean);
+      }
+      if (!existedCustomer.type.includes("Interior Designer")) {
+        existedCustomer.type.push("Interior Designer");
+        await existedCustomer.save();
+      }
+    } else {
       await CustomerModel.create({
-        full_name: interior_designer_name,
-        phone: interior_designer_phone,
-        type: "Interior Designer",
+        full_name: interior_designer_name.trim(),
+        phone: interior_designer_phone.trim(),
+        type: ["Interior Designer"],
         created_by: id,
       });
     }
+  } else {
+    // If no interior designer info is provided, remove the "Interior Designer" type
+    // if it exists, otherwise keep the existing types.
+    updatedTypes = Array.isArray(customer.type)
+      ? customer.type.filter((type) => type !== "Interior Designer")
+      : ["Customer"];
   }
 
   // ===== Ensure address is an array of valid objects =====
@@ -715,7 +811,7 @@ export const updateCustomer = asyncHandler(async (req, res) => {
       full_name: full_name?.trim(),
       email: email?.trim().toLowerCase() || null,
       phone: phone?.trim() || null,
-
+      type: updatedTypes,
       address,
       isSameAddress,
       age: age || null,

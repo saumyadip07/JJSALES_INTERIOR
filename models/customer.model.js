@@ -99,10 +99,13 @@ const customerSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    type: {
-      type: String,
-      default: "Customer",
-    },
+    type: [
+      {
+        type: String,
+        default: "Customer",
+      },
+    ],
+    
 
     resetPasswordToken: {
       type: String,
@@ -117,6 +120,14 @@ const customerSchema = new mongoose.Schema(
     versionKey: false,
   }
 );
+
+// ✅ Ensure default ["Customer"] if empty
+customerSchema.pre("save", function (next) {
+  if (!this.type || this.type.length === 0) {
+    this.type = ["Customer"];
+  }
+  next();
+})
 customerSchema.methods.getResetPasswordToken = function () {
   const resetToken = crypto.randomBytes(20).toString("hex");
 
