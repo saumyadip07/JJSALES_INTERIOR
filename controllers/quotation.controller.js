@@ -362,6 +362,11 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
     {
       $addFields: {
         total_amount: 0,
+        lastNumber: {
+          $toInt: {
+            $arrayElemAt: [{ $split: ["$quotationId", "-"] }, -1],
+          },
+        },
       },
     },
 
@@ -402,7 +407,7 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
       },
     },
 
-    { $sort: { createdAt: -1 } },
+    { $sort: { lastNumber: 1 } },
     { $skip: skip },
     { $limit: pageLimit },
   ]);
