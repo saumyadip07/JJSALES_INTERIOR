@@ -402,6 +402,7 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
       },
     },
 
+    { $sort: { createdAt: -1 } },
     { $skip: skip },
     { $limit: pageLimit },
   ]);
