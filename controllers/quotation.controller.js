@@ -264,7 +264,7 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
     endDate,
     minAmount,
     maxAmount,
-    isOpen 
+    isOpen,
   } = req.query;
   const query = { isDeleted: false };
 
@@ -369,14 +369,13 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
         },
       },
     },
-    { $sort: { lastNumber: 1 } },
-
     // Ensure only valid k/v pairs are sent to $arrayToObject
     {
       $project: {
         _id: 0,
         quotationId: "$_id.quotationId",
         full_name: "$_id.full_name",
+        date: "$_id.createdAt",
         createdAt: {
           $dateToString: { format: "%Y-%m-%d", date: "$_id.createdAt" },
         },
@@ -407,12 +406,13 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
         total_amount: 1,
       },
     },
+    { $sort: { date: -1 } },
 
     { $skip: skip },
     { $limit: pageLimit },
   ]);
 
-  console.log("quotations", quotations);
+  // console.log("quotations", quotations);
   res.status(200).json({
     success: true,
     message: "Quotations fetched successfully",
@@ -559,7 +559,6 @@ export const createQuotation = asyncHandler(async (req, res) => {
         res.status(400);
         throw new Error("Failed to add contact person as a customer");
       }
-     
     }
   }
 
@@ -960,8 +959,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     throw new Error("Missing required field: customer_id in request body.");
   }
 
-  if(contact_person_name && contact_phone){
-    
+  if (contact_person_name && contact_phone) {
     const customer = await CustomerModel.findOne({
       full_name: contact_person_name,
       phone: contact_phone,
@@ -971,10 +969,9 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       const newCustomer = await CustomerModel.create({
         full_name: contact_person_name,
         phone: contact_phone,
-      })
+      });
     }
   }
-
 
   const quotation = await QuotationModel.findOne({
     _id: quotation_id,
