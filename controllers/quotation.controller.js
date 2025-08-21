@@ -1147,9 +1147,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     category_data_item_id,
   } = req.body;
 
-  // console.log(`--- START updateQuotation Controller ---`);
-  // console.log(`Quotation ID from params: ${quotation_id}`);
-  // console.log("Incoming Request Body:", req.body); // Check if category_data is already an object or string
+
 
   if (!quotation_id) {
     res.status(400);
@@ -1311,8 +1309,10 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       }
       // console.log(
       //   "Parsed category_data for room/category item updates:",
-      //   parsedCategoryData
+      //   parsedCategoryData,"request body", req.body
       // );
+      // parsedCategoryData.rate = 0;
+      // console.log("after modify parsedCategoryData", parsedCategoryData);
     } catch (e) {
       res.status(400);
       throw new Error(
@@ -1332,6 +1332,22 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     // Add category_id and category_type to the parsed data for the subdocument before applying
     parsedCategoryData.category_id = category_id;
     parsedCategoryData.category_type = category_type;
+
+
+
+    // if category is mattress , its calcutation is below
+    // if(parsedCategoryData.category_type === "Mattress"){
+    //   let backend_total_amount = 0;
+    //   let  backend_fabric_rate = 0;
+    //   let fabric_total_rate = 0;
+    //   parsedCategoryData.fabrics.forEach((fabric) => {
+    //       fabric.total_rate = fabric.rate*fabric.quantity;
+    //   })
+      
+    //   parsedCategoryData.fabrics.forEach((fabric) => {
+    //     backend_total_amount += fabric.total_rate;
+    //   })
+    // }
 
     // Determine the correct discriminator schema for the category type
     // This is crucial for Mongoose to understand the structure of the subdocument

@@ -10,7 +10,7 @@ export const otherBlindsSchema = new mongoose.Schema(
     },
     style: {
       type: mongoose.Schema.Types.ObjectId, // Example: "Plain Fold", "Roller", etc.
-      ref:"Type",
+      ref: "Type",
     },
     width: {
       type: Number,
@@ -44,6 +44,8 @@ export const otherBlindsSchema = new mongoose.Schema(
           type: Number,
           default: 1,
         },
+        rate: { type: Number },
+        total_rate: { type: Number },
         photo: {
           type: String, // Store Cloudinary URL or any storage URL
         },
@@ -56,9 +58,7 @@ export const otherBlindsSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    rate: {
-      type: Number,
-    },
+ 
     delivery_charges: {
       type: Number,
     },

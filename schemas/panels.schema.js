@@ -49,6 +49,9 @@ export const panelsSchema = new mongoose.Schema(
         code: {
           type: String,
         },
+        rate: {
+          type: Number,
+        },
         photo: {
           type: String,
         },
@@ -61,9 +64,7 @@ export const panelsSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    rate: {
-      type: Number,
-    },
+
     delivery_charges: {
       type: Number,
     },

@@ -73,6 +73,8 @@ export const romanBlindsSchema = new mongoose.Schema(
           type: Number,
           default: 1,
         },
+        rate: { type: Number },
+        total_rate: { type: Number },
         photo: {
           type: String,
         },
@@ -100,9 +102,7 @@ export const romanBlindsSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    rate: {
-      type: Number,
-    },
+
     delivery_charges: {
       type: Number,
     },

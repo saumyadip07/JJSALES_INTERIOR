@@ -44,6 +44,8 @@ export const sofaSchema = new mongoose.Schema(
           type: Number,
           default: 1,
         },
+        rate: { type: Number },
+        total_rate: { type: Number },
       },
     ],
     misc_items: [
@@ -60,9 +62,7 @@ export const sofaSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    rate: {
-      type: Number,
-    },
+  
     rate_per_seater: {
       type: Number,
     },

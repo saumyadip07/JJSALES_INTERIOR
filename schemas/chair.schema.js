@@ -50,15 +50,19 @@ export const chairSchema = new mongoose.Schema(
           type: Number,
           default: 1,
         },
+        rate: {
+          type: Number,
+        },
+        total_rate: {
+          type: Number,
+        },
       },
     ],
     include_gst: {
       type: Boolean,
       default: false,
     },
-    rate: {
-      type: Number,
-    },
+
     delivery_charges: {
       type: Number,
     },
