@@ -18,7 +18,6 @@ dayjs.extend(timezone);
 import filesModel from "../models/file.model.js";
 import { generateQuotationId } from "../helper/randomNumberGenerator.js";
 
-
 /*
 @desc delete each object of category_data or delete the room
 @route delete /quotation/delete/:quotationid
@@ -427,7 +426,6 @@ export const deleteQuotation = asyncHandler(async (req, res) => {
 //   });
 // });
 
-
 export const getAllQuotations = asyncHandler(async (req, res) => {
   const { name, page, limit, startDate, endDate, isOpen } = req.query;
 
@@ -725,7 +723,7 @@ export const createQuotation = asyncHandler(async (req, res) => {
   );
 
   //if reference person is not register as a customer add it as a customer
-  if(reference_name  && reference_phone){
+  if (reference_name && reference_phone) {
     const existedCustomer = await CustomerModel.findOne({
       phone: reference_phone.trim(),
       isDeleted: false,
@@ -1147,8 +1145,6 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     category_data_item_id,
   } = req.body;
 
-
-
   if (!quotation_id) {
     res.status(400);
     throw new Error("Missing quotation ID in parameters.");
@@ -1158,7 +1154,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     throw new Error("Missing required field: customer_id in request body.");
   }
 
-  if(reference_name && reference_phone) {
+  if (reference_name && reference_phone) {
     const customer = await CustomerModel.findOne({
       full_name: reference_name,
       phone: reference_phone,
@@ -1196,8 +1192,10 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     throw new Error("Quotation not found.");
   }
 
-  if (reference_name !== undefined) quotation.set("reference_name", reference_name);
-  if(reference_phone !== undefined) quotation.set("reference_phone", reference_phone);
+  if (reference_name !== undefined)
+    quotation.set("reference_name", reference_name);
+  if (reference_phone !== undefined)
+    quotation.set("reference_phone", reference_phone);
   if (delivery_date !== undefined)
     quotation.set("delivery_date", delivery_date);
   if (delivery_address !== undefined)
@@ -1251,7 +1249,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       success: true,
       message: "New room added successfully to quotation.",
       quotation_id: quotation?._id,
-      room_id: addedRoom?._id, // 
+      room_id: addedRoom?._id, //
       room_name: addedRoom?.room_name,
     });
   }
@@ -1333,22 +1331,47 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     parsedCategoryData.category_id = category_id;
     parsedCategoryData.category_type = category_type;
 
-
-
     // if category is mattress , its calcutation is below
-    // if(parsedCategoryData.category_type === "Mattress"){
-    //   let backend_total_amount = 0;
-    //   let  backend_fabric_rate = 0;
-    //   let fabric_total_rate = 0;
-    //   parsedCategoryData.fabrics.forEach((fabric) => {
-    //       fabric.total_rate = fabric.rate*fabric.quantity;
-    //   })
-      
-    //   parsedCategoryData.fabrics.forEach((fabric) => {
-    //     backend_total_amount += fabric.total_rate;
-    //   })
-    // }
+    if (parsedCategoryData.category_type === "Mattress") {
+      let backend_total_amount = 0;
+      let backend_final_total_amount = 0;
+      let backend_total_rate = 0;
+      parsedCategoryData.fabrics.forEach((fabric) => {
+        backend_total_rate = fabric.rate * fabric.quantity;
+        if (fabric.total_rate !== backend_total_rate) {
+          throw new Error(
+            "fabrics total rate is not equal to backend total rate"
+          );
+        }
+      });
 
+      parsedCategoryData.fabrics.forEach((fabric) => {
+        backend_total_amount += fabric.total_rate;
+      });
+
+      if (parsedCategoryData.discount_type === "Flat") {
+        backend_final_total_amount =
+          backend_total_amount -
+          parsedCategoryData.discount_on_product +
+          parsedCategoryData.delivery_charges;
+
+        if (parsedCategoryData.total_amount !== backend_final_total_amount) {
+          throw new Error("total amount is not equal to backend total amount");
+        }
+      } else if (parsedCategoryData.discount_type === "Percentage") {
+        backend_final_total_amount =
+          backend_total_amount -
+          backend_total_amount *
+            (parsedCategoryData.discount_on_product / 100) +
+          parsedCategoryData.delivery_charges;
+
+        if (parsedCategoryData.total_amount !== backend_final_total_amount) {
+          throw new Error("total amount is not equal to backend total amount");
+        }
+      }
+    }
+
+    console.log("parsedCategoryData", parsedCategoryData);
     // Determine the correct discriminator schema for the category type
     // This is crucial for Mongoose to understand the structure of the subdocument
     const categoryDataPath = QuotationModel.schema
