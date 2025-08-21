@@ -744,25 +744,14 @@ export const updateCustomer = asyncHandler(async (req, res) => {
 
   let updatedTypes;
 
-  console.log("interior_designer_phone", interior_designer_phone);
-  console.log(
-    "customer.interior_designer_phone",
-    customer.interior_designer_phone
-  );
+ 
   if (
     interior_designer_name &&
     interior_designer_phone
     &&interior_designer_phone.trim() !== customer.interior_designer_phone
 
   ) {
-    // updatedTypes = Array.isArray(customer.type)
-    //   ? [...customer.type]
-    //   : ["Customer"];
-    // console.log("updatedTypes", updatedTypes);
-
-    // if (!updatedTypes.includes("Interior Designer")) {
-    //   updatedTypes.push("Interior Designer");
-    // }
+  
 
     let existedCustomer = await CustomerModel.findOne({
       phone: interior_designer_phone.trim(),
