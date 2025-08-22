@@ -54,6 +54,9 @@ export const romanBlindsSchema = new mongoose.Schema(
     channel_cost: {
       type: Number,
     },
+    sqft: {
+      type: Number,
+    },
 
     notes: {
       type: String,
@@ -103,6 +106,12 @@ export const romanBlindsSchema = new mongoose.Schema(
       default: false,
     },
 
+    labour_rate: {
+      type: Number,
+    },
+    labour_cost: {
+      type: Number,
+    },
     delivery_charges: {
       type: Number,
     },

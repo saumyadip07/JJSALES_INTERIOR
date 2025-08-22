@@ -1331,6 +1331,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     parsedCategoryData.category_id = category_id;
     parsedCategoryData.category_type = category_type;
 
+    // ------------------------------calculations -------------------------------------------------------------------
     // if category is mattress , its calcutation is below
     if (parsedCategoryData.category_type === "Mattress") {
       let backend_total_amount = 0;
@@ -1370,6 +1371,248 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         }
       }
     }
+
+    // calculation for roman_blinds
+
+    if (parsedCategoryData.category_type === "Roman Blinds") {
+      let backend_total_amount = 0;
+      let backend_final_total_amount = 0;
+      let backend_total_rate = 0;
+      parsedCategoryData.fabrics.forEach((fabric) => {
+        backend_total_rate = fabric.rate * fabric.quantity;
+        if (fabric.total_rate !== backend_total_rate) {
+          throw new Error(
+            "fabrics total rate is not equal to backend total rate"
+          );
+        }
+      });
+
+      parsedCategoryData.fabrics.forEach((fabric) => {
+        backend_total_amount += fabric.total_rate;
+      });
+
+      if (parsedCategoryData.discount_type === "Flat") {
+        backend_final_total_amount =
+          backend_total_amount -
+          parsedCategoryData.discount_on_product +
+          parsedCategoryData.delivery_charges;
+
+        if (parsedCategoryData.total_amount !== backend_final_total_amount) {
+          throw new Error("total amount is not equal to backend total amount");
+        }
+      } else if (parsedCategoryData.discount_type === "Percentage") {
+        backend_final_total_amount =
+          backend_total_amount -
+          backend_total_amount *
+            (parsedCategoryData.discount_on_product / 100) +
+          parsedCategoryData.delivery_charges;
+
+        if (parsedCategoryData.total_amount !== backend_final_total_amount) {
+          throw new Error("total amount is not equal to backend total amount");
+        }
+      }
+    }
+
+    // calculation for other_blinds
+    if (parsedCategoryData.category_type === "Other Blinds") {
+      let backend_total_amount = 0;
+      let backend_final_total_amount = 0;
+      let backend_total_rate = 0;
+      parsedCategoryData.fabrics.forEach((fabric) => {
+        backend_total_rate = fabric.rate * fabric.quantity;
+        if (fabric.total_rate !== backend_total_rate) {
+          throw new Error(
+            "fabrics total rate is not equal to backend total rate"
+          );
+        }
+      });
+
+      parsedCategoryData.fabrics.forEach((fabric) => {
+        backend_total_amount += fabric.total_rate;
+      });
+
+      if (parsedCategoryData.discount_type === "Flat") {
+        backend_final_total_amount =
+          backend_total_amount -
+          parsedCategoryData.discount_on_product +
+          parsedCategoryData.delivery_charges;
+
+        if (parsedCategoryData.total_amount !== backend_final_total_amount) {
+          throw new Error("total amount is not equal to backend total amount");
+        }
+      } else if (parsedCategoryData.discount_type === "Percentage") {
+        backend_final_total_amount =
+          backend_total_amount -
+          backend_total_amount *
+            (parsedCategoryData.discount_on_product / 100) +
+          parsedCategoryData.delivery_charges;
+
+        if (parsedCategoryData.total_amount !== backend_final_total_amount) {
+          throw new Error("total amount is not equal to backend total amount");
+        }
+      }
+    }
+
+    // calculation for curtains
+
+    if (parsedCategoryData.category_type === "Curtains") {
+      let backend_total_amount = 0;
+      let backend_final_total_amount = 0;
+      let backend_total_rate = 0;
+      parsedCategoryData.fabrics.forEach((fabric) => {
+        backend_total_rate = fabric.rate * fabric.quantity;
+        if (fabric.total_rate !== backend_total_rate) {
+          throw new Error(
+            "fabrics total rate is not equal to backend total rate"
+          );
+        }
+      });
+
+      parsedCategoryData.fabrics.forEach((fabric) => {
+        backend_total_amount += fabric.total_rate;
+      });
+
+      if (parsedCategoryData.discount_type === "Flat") {
+        backend_final_total_amount =
+          backend_total_amount -
+          parsedCategoryData.discount_on_product +
+          parsedCategoryData.delivery_charges;
+
+        if (parsedCategoryData.total_amount !== backend_final_total_amount) {
+          throw new Error("total amount is not equal to backend total amount");
+        }
+      } else if (parsedCategoryData.discount_type === "Percentage") {
+        backend_final_total_amount =
+          backend_total_amount -
+          backend_total_amount *
+            (parsedCategoryData.discount_on_product / 100) +
+          parsedCategoryData.delivery_charges;
+
+        if (parsedCategoryData.total_amount !== backend_final_total_amount) {
+          throw new Error("total amount is not equal to backend total amount");
+        }
+      }
+    }
+
+    // calculations for sofa
+    if (parsedCategoryData.category_type === "Sofa") {
+      let backend_total_amount = 0;
+      let backend_final_total_amount = 0;
+      let backend_total_rate = 0;
+      parsedCategoryData.fabrics.forEach((fabric) => {
+        backend_total_rate = fabric.rate * fabric.quantity;
+        if (fabric.total_rate !== backend_total_rate) {
+          throw new Error(
+            "fabrics total rate is not equal to backend total rate"
+          );
+        }
+      });
+
+      parsedCategoryData.fabrics.forEach((fabric) => {
+        backend_total_amount += fabric.total_rate;
+      });
+
+      if (parsedCategoryData.discount_type === "Flat") {
+        backend_final_total_amount =
+          backend_total_amount -
+          parsedCategoryData.discount_on_product +
+          parsedCategoryData.delivery_charges;
+
+        if (parsedCategoryData.total_amount !== backend_final_total_amount) {
+          throw new Error("total amount is not equal to backend total amount");
+        }
+      } else if (parsedCategoryData.discount_type === "Percentage") {
+        backend_final_total_amount =
+          backend_total_amount -
+          backend_total_amount *
+            (parsedCategoryData.discount_on_product / 100) +
+          parsedCategoryData.delivery_charges;
+
+        if (parsedCategoryData.total_amount !== backend_final_total_amount) {
+          throw new Error("total amount is not equal to backend total amount");
+        }
+      }
+    }
+
+    //calculations for Head Boards
+    if (parsedCategoryData.category_type === "Head Boards") {
+      let backend_total_amount = 0;
+      let backend_final_total_amount = 0;
+      let backend_total_rate = 0;
+      parsedCategoryData.fabrics.forEach((fabric) => {
+        backend_total_rate = fabric.rate * fabric.quantity;
+        if (fabric.total_rate !== backend_total_rate) {
+          throw new Error(
+            "fabrics total rate is not equal to backend total rate"
+          );
+        }
+      });
+
+      parsedCategoryData.fabrics.forEach((fabric) => {
+        backend_total_amount += fabric.total_rate;
+      });
+
+      if (parsedCategoryData.discount_type === "Flat") {
+        backend_final_total_amount =
+          backend_total_amount -
+          parsedCategoryData.discount_on_product +
+          parsedCategoryData.delivery_charges;
+
+        if (parsedCategoryData.total_amount !== backend_final_total_amount) {
+          throw new Error("total amount is not equal to backend total amount");
+        }
+      } else if (parsedCategoryData.discount_type === "Percentage") {
+        backend_final_total_amount =
+          backend_total_amount -
+          backend_total_amount *
+            (parsedCategoryData.discount_on_product / 100) +
+          parsedCategoryData.delivery_charges;
+
+        if (parsedCategoryData.total_amount !== backend_final_total_amount) {
+          throw new Error("total amount is not equal to backend total amount");
+        }
+      }
+    }
+
+    //calculations for chair
+     if (parsedCategoryData.category_type === "Chair") {
+       let backend_total_amount = 0;
+       let backend_final_total_amount = 0;
+       let backend_total_rate = 0;
+       parsedCategoryData.fabrics.forEach((fabric) => {
+         backend_total_rate = fabric.rate * fabric.quantity;
+         if (fabric.total_rate !== backend_total_rate) {
+           throw new Error(
+             "fabrics total rate is not equal to backend total rate"
+           );
+         }
+       });
+
+       parsedCategoryData.fabrics.forEach((fabric) => {
+         backend_total_amount += fabric.total_rate;
+       });
+
+       if (parsedCategoryData.discount_type === "Flat") {
+         backend_final_total_amount =
+           backend_total_amount -
+           parsedCategoryData.discount_on_product +
+           parsedCategoryData.delivery_charges;
+
+         if (parsedCategoryData.total_amount !== backend_final_total_amount) {
+           throw new Error("total amount is not equal to backend total amount");
+         }
+       } else if (parsedCategoryData.discount_type === "Percentage") {
+         backend_final_total_amount =
+           backend_total_amount -
+           backend_total_amount *
+             (parsedCategoryData.discount_on_product / 100) +
+           parsedCategoryData.delivery_charges;
+
+         if (parsedCategoryData.total_amount !== backend_final_total_amount) {
+           throw new Error("total amount is not equal to backend total amount");
+         }
+       }
+     }
 
     console.log("parsedCategoryData", parsedCategoryData);
     // Determine the correct discriminator schema for the category type
