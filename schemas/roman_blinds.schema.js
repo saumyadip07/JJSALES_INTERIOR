@@ -26,18 +26,7 @@ export const romanBlindsSchema = new mongoose.Schema(
       type: Number,
       default: 1,
     },
-    total_cloth: {
-      type: Number,
-    },
-    cloth_unit: {
-      type: String, // Example: Meter, Feet, etc.
-    },
-    total_astor: {
-      type: Number,
-    },
-    astor_unit: {
-      type: String,
-    },
+
     channel_len: {
       type: Number,
     },
@@ -45,12 +34,7 @@ export const romanBlindsSchema = new mongoose.Schema(
     channel_unit: {
       type: String,
     },
-    cloth_cost: {
-      type: Number,
-    },
-    astor_cost: {
-      type: Number,
-    },
+
     channel_cost: {
       type: Number,
     },
@@ -72,12 +56,33 @@ export const romanBlindsSchema = new mongoose.Schema(
         code: {
           type: String,
         },
+        width: {
+          type: Number,
+        },
         quantity: {
           type: Number,
           default: 1,
         },
         rate: { type: Number },
         total_rate: { type: Number },
+        total_cloth: {
+          type: Number,
+        },
+        cloth_unit: {
+          type: String, // Example: Meter, Feet, etc.
+        },
+        cloth_cost: {
+          type: Number,
+        },
+        total_astor: {
+          type: Number,
+        },
+        astor_unit: {
+          type: String,
+        },
+        astor_cost: {
+          type: Number,
+        },
         photo: {
           type: String,
         },

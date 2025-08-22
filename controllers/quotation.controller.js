@@ -1378,6 +1378,16 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       let backend_total_amount = 0;
       let backend_final_total_amount = 0;
       let backend_total_rate = 0;
+
+      let backend_sqft = (parsedCategoryData.height * parsedCategoryData.width)/144
+      if(backend_sqft !== parsedCategoryData.sqft){
+        throw new Error("sqft is not equal to backend sqft")
+      }
+
+      let backend_labour_cost = parsedCategoryData.labour_rate * parsedCategoryData.sqft;
+      if(backend_labour_cost !== parsedCategoryData.labour_cost){
+        throw new Error("labour_cost is not equal to backend labour_cost")
+      }
       parsedCategoryData.fabrics.forEach((fabric) => {
         backend_total_rate = fabric.rate * fabric.quantity;
         if (fabric.total_rate !== backend_total_rate) {
