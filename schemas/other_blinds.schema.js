@@ -26,7 +26,7 @@ export const otherBlindsSchema = new mongoose.Schema(
       type: Number,
       default: 1,
     },
-    total_sqft: {
+    sqft: {
       type: Number,
     },
     notes: {

@@ -1,5 +1,5 @@
 //Packages
-import mongoose, { mongo } from "mongoose";
+import mongoose from "mongoose";
 
 // Roman Blinds Fields
 export const romanBlindsSchema = new mongoose.Schema(
@@ -65,6 +65,12 @@ export const romanBlindsSchema = new mongoose.Schema(
         },
         rate: { type: Number },
         total_rate: { type: Number },
+        parts: {
+          type: Number,
+        },
+        cloth: {
+          type: Number,
+        },
         total_cloth: {
           type: Number,
         },

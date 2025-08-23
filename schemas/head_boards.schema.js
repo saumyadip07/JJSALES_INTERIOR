@@ -44,7 +44,7 @@ export const headBoardSchema = new mongoose.Schema(
         total_rate: { type: Number },
       },
     ],
-    miscellaneous: [
+    misc_items: [
       {
         name: { type: String },
         rate: { type: Number },
@@ -52,13 +52,17 @@ export const headBoardSchema = new mongoose.Schema(
           type: Number,
           default: 1,
         },
+
+        total_rate: {
+          type: Number,
+        },
       },
     ],
     include_gst: {
       type: Boolean,
       default: false,
     },
-   
+
     rate_per_sqft: {
       type: Number,
     },

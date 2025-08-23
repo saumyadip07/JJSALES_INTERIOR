@@ -53,6 +53,10 @@ export const flooringSchema = new mongoose.Schema(
           type: Number,
           default: 1,
         },
+     
+        total_rate: {
+          type: Number,
+        }
       },
     ],
     include_gst: {

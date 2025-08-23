@@ -17,6 +17,7 @@ dayjs.extend(utc);
 dayjs.extend(timezone);
 import filesModel from "../models/file.model.js";
 import { generateQuotationId } from "../helper/randomNumberGenerator.js";
+import { math_round } from "../helper/mathHelper.js";
 
 /*
 @desc delete each object of category_data or delete the room
@@ -1339,26 +1340,20 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       let backend_total_rate = 0;
       parsedCategoryData.fabrics.forEach((fabric) => {
         backend_total_rate = fabric.rate * fabric.quantity;
-        if (fabric.total_rate !== backend_total_rate) {
-          throw new Error(
-            "fabrics total rate is not equal to backend total rate"
-          );
-        }
+        fabric.total_rate = backend_total_rate;
+        backend_total_amount += backend_total_rate;
       });
 
-      parsedCategoryData.fabrics.forEach((fabric) => {
-        backend_total_amount += fabric.total_rate;
-      });
+    
 
       if (parsedCategoryData.discount_type === "Flat") {
         backend_final_total_amount =
-          backend_total_amount -
-          parsedCategoryData.discount_on_product +
+         ( backend_total_amount -
+          parsedCategoryData.discount_on_product) +
           parsedCategoryData.delivery_charges;
 
-        if (parsedCategoryData.total_amount !== backend_final_total_amount) {
-          throw new Error("total amount is not equal to backend total amount");
-        }
+        parsedCategoryData.total_amount = backend_final_total_amount;
+     
       } else if (parsedCategoryData.discount_type === "Percentage") {
         backend_final_total_amount =
           backend_total_amount -
@@ -1366,9 +1361,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
             (parsedCategoryData.discount_on_product / 100) +
           parsedCategoryData.delivery_charges;
 
-        if (parsedCategoryData.total_amount !== backend_final_total_amount) {
-          throw new Error("total amount is not equal to backend total amount");
-        }
+        parsedCategoryData.total_amount = backend_final_total_amount;
       }
     }
 
@@ -1379,47 +1372,65 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       let backend_final_total_amount = 0;
       let backend_total_rate = 0;
 
-      let backend_sqft = (parsedCategoryData.height * parsedCategoryData.width)/144
-      if(backend_sqft !== parsedCategoryData.sqft){
-        throw new Error("sqft is not equal to backend sqft")
-      }
+      let backend_sqft =
+        (parsedCategoryData.height * parsedCategoryData.width) / 144;
+      backend_sqft = backend_sqft * parsedCategoryData.quantity;
+      
+      parsedCategoryData.sqft = backend_sqft;
 
-      let backend_labour_cost = parsedCategoryData.labour_rate * parsedCategoryData.sqft;
-      if(backend_labour_cost !== parsedCategoryData.labour_cost){
-        throw new Error("labour_cost is not equal to backend labour_cost")
-      }
+      let backend_labour_cost = parsedCategoryData.labour_rate * backend_sqft;
+    
+      parsedCategoryData.labour_cost = backend_labour_cost;
+
+      let backend_parts = 0;
+      let backend_cloth = 0;
+      let backend_total_cloth = 0;
+
+      parsedCategoryData.fabrics.forEach((fabric) => {
+        let rawValue = parsedCategoryData.width / (fabric.width - 6);
+
+        backend_parts = (Math.floor(rawValue * 10) + 1) / 10; // upper round off
+
+       fabric.parts = backend_parts;
+
+        
+        rawValue = (parsedCategoryData.height + 12) / 39.5;
+        backend_cloth = (Math.floor(rawValue * 10) + 1) / 10; // upper round off
+
+        fabric.cloth = backend_cloth;
+
+        backend_total_cloth = backend_cloth * backend_parts;
+
+        fabric.total_cloth = backend_total_cloth;
+
+    
+      });
+
       parsedCategoryData.fabrics.forEach((fabric) => {
         backend_total_rate = fabric.rate * fabric.quantity;
-        if (fabric.total_rate !== backend_total_rate) {
-          throw new Error(
-            "fabrics total rate is not equal to backend total rate"
-          );
-        }
+        fabric.total_rate = backend_total_rate;
+        backend_total_amount += backend_total_rate;
       });
 
-      parsedCategoryData.fabrics.forEach((fabric) => {
-        backend_total_amount += fabric.total_rate;
-      });
+
 
       if (parsedCategoryData.discount_type === "Flat") {
         backend_final_total_amount =
           backend_total_amount -
           parsedCategoryData.discount_on_product +
-          parsedCategoryData.delivery_charges;
+          parsedCategoryData.delivery_charges +
+          parsedCategoryData.installation_charges +
+          backend_labour_cost;
 
-        if (parsedCategoryData.total_amount !== backend_final_total_amount) {
-          throw new Error("total amount is not equal to backend total amount");
-        }
+        parsedCategoryData.total_amount = backend_final_total_amount;
       } else if (parsedCategoryData.discount_type === "Percentage") {
         backend_final_total_amount =
-          backend_total_amount -
-          backend_total_amount *
-            (parsedCategoryData.discount_on_product / 100) +
-          parsedCategoryData.delivery_charges;
+          (backend_total_amount -  backend_total_amount * (parsedCategoryData.discount_on_product / 100)) +
+          parsedCategoryData.delivery_charges +
+          parsedCategoryData.installation_charges+
+          backend_labour_cost;
 
-        if (parsedCategoryData.total_amount !== backend_final_total_amount) {
-          throw new Error("total amount is not equal to backend total amount");
-        }
+        parsedCategoryData.total_amount = backend_final_total_amount;
       }
     }
 
@@ -1428,9 +1439,18 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       let backend_total_amount = 0;
       let backend_final_total_amount = 0;
       let backend_total_rate = 0;
+
+      let backend_sqft =
+        (parsedCategoryData.height * parsedCategoryData.width) / 144;
+      if (
+        math_round(backend_sqft) !== math_round(parsedCategoryData.total_sqft)
+      ) {
+        throw new Error("sqft is not equal to backend sqft");
+      }
+
       parsedCategoryData.fabrics.forEach((fabric) => {
         backend_total_rate = fabric.rate * fabric.quantity;
-        if (fabric.total_rate !== backend_total_rate) {
+        if (math_round(fabric.total_rate) !== math_round(backend_total_rate)) {
           throw new Error(
             "fabrics total rate is not equal to backend total rate"
           );
@@ -1445,9 +1465,13 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         backend_final_total_amount =
           backend_total_amount -
           parsedCategoryData.discount_on_product +
-          parsedCategoryData.delivery_charges;
+          parsedCategoryData.delivery_charges +
+          parsedCategoryData.installation_charges;
 
-        if (parsedCategoryData.total_amount !== backend_final_total_amount) {
+        if (
+          math_round(parsedCategoryData.total_amount) !==
+          math_round(backend_final_total_amount)
+        ) {
           throw new Error("total amount is not equal to backend total amount");
         }
       } else if (parsedCategoryData.discount_type === "Percentage") {
@@ -1455,9 +1479,13 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           backend_total_amount -
           backend_total_amount *
             (parsedCategoryData.discount_on_product / 100) +
-          parsedCategoryData.delivery_charges;
+          parsedCategoryData.delivery_charges +
+          parsedCategoryData.installation_charges;
 
-        if (parsedCategoryData.total_amount !== backend_final_total_amount) {
+        if (
+          math_round(parsedCategoryData.total_amount) !==
+          math_round(backend_final_total_amount)
+        ) {
           throw new Error("total amount is not equal to backend total amount");
         }
       }
@@ -1585,44 +1613,44 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     }
 
     //calculations for chair
-     if (parsedCategoryData.category_type === "Chair") {
-       let backend_total_amount = 0;
-       let backend_final_total_amount = 0;
-       let backend_total_rate = 0;
-       parsedCategoryData.fabrics.forEach((fabric) => {
-         backend_total_rate = fabric.rate * fabric.quantity;
-         if (fabric.total_rate !== backend_total_rate) {
-           throw new Error(
-             "fabrics total rate is not equal to backend total rate"
-           );
-         }
-       });
+    if (parsedCategoryData.category_type === "Chair") {
+      let backend_total_amount = 0;
+      let backend_final_total_amount = 0;
+      let backend_total_rate = 0;
+      parsedCategoryData.fabrics.forEach((fabric) => {
+        backend_total_rate = fabric.rate * fabric.quantity;
+        if (fabric.total_rate !== backend_total_rate) {
+          throw new Error(
+            "fabrics total rate is not equal to backend total rate"
+          );
+        }
+      });
 
-       parsedCategoryData.fabrics.forEach((fabric) => {
-         backend_total_amount += fabric.total_rate;
-       });
+      parsedCategoryData.fabrics.forEach((fabric) => {
+        backend_total_amount += fabric.total_rate;
+      });
 
-       if (parsedCategoryData.discount_type === "Flat") {
-         backend_final_total_amount =
-           backend_total_amount -
-           parsedCategoryData.discount_on_product +
-           parsedCategoryData.delivery_charges;
+      if (parsedCategoryData.discount_type === "Flat") {
+        backend_final_total_amount =
+          backend_total_amount -
+          parsedCategoryData.discount_on_product +
+          parsedCategoryData.delivery_charges;
 
-         if (parsedCategoryData.total_amount !== backend_final_total_amount) {
-           throw new Error("total amount is not equal to backend total amount");
-         }
-       } else if (parsedCategoryData.discount_type === "Percentage") {
-         backend_final_total_amount =
-           backend_total_amount -
-           backend_total_amount *
-             (parsedCategoryData.discount_on_product / 100) +
-           parsedCategoryData.delivery_charges;
+        if (parsedCategoryData.total_amount !== backend_final_total_amount) {
+          throw new Error("total amount is not equal to backend total amount");
+        }
+      } else if (parsedCategoryData.discount_type === "Percentage") {
+        backend_final_total_amount =
+          backend_total_amount -
+          backend_total_amount *
+            (parsedCategoryData.discount_on_product / 100) +
+          parsedCategoryData.delivery_charges;
 
-         if (parsedCategoryData.total_amount !== backend_final_total_amount) {
-           throw new Error("total amount is not equal to backend total amount");
-         }
-       }
-     }
+        if (parsedCategoryData.total_amount !== backend_final_total_amount) {
+          throw new Error("total amount is not equal to backend total amount");
+        }
+      }
+    }
 
     console.log("parsedCategoryData", parsedCategoryData);
     // Determine the correct discriminator schema for the category type
