@@ -69,12 +69,12 @@ export const chairSchema = new mongoose.Schema(
     installation_charges: {
       type: Number,
     },
-    discount_type: {
-      type: String, // Flat / %
-    },
-    discount_on_product: {
-      type: Number,
-    },
+    // discount_type: {
+    //   type: String, // Flat / %
+    // },
+    // discount_on_product: {
+    //   type: Number,
+    // },
     discount_amount: {
       type: Number,
     },

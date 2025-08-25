@@ -49,7 +49,14 @@ export const panelsSchema = new mongoose.Schema(
         code: {
           type: String,
         },
+        quantity: {
+          type: Number,
+          default: 1,
+        },
         rate: {
+          type: Number,
+        },
+        total_rate: {
           type: Number,
         },
         photo: {
