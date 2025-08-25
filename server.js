@@ -46,6 +46,7 @@ import brandRouter from "./routes/brand.routes.js";
 import typeRouter from "./routes/type.routes.js";
 import quotationRouter from "./routes/quotation.routes.js";
 import fileRouter from "./routes/file.routes.js";
+import invoiceRouter from "./routes/invoice.routes.js";
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/role", roleRouter);
 app.use("/api/v1/employee", employeeRouter);
@@ -55,6 +56,7 @@ app.use("/api/v1/brand", brandRouter);
 app.use("/api/v1/type", typeRouter);
 app.use("/api/v1/quotation", quotationRouter);
 app.use("/api/v1/file", fileRouter);
+app.use("/api/v1/invoice", invoiceRouter);
 
 
 

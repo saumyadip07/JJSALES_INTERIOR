@@ -1361,6 +1361,8 @@ export const updateQuotation = asyncHandler(async (req, res) => {
 
         parsedCategoryData.total_amount = backend_final_total_amount;
       }
+
+  
     }
 
     // calculation for roman_blinds
@@ -1430,6 +1432,8 @@ export const updateQuotation = asyncHandler(async (req, res) => {
 
         parsedCategoryData.total_amount = backend_final_total_amount;
       }
+       quotation.final_total_amount =
+         quotation.final_total_amount + parsedCategoryData.total_amount;
     }
 
     // calculation for other_blinds
@@ -1465,6 +1469,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
          parsedCategoryData.total_amount = backend_final_total_amount;
      
       }
+      
     }
 
 
@@ -1507,7 +1512,9 @@ export const updateQuotation = asyncHandler(async (req, res) => {
        //  }
        
 
-       parsedCategoryData.total_amount = backend_total_amount + parsedCategoryData.rate+ parsedCategoryData.delivery_charges + parsedCategoryData.installation_charges;
+       parsedCategoryData.total_amount = backend_total_amount + parsedCategoryData.rate + parsedCategoryData.delivery_charges + parsedCategoryData.installation_charges;
+       
+        
     }
     
 
@@ -1540,7 +1547,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         backend_final_total_amount= (parsedCategoryData.rate - (parsedCategoryData.rate * (parsedCategoryData.discount_on_product / 100))) + installation_charges + parsedCategoryData.delivery_charges
         parsedCategoryData.total_amount = backend_final_total_amount;
       }
-      
+       
     }
     // calculation for curtains
 
@@ -1581,6 +1588,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           throw new Error("total amount is not equal to backend total amount");
         }
       }
+      
     }
 
     // calculations for sofa
@@ -1621,6 +1629,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           throw new Error("total amount is not equal to backend total amount");
         }
       }
+
     }
 
     //calculations for Head Boards
@@ -1661,6 +1670,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           throw new Error("total amount is not equal to backend total amount");
         }
       }
+      
     }
 
     //calculations for chair
@@ -1694,7 +1704,10 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       //    parsedCategoryData.total_amount = backend_final_total_amount;
       // }
 
-      parsedCategoryData.total_amount = backend_total_amount + parsedCategoryData.delivery_charges+ parsedCategoryData.installation_charges;
+      parsedCategoryData.total_amount = backend_total_amount + parsedCategoryData.delivery_charges + parsedCategoryData.installation_charges;
+      
+
+      
     }
 
 
@@ -1725,6 +1738,8 @@ export const updateQuotation = asyncHandler(async (req, res) => {
 
         parsedCategoryData.total_amount = backend_final_total_amount;
       }
+
+    
    
     }
 
