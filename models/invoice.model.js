@@ -28,10 +28,7 @@ const invoiceSchema = new mongoose.Schema({
   amount_paid: {
     type: Number,
   },
-  isComplete: {
-    type: Boolean,
-    default: false,
-  },
+
   isDeleted: {
     type: Boolean,
     default: false,

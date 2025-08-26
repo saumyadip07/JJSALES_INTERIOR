@@ -1,11 +1,18 @@
+//packages
 import asyncHandler from "express-async-handler";
+import mongoose from "mongoose";
 
 
+//models
 import InvoiceModel from "../models/invoice.model.js";
 import QuotationModel from "../models/quotation.model.js";
 import { generateInvoiceNo } from "../helper/randomNumberGenerator.js";
 
-
+/**
+ * @desc    Create a new invoice
+ * @route   POST /api/invoice/create
+ * @access  Private
+ */
 export const createInvoice = asyncHandler(async (req, res) => {
   const {
     quotation_id,
@@ -66,4 +73,86 @@ let total =quotation.rooms.reduce((acc, room) => {
     message: "Invoice created successfully",
     data: savedInvoice
   });
+})
+
+
+
+/**
+ * @desc    Get single invoice by quotation ID
+ * @route   GET /api/invoice/:quotation_id
+ * @access  Private
+ */
+
+export const getInvoiceByQuotationId = asyncHandler(async (req, res) => {
+  const { quotation_id } = req.params;
+
+  if (!quotation_id) {
+    res.status(400);
+    throw new Error("quotation_id is required");
+  }
+
+  const invoice = await InvoiceModel.findOne({ quotation_id, isDeleted: false })
+
+  if (!invoice) {
+    res.status(400);
+    throw new Error("Invoice not found");
+  }
+
+  let invoiceData = await InvoiceModel.aggregate([
+    
+    {
+      $match: {
+        quotation_id:new mongoose.Types.ObjectId(quotation_id),
+        isDeleted: false
+      }
+    
+    },
+    {
+      $lookup: {
+        from:"customers",
+        localField:"customer_id",
+        foreignField: "_id",
+        as:"customer"
+      }
+    },
+    {
+      $unwind: "$customer"
+    },
+    {
+      $addFields: {
+        amount_due: { $subtract: ["$total_amount", "$amount_paid"] }
+      }
+    },
+    {
+      $project: {
+        _id: 1,
+        quotation_id: 1,
+        invoice_no: 1,
+        invoice_date: 1,
+        due_date: 1,
+        total_amount: 1,
+        amount_paid: 1,
+        amount_due: 1,
+        isComplete: 1,
+        customer: {
+          _id: "$customer._id",
+          full_name: "$customer.full_name",
+          email: "$customer.email",
+          phone: "$customer.phone"
+        }
+      }
+    }
+  ])
+console.log("invoiceData", invoiceData);
+  if(!invoiceData || invoiceData.length === 0) {
+    invoiceData=[]
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Invoice fetched successfully",
+    data: invoiceData
+  });
+
+
 })

@@ -1432,8 +1432,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
 
         parsedCategoryData.total_amount = backend_final_total_amount;
       }
-       quotation.final_total_amount =
-         quotation.final_total_amount + parsedCategoryData.total_amount;
+    
     }
 
     // calculation for other_blinds

@@ -72,6 +72,7 @@ const quotationSchema = new mongoose.Schema(
     isOpen: { type: Boolean, default: true },
     final_total_amount: { type: Number, default: 0 },
     isInvoiced: { type: Boolean, default: false },
+   
     isDeleted: { type: Boolean, default: false },
   },
   { timestamps: true , versionKey: false}
