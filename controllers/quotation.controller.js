@@ -507,6 +507,7 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
     {
       $group: {
         _id: {
+          quotationDocId: "$_id",
           quotationId: "$quotationId",
           customer_name: "$customer.full_name",
           createdAt: "$createdAt",
@@ -527,6 +528,7 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
     {
       $group: {
         _id: {
+          quotationDocId: "$_id.quotationDocId",
           quotationId: "$_id.quotationId",
           customer_name: "$_id.customer_name",
           createdAt: "$_id.createdAt",
@@ -540,7 +542,7 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
     { $addFields: { total_amount: 0 } },
     {
       $project: {
-        _id: 0,
+        _id: "$_id.quotationDocId", // expose MongoDB _id
         quotationId: "$_id.quotationId",
         full_name: "$_id.customer_name",
         date: "$_id.createdAt",

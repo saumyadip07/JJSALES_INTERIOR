@@ -29,6 +29,9 @@ const invoiceSchema = new mongoose.Schema({
     type: Number,
   },
 
+  payment_terms: [{
+    type: String,
+  }],
   isDeleted: {
     type: Boolean,
     default: false,
