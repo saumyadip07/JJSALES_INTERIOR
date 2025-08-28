@@ -95,16 +95,16 @@ export const createInvoice = asyncHandler(async (req, res) => {
  * @access  Private
  */
 
-export const getInvoiceByQuotationId = asyncHandler(async (req, res) => {
-  const { quotation_id } = req.params;
+export const getSingleInvoice = asyncHandler(async (req, res) => {
+  const { id } = req.params;
 
-  if (!quotation_id) {
+  if (!id) {
     res.status(400);
-    throw new Error("quotation_id is required");
+    throw new Error("id is required");
   }
 
   const invoice = await InvoiceModel.findOne({
-    quotation_id,
+    _id: id,
     isDeleted: false,
   });
 
@@ -116,7 +116,7 @@ export const getInvoiceByQuotationId = asyncHandler(async (req, res) => {
   let invoiceData = await InvoiceModel.aggregate([
     {
       $match: {
-        quotation_id: new mongoose.Types.ObjectId(quotation_id),
+        _id: new mongoose.Types.ObjectId(id),
         isDeleted: false,
       },
     },
@@ -147,6 +147,8 @@ export const getInvoiceByQuotationId = asyncHandler(async (req, res) => {
         amount_paid: 1,
         amount_due: 1,
         isComplete: 1,
+        payment_history: 1,
+        payment_terms: 1,
         customer: {
           _id: "$customer._id",
           full_name: "$customer.full_name",
@@ -156,15 +158,15 @@ export const getInvoiceByQuotationId = asyncHandler(async (req, res) => {
       },
     },
   ]);
-  console.log("invoiceData", invoiceData);
   if (!invoiceData || invoiceData.length === 0) {
-    invoiceData = [];
+    res.status(400);
+    throw new Error("Invoice not found");
   }
 
   res.status(200).json({
     success: true,
     message: "Invoice fetched successfully",
-    data: invoiceData,
+    data: invoiceData[0],
   });
 });
 
@@ -176,7 +178,6 @@ export const getInvoiceByQuotationId = asyncHandler(async (req, res) => {
 
 // export const getAllInvoices = asyncHandler(async (req, res) => {
 //   const { name, page, limit, startDate, endDate, isComplete } = req.query;
-
 
 //   const invoices = await InvoiceModel.aggregate([
 //     {
@@ -236,7 +237,6 @@ export const getInvoiceByQuotationId = asyncHandler(async (req, res) => {
 //     data: invoices,
 //   });
 // });
-
 
 export const getAllInvoices = asyncHandler(async (req, res) => {
   // 1. SETUP PARAMETERS AND PAGINATION
@@ -342,12 +342,6 @@ export const getAllInvoices = asyncHandler(async (req, res) => {
   });
 });
 
-
-
-
-
-
-
 /**
  * @desc    Update an invoice
  * @route   PUT /api/invoice/:id
@@ -357,8 +351,6 @@ export const getAllInvoices = asyncHandler(async (req, res) => {
 export const updateInvoice = asyncHandler(async (req, res) => {
   const { invoice_id } = req.params;
   const { amount_paid, payment_terms, due_date } = req.body;
-
-
 
   const invoice = await InvoiceModel.findOne({
     _id: invoice_id,

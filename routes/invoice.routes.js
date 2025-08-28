@@ -5,7 +5,7 @@ import {
   createInvoice,
   deleteInvoice,
   getAllInvoices,
-  getInvoiceByQuotationId,
+  getSingleInvoice,
   updateInvoice,
 } from "../controllers/invoice.controller.js";
 //middlewares
@@ -25,22 +25,10 @@ router.post(
 router.get("/get-all", isAuthenticated, isEmployee, getAllInvoices);
 
 //get invoice by quotation id
-router.get(
-  "/:quotation_id",
-  isAuthenticated,
-  isEmployee,
-  getInvoiceByQuotationId
-);
-
+router.get("/:id", isAuthenticated, isEmployee, getSingleInvoice);
 
 //update invoice by quotation id
-router.put(
-  "/update/:invoice_id",
-  isAuthenticated,
-  isEmployee,
-  updateInvoice
-);
-
+router.put("/update/:invoice_id", isAuthenticated, isEmployee, updateInvoice);
 
 //delete invoice by quotation id
 router.delete(
