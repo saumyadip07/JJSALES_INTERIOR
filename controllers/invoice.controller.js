@@ -277,6 +277,7 @@ export const updateInvoice = asyncHandler(async (req, res) => {
   invoice.payment_terms = payment_terms || invoice.payment_terms;
   invoice.payment_history.push({date: new Date(), amount: amount_paid});
   invoice.due_date = due_date || invoice.due_date;
+
   await invoice.save();
 
   res.status(200).json({

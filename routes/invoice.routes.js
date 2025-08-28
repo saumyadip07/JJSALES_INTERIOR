@@ -6,6 +6,7 @@ import {
   deleteInvoice,
   getAllInvoices,
   getInvoiceByQuotationId,
+  updateInvoice,
 } from "../controllers/invoice.controller.js";
 //middlewares
 import { isAuthenticated, isEmployee } from "../middlewares/auth.middleware.js";
@@ -30,6 +31,16 @@ router.get(
   isEmployee,
   getInvoiceByQuotationId
 );
+
+
+//update invoice by quotation id
+router.put(
+  "/update/:quotation_id",
+  isAuthenticated,
+  isEmployee,
+  updateInvoice
+);
+
 
 //delete invoice by quotation id
 router.delete(
