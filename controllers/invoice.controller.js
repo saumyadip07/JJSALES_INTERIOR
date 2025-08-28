@@ -409,17 +409,18 @@ export const updateInvoice = asyncHandler(async (req, res) => {
  * @access  Private
  */
 export const deleteInvoice = asyncHandler(async (req, res) => {
-  const { quotation_id } = req.params;
+  const { invoice_id } = req.params;
 
-  if (!quotation_id) {
+  if (!invoice_id) {
     res.status(400);
-    throw new Error("quotation_id is required");
+    throw new Error("invoice_id is required");
   }
 
   const invoice = await InvoiceModel.findOne({
-    quotation_id,
+    invoice_id,
     isDeleted: false,
   });
+
   if (!invoice) {
     res.status(400);
     throw new Error("Invoice not found");
@@ -431,6 +432,7 @@ export const deleteInvoice = asyncHandler(async (req, res) => {
     invoice.isDeleted = true;
     await invoice.save();
 
+    const quotation_id = invoice.quotation_id;
     const quotation = await QuotationModel.findOne({
       _id: quotation_id,
       isDeleted: false,
