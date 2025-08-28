@@ -43,6 +43,11 @@ const invoiceSchema = new mongoose.Schema({
       },
     },
   ],
+
+  isComplete: {
+    type: Boolean,
+    default: false,
+  },
   isDeleted: {
     type: Boolean,
     default: false,
