@@ -29,9 +29,20 @@ const invoiceSchema = new mongoose.Schema({
     type: Number,
   },
 
-  payment_terms: [{
+  payment_terms: {
     type: String,
-  }],
+    default: "Due on Receipt"
+  },
+  payment_history: [
+    {
+      date: {
+        type: Date,
+      },
+      amount: {
+        type: Number,
+      },
+    },
+  ],
   isDeleted: {
     type: Boolean,
     default: false,

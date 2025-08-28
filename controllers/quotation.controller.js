@@ -241,6 +241,11 @@ export const deleteQuotation = asyncHandler(async (req, res) => {
     throw new Error("Quotation not found");
   }
 
+  if (quotation.isInvoiced === true) { 
+    res.status(400);
+    throw new Error("Cannot delete an invoiced quotation");
+  }
+
   quotation.isDeleted = true;
   await quotation.save();
 
@@ -626,22 +631,46 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
     throw new Error("Quotation not found");
   }
 
-  const roomCategoryData = quotation.rooms.map((room) => ({
-    room_id: room._id,
-    room_name: room.room_name,
-    category: room.category_data.map((categoryData) => {
-      return {
-        category_name: categoryData.category_type,
-        category_id: categoryData._id,
-      };
-    }),
-  }));
+  //populate customer details
+  await quotation.populate("customer_id", "full_name phone email address family_members");
+
+  // const roomCategoryData = quotation.rooms.map((room) => ({
+
+  //   room_id: room._id,
+  //   room_name: room.room_name,
+  //   category: room.category_data.map((categoryData) => {
+  //     return {
+     
+  //       ...categoryData.toObject()
+  //    }
+  //   }),
+  // }));
+
+  // let quotation_details = {
+  //   customer_id: quotation.customer_id,
+  //   delivery_date: quotation.delivery_date,
+  //   createdAt: quotation.createdAt,
+  //   quotationId: quotation.quotationId,
+  //   isOpen: quotation.isOpen,
+  //   isInvoiced: quotation.isInvoiced,
+  //   final_total_amount: quotation.final_total_amount,
+  //   contact_person_name: quotation.contact_person_name,
+  //   contact_phone: quotation.contact_phone,
+  //   delivery_address: quotation.delivery_address,
+  //   reference_name: quotation.reference_name,
+  //   reference_phone: quotation.reference_phone,
+  //   timeZone: quotation.timeZone,
+
+  // };
+
+
 
   res.status(200).json({
     success: true,
     message: "Quotation fetched successfully",
-    data: roomCategoryData,
-    total_amount: 0,
+    // data: roomCategoryData,
+    data:quotation,
+    final_total_amount: 0,
   });
 });
 

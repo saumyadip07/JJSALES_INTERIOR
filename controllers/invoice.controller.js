@@ -1,7 +1,6 @@
 //packages
 import asyncHandler from "express-async-handler";
 import mongoose from "mongoose";
-
 //models
 import InvoiceModel from "../models/invoice.model.js";
 import QuotationModel from "../models/quotation.model.js";
@@ -9,11 +8,12 @@ import { generateInvoiceNo } from "../helper/randomNumberGenerator.js";
 
 /**
  * @desc    Create a new invoice
- * @route   POST /api/invoice/create
+ * @route   POST /api/invoice/create/:quotation_id
  * @access  Private
  */
 export const createInvoice = asyncHandler(async (req, res) => {
-  const { quotation_id, amount_paid, total_amount } = req.body;
+  const { quotation_id } = req.params;
+  const { amount_paid, total_amount } = req.body;
 
   if (!quotation_id) {
     res.status(400);
@@ -50,10 +50,13 @@ export const createInvoice = asyncHandler(async (req, res) => {
   //   throw new Error("Total amount does not match the quotation's final total amount");
   // }
   quotation.final_total_amount = total;
+  quotation.isOpen = false;
+  quotation.isInvoiced = true;
   await quotation.save();
 
   let invoice_no = await generateInvoiceNo();
   let due_date = quotation.delivery_date;
+  payment_history = [{ date: new Date(), amount: amount_paid }];
 
   const invoice = new InvoiceModel({
     quotation_id,
@@ -63,6 +66,8 @@ export const createInvoice = asyncHandler(async (req, res) => {
     due_date: due_date,
     total_amount: total,
     amount_paid: amount_paid,
+    payment_history: payment_history,
+
     isComplete: amount_paid >= total_amount ? true : false,
   });
 
@@ -226,14 +231,108 @@ export const getAllInvoices = asyncHandler(async (req, res) => {
   });
 });
 
-
-
 /**
  * @desc    Update an invoice
  * @route   PUT /api/invoice/:id
  * @access  Private
  */
 
-// export const updateInvoice = asyncHandler(async (req, res) => { 
+export const updateInvoice = asyncHandler(async (req, res) => {
+
+  const { quotation_id } = req.params;
+  const {amount_paid , payment_terms,due_date} = req.body;
   
-// });
+  if(!quotation_id){
+    res.status(400);
+    throw new Error("quotation_id is required");
+  }
+
+  const invoice = await InvoiceModel.findOne({quotation_id, isDeleted: false});
+  if (!invoice) {
+    res.status(400);
+    throw new Error("Invoice not found");
+  }
+
+  if(invoice.isComplete){
+    res.status(400);
+    throw new Error("Invoice is already completed and cannot be updated");
+  }
+
+  if (invoice.total_amount === invoice.amount_paid) { 
+    res.status(400);
+    throw new Error("Invoice is already fully paid and cannot be updated");
+  }
+
+  if(invoice.total_amount < (invoice.amount_paid + amount_paid)){
+    res.status(400);
+    throw new Error("Amount paid exceeds total amount");
+  }
+
+  invoice.amount_paid = invoice.amount_paid + amount_paid;
+  if(invoice.amount_paid === invoice.total_amount){
+    invoice.isComplete = true;
+
+
+  }
+  invoice.payment_terms = payment_terms || invoice.payment_terms;
+  invoice.payment_history.push({date: new Date(), amount: amount_paid});
+  invoice.due_date = due_date || invoice.due_date;
+  await invoice.save();
+
+  res.status(200).json({
+    success: true,
+    message: "Invoice updated successfully",
+    data: invoice,
+  });
+
+
+});
+
+/**
+ * @desc    Delete an invoice
+ * @route   DELETE /api/invoice/delete/:quotation_id
+ * @access  Private
+ */
+export const deleteInvoice = asyncHandler(async (req, res) => {
+  const { quotation_id } = req.params;
+
+  if (!quotation_id) {
+    res.status(400);
+    throw new Error("quotation_id is required");
+  }
+
+  const invoice = await InvoiceModel.findOne({
+    quotation_id,
+    isDeleted: false,
+  });
+  if (!invoice) {
+    res.status(400);
+    throw new Error("Invoice not found");
+  }
+  if (invoice.amount_paid > 0) {
+    res.status(400);
+    throw new Error("Invoice  has payments recorded");
+  } else {
+    invoice.isDeleted = true;
+    await invoice.save();
+
+    const quotation = await QuotationModel.findOne({
+      _id: quotation_id,
+      isDeleted: false,
+    });
+    if (!quotation) {
+      res.status(400);
+      throw new Error("Quotation not found for this invoice");
+    }
+    if (quotation) {
+      quotation.isInvoiced = false;
+      quotation.isOpen = true;
+      await quotation.save();
+    }
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Invoice deleted successfully",
+  });
+});

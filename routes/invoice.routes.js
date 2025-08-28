@@ -1,9 +1,9 @@
 //packages
 import express from "express";
-
 //controller
 import {
   createInvoice,
+  deleteInvoice,
   getAllInvoices,
   getInvoiceByQuotationId,
 } from "../controllers/invoice.controller.js";
@@ -13,7 +13,12 @@ import { isAuthenticated, isEmployee } from "../middlewares/auth.middleware.js";
 const router = express.Router();
 
 //create invoice
-router.post("/create", isAuthenticated, isEmployee, createInvoice);
+router.post(
+  "/create/:quotation_id",
+  isAuthenticated,
+  isEmployee,
+  createInvoice
+);
 
 //get all invoices
 router.get("/get-all", isAuthenticated, isEmployee, getAllInvoices);
@@ -26,4 +31,11 @@ router.get(
   getInvoiceByQuotationId
 );
 
+//delete invoice by quotation id
+router.delete(
+  "/delete/:quotation_id",
+  isAuthenticated,
+  isEmployee,
+  deleteInvoice
+);
 export default router;
