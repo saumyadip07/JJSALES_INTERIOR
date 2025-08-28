@@ -44,7 +44,7 @@ router.put(
 
 //delete invoice by quotation id
 router.delete(
-  "/delete/:quotation_id",
+  "/delete/:invoice_id",
   isAuthenticated,
   isEmployee,
   deleteInvoice
