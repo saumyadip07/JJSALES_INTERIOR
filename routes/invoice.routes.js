@@ -35,7 +35,7 @@ router.get(
 
 //update invoice by quotation id
 router.put(
-  "/update/:quotation_id",
+  "/update/:invoice_id",
   isAuthenticated,
   isEmployee,
   updateInvoice

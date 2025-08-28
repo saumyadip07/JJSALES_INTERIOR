@@ -355,16 +355,13 @@ export const getAllInvoices = asyncHandler(async (req, res) => {
  */
 
 export const updateInvoice = asyncHandler(async (req, res) => {
-  const { quotation_id } = req.params;
+  const { invoice_id } = req.params;
   const { amount_paid, payment_terms, due_date } = req.body;
 
-  if (!quotation_id) {
-    res.status(400);
-    throw new Error("quotation_id is required");
-  }
+
 
   const invoice = await InvoiceModel.findOne({
-    quotation_id,
+    _id: invoice_id,
     isDeleted: false,
   });
   if (!invoice) {
