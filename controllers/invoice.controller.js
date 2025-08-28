@@ -303,6 +303,7 @@ export const getAllInvoices = asyncHandler(async (req, res) => {
           {
             $project: {
               _id: 1,
+              quotation_id: 1,
               invoice_no: 1,
               isComplete: 1,
               invoice_date: 1,
