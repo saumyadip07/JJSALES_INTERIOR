@@ -417,7 +417,7 @@ export const deleteInvoice = asyncHandler(async (req, res) => {
   }
 
   const invoice = await InvoiceModel.findOne({
-    invoice_id,
+    _id: invoice_id,
     isDeleted: false,
   });
 
