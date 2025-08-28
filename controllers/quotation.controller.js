@@ -87,6 +87,11 @@ export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
     throw new Error("Quotation not found.");
   }
 
+  if(quotation.isInvoiced === true){
+    res.status(400);
+    throw new Error("Quotation is already invoiced so cannot delete any data.");
+  }
+
   // 3. Find the room
   const roomIndex = quotation.rooms.findIndex(
     (r) => r._id.toString() === room_id
@@ -1222,6 +1227,16 @@ export const updateQuotation = asyncHandler(async (req, res) => {
   if (!quotation) {
     res.status(404);
     throw new Error("Quotation not found.");
+  }
+
+  if (!quotation.isOpen) {
+    res.status(400);
+    throw new Error("Quotation is closed and cannot be modified.");
+  }
+
+  if(quotation.isInvoiced){
+    res.status(400);
+    throw new Error("Quotation is already Invoiced and cannot be modified.");
   }
 
   if (reference_name !== undefined)
