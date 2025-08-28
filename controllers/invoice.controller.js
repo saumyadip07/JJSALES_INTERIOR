@@ -56,7 +56,7 @@ export const createInvoice = asyncHandler(async (req, res) => {
 
   let invoice_no = await generateInvoiceNo();
   let due_date = quotation.delivery_date;
-  payment_history = [{ date: new Date(), amount: amount_paid }];
+  let payment_history = [{ date: new Date(), amount: amount_paid }];
 
   const invoice = new InvoiceModel({
     quotation_id,
