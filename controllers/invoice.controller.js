@@ -178,16 +178,16 @@ export const getSingleInvoice = asyncHandler(async (req, res) => {
     {
       ...{
         subject: "Total",
-        totalAmount,
-        invoiceDate,
+        date: invoiceDate,
+        amount: totalAmount,
       },
     },
     ...invoiceData.payment_history,
     {
       ...{
         subject: "Balance Due",
-        amountDue,
-        dueDate,
+        date: dueDate,
+        amount: amountDue,
       },
     },
   ];
