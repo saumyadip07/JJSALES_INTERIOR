@@ -61,7 +61,9 @@ export const createInvoice = asyncHandler(async (req, res) => {
 
   let invoice_no = await generateInvoiceNo();
   let due_date = quotation.delivery_date;
-  let payment_history = [{ date: new Date(), amount: amount_paid }];
+  let payment_history = [
+    { date: new Date(), subject: "Amount Paid", amount: amount_paid },
+  ];
 
   const invoice = new InvoiceModel({
     quotation_id,
@@ -154,6 +156,7 @@ export const getSingleInvoice = asyncHandler(async (req, res) => {
           full_name: "$customer.full_name",
           email: "$customer.email",
           phone: "$customer.phone",
+          address: "$customer.address",
         },
       },
     },
@@ -163,10 +166,58 @@ export const getSingleInvoice = asyncHandler(async (req, res) => {
     throw new Error("Invoice not found");
   }
 
+  invoiceData = invoiceData[0];
+
+  let totalAmount = invoiceData.total_amount;
+  let invoiceDate = invoiceData.invoice_date;
+  let amountDue = invoiceData.amount_due;
+  let dueDate = invoiceData.due_date;
+
+  // build payment_history with extra objects at the end
+  let payment_history = [
+    {
+      ...{
+        subject: "Total",
+        totalAmount,
+        invoiceDate,
+      },
+    },
+    ...invoiceData.payment_history,
+    {
+      ...{
+        subject: "Balance Due",
+        amountDue,
+        dueDate,
+      },
+    },
+  ];
+
+  const data = {
+    ...invoiceData,
+    payment_history,
+  };
+
+  // let runningPaid = 0;
+  // const payment_history = invoiceData.payment_history.map((payment) => {
+  //   runningPaid += payment.amount;
+  //   return {
+  //     ...payment,
+
+  //     amount_paid: runningPaid, // cumulative till this payment
+  //     amount_due: invoiceData.total_amount - runningPaid, // remaining balance
+  //   };
+  // });
+
+  // const data = {
+  //   ...invoiceData,
+  //   payment_history,
+  // };
+
   res.status(200).json({
     success: true,
     message: "Invoice fetched successfully",
-    data: invoiceData[0],
+    // data: invoiceData[0],
+    data: data,
   });
 });
 
@@ -370,18 +421,19 @@ export const updateInvoice = asyncHandler(async (req, res) => {
     res.status(400);
     throw new Error("Invoice is already fully paid and cannot be updated");
   }
+  if (amount_paid > 0) {
+    if (invoice.total_amount < invoice.amount_paid + amount_paid) {
+      res.status(400);
+      throw new Error("Amount paid exceeds total amount");
+    }
 
-  if (invoice.total_amount < invoice.amount_paid + amount_paid) {
-    res.status(400);
-    throw new Error("Amount paid exceeds total amount");
-  }
-
-  invoice.amount_paid = invoice.amount_paid + amount_paid;
-  if (invoice.amount_paid === invoice.total_amount) {
-    invoice.isComplete = true;
+    invoice.amount_paid = invoice.amount_paid + amount_paid;
+    if (invoice.amount_paid === invoice.total_amount) {
+      invoice.isComplete = true;
+    }
+    invoice.payment_history.push({ date: new Date(), amount: amount_paid });
   }
   invoice.payment_terms = payment_terms || invoice.payment_terms;
-  invoice.payment_history.push({ date: new Date(), amount: amount_paid });
   invoice.due_date = due_date || invoice.due_date;
 
   await invoice.save();
