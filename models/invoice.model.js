@@ -37,6 +37,9 @@ const invoiceSchema = new mongoose.Schema(
         date: {
           type: Date,
         },
+        subject: {
+          type: String,
+        },
         amount: {
           type: Number,
         },
