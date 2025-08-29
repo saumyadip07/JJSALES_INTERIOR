@@ -18,6 +18,7 @@ dayjs.extend(timezone);
 import filesModel from "../models/file.model.js";
 import { generateQuotationId } from "../helper/randomNumberGenerator.js";
 import { math_round } from "../helper/mathHelper.js";
+import { parse } from "path";
 
 /*
 @desc delete each object of category_data or delete the room
@@ -87,7 +88,7 @@ export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
     throw new Error("Quotation not found.");
   }
 
-  if(quotation.isInvoiced === true){
+  if (quotation.isInvoiced === true) {
     res.status(400);
     throw new Error("Quotation is already invoiced so cannot delete any data.");
   }
@@ -246,7 +247,7 @@ export const deleteQuotation = asyncHandler(async (req, res) => {
     throw new Error("Quotation not found");
   }
 
-  if (quotation.isInvoiced === true) { 
+  if (quotation.isInvoiced === true) {
     res.status(400);
     throw new Error("Cannot delete an invoiced quotation");
   }
@@ -637,7 +638,10 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
   }
 
   //populate customer details
-  await quotation.populate("customer_id", "full_name phone email address family_members");
+  await quotation.populate(
+    "customer_id",
+    "full_name phone email address family_members"
+  );
 
   // const roomCategoryData = quotation.rooms.map((room) => ({
 
@@ -645,7 +649,7 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
   //   room_name: room.room_name,
   //   category: room.category_data.map((categoryData) => {
   //     return {
-     
+
   //       ...categoryData.toObject()
   //    }
   //   }),
@@ -668,13 +672,11 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
 
   // };
 
-
-
   res.status(200).json({
     success: true,
     message: "Quotation fetched successfully",
     // data: roomCategoryData,
-    data:quotation,
+    data: quotation,
     final_total_amount: 0,
   });
 });
@@ -1234,7 +1236,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     throw new Error("Quotation is closed and cannot be modified.");
   }
 
-  if(quotation.isInvoiced){
+  if (quotation.isInvoiced) {
     res.status(400);
     throw new Error("Quotation is already Invoiced and cannot be modified.");
   }
@@ -1385,30 +1387,27 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       let backend_final_total_amount = 0;
       let backend_total_rate = 0;
       parsedCategoryData.fabrics.forEach((fabric) => {
-        backend_total_rate = fabric.rate * fabric.quantity;
+        backend_total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
         fabric.total_rate = backend_total_rate;
         backend_total_amount += backend_total_rate;
       });
 
-    
-
       if (parsedCategoryData.discount_type === "Flat") {
         backend_final_total_amount =
-         ( backend_total_amount -
-          parsedCategoryData.discount_on_product) +
-          parsedCategoryData.delivery_charges;
+          parseFloat(backend_total_amount) -
+          parseFloat(parsedCategoryData.discount_on_product) +
+          parseFloat(parsedCategoryData.delivery_charges);
 
         parsedCategoryData.total_amount = backend_final_total_amount;
-     
       } else if (parsedCategoryData.discount_type === "Percentage") {
         backend_final_total_amount =
-          (backend_total_amount -backend_total_amount *(parsedCategoryData.discount_on_product / 100)) +
-          parsedCategoryData.delivery_charges;
+          parseFloat(backend_total_amount) -
+          parseFloat(backend_total_amount) *
+            (parseFloat(parsedCategoryData.discount_on_product) / 100) +
+          parseFloat(parsedCategoryData.delivery_charges);
 
         parsedCategoryData.total_amount = backend_final_total_amount;
       }
-
-  
     }
 
     // calculation for roman_blinds
@@ -1419,13 +1418,16 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       let backend_total_rate = 0;
 
       let backend_sqft =
-        (parsedCategoryData.height * parsedCategoryData.width) / 144;
-      backend_sqft = backend_sqft * parsedCategoryData.quantity;
-      
+        (parseFloat(parsedCategoryData.height) *
+          parseFloat(parsedCategoryData.width)) /
+        144;
+      backend_sqft = backend_sqft * Number(parsedCategoryData.quantity);
+
       parsedCategoryData.sqft = backend_sqft;
 
-      let backend_labour_cost = parsedCategoryData.labour_rate * backend_sqft;
-    
+      let backend_labour_cost =
+        parseFloat(parsedCategoryData.labour_rate) * backend_sqft;
+
       parsedCategoryData.labour_cost = backend_labour_cost;
 
       let backend_parts = 0;
@@ -1433,52 +1435,49 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       let backend_total_cloth = 0;
 
       parsedCategoryData.fabrics.forEach((fabric) => {
-        let rawValue = parsedCategoryData.width / (fabric.width - 6);
+        let rawValue =
+          parseFloat(parsedCategoryData.width) / (parseFloat(fabric.width) - 6);
 
         backend_parts = (Math.floor(rawValue * 10) + 1) / 10; // upper round off
 
-       fabric.parts = backend_parts;
+        fabric.parts = backend_parts;
 
-        
-        rawValue = (parsedCategoryData.height + 12) / 39.5;
+        rawValue = (parseFloat(parsedCategoryData.height) + 12) / 39.5;
         backend_cloth = (Math.floor(rawValue * 10) + 1) / 10; // upper round off
 
         fabric.cloth = backend_cloth;
 
-        backend_total_cloth = backend_cloth * backend_parts;
+        backend_total_cloth = parseFloat(backend_cloth * backend_parts);
 
         fabric.total_cloth = backend_total_cloth;
-
-    
       });
 
       parsedCategoryData.fabrics.forEach((fabric) => {
-        backend_total_rate = fabric.rate * fabric.quantity;
+        backend_total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
         fabric.total_rate = backend_total_rate;
         backend_total_amount += backend_total_rate;
       });
 
-
-      
       if (parsedCategoryData.discount_type === "Flat") {
         backend_final_total_amount =
-          backend_total_amount -
-          parsedCategoryData.discount_on_product +
-          parsedCategoryData.delivery_charges +
-          parsedCategoryData.installation_charges +
-          backend_labour_cost;
+          parseFloat(backend_total_amount) -
+          parseFloat(parsedCategoryData.discount_on_product) +
+          parseFloat(parsedCategoryData.delivery_charges) +
+          parseFloat(parsedCategoryData.installation_charges) +
+          parseFloat(backend_labour_cost);
 
         parsedCategoryData.total_amount = backend_final_total_amount;
       } else if (parsedCategoryData.discount_type === "Percentage") {
         backend_final_total_amount =
-          (backend_total_amount -  backend_total_amount * (parsedCategoryData.discount_on_product / 100)) +
-          parsedCategoryData.delivery_charges +
-          parsedCategoryData.installation_charges+
-          backend_labour_cost;
+          parseFloat(backend_total_amount) -
+          parseFloat(backend_total_amount) *
+            (parseFloat(parsedCategoryData.discount_on_product) / 100) +
+          parseFloat(parsedCategoryData.delivery_charges) +
+          parseFloat(parsedCategoryData.installation_charges) +
+          parseFloat(backend_labour_cost);
 
         parsedCategoryData.total_amount = backend_final_total_amount;
       }
-    
     }
 
     // calculation for other_blinds
@@ -1488,52 +1487,52 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       let backend_total_rate = 0;
 
       let backend_sqft =
-        (parsedCategoryData.height * parsedCategoryData.width) / 144;
+        (parseFloat(parsedCategoryData.height) * parseFloat(parsedCategoryData.width)) / 144;
       backend_sqft = backend_sqft * parsedCategoryData.quantity;
       parsedCategoryData.sqft = backend_sqft;
 
       parsedCategoryData.fabrics.forEach((fabric) => {
-        backend_total_rate = fabric.rate * fabric.quantity;
+        backend_total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
         fabric.total_rate = backend_total_rate;
         backend_total_amount += backend_total_rate;
       });
 
       if (parsedCategoryData.discount_type === "Flat") {
         backend_final_total_amount =
-          backend_total_amount -
-          parsedCategoryData.discount_on_product +
-          parsedCategoryData.delivery_charges +
-          parsedCategoryData.installation_charges;
+          parseFloat(backend_total_amount) -
+          parseFloat(parsedCategoryData.discount_on_product) +
+          parseFloat(parsedCategoryData.delivery_charges) +
+          parseFloat(parsedCategoryData.installation_charges);
 
-         parsedCategoryData.total_amount = backend_final_total_amount;
+        parsedCategoryData.total_amount = backend_final_total_amount;
       } else if (parsedCategoryData.discount_type === "Percentage") {
-        backend_final_total_amount = (backend_total_amount -backend_total_amount *(parsedCategoryData.discount_on_product / 100)) +
-          parsedCategoryData.delivery_charges +
-          parsedCategoryData.installation_charges;
+        backend_final_total_amount =
+         parseFloat (backend_total_amount) -
+          parseFloat(backend_total_amount) *
+            (parseFloat(parsedCategoryData.discount_on_product) / 100) +
+          parseFloat(parsedCategoryData.delivery_charges) +
+          parseFloat(parsedCategoryData.installation_charges);
 
-         parsedCategoryData.total_amount = backend_final_total_amount;
-     
+        parsedCategoryData.total_amount = backend_final_total_amount;
       }
-      
     }
 
-
     // calculation for flooring
-     if (parsedCategoryData.category_type === "Flooring") {
-       let backend_total_amount = 0;
-       let backend_final_total_amount = 0;
-       let backend_total_rate = 0;
+    if (parsedCategoryData.category_type === "Flooring") {
+      let backend_total_amount = 0;
+      let backend_final_total_amount = 0;
+      let backend_total_rate = 0;
 
-       let backend_sqft =
-         (parsedCategoryData.height * parsedCategoryData.width) / 144;
+      let backend_sqft =
+        (parseFloat(parsedCategoryData.height) * parseFloat(parsedCategoryData.width)) / 144;
       //  backend_sqft = backend_sqft * parsedCategoryData.quantity;
-       parsedCategoryData.sqft = backend_sqft;
+      parsedCategoryData.sqft = backend_sqft;
 
-       parsedCategoryData.misc_items.forEach((misc) => {
-         backend_total_rate = misc.rate * misc.quantity;
-         misc.total_rate = backend_total_rate;
-         backend_total_amount += backend_total_rate;
-       });
+      parsedCategoryData.misc_items.forEach((misc) => {
+        backend_total_rate = parseFloat(misc.rate) * Number(misc.quantity);
+        misc.total_rate = backend_total_rate;
+        backend_total_amount += backend_total_rate;
+      });
 
       //  if (parsedCategoryData.discount_type === "Flat") {
       //    backend_final_total_amount =
@@ -1554,14 +1553,14 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       //      parsedCategoryData.installation_charges;
 
       //    parsedCategoryData.total_amount = backend_final_total_amount;
-       //  }
-       
+      //  }
 
-       parsedCategoryData.total_amount = backend_total_amount + parsedCategoryData.rate + parsedCategoryData.delivery_charges + parsedCategoryData.installation_charges;
-       
-        
+      parsedCategoryData.total_amount =
+        parseFloat(backend_total_amount) +
+        parseFloat(parsedCategoryData.rate) +
+       parseFloat (parsedCategoryData.delivery_charges) +
+       parseFloat (parsedCategoryData.installation_charges);
     }
-    
 
     //calculation for wallpaper
     if (parsedCategoryData.category_type === "Wallpaper") {
@@ -1570,29 +1569,38 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       let backend_total_rate = 0;
 
       let backend_sqft =
-        (parsedCategoryData.height * parsedCategoryData.width) / 144;
+        (parseFloat(parsedCategoryData.height) *
+          parseFloat(parsedCategoryData.width)) /
+        144;
       // backend_sqft = backend_sqft * parsedCategoryData.quantity;
       parsedCategoryData.sqft = backend_sqft;
 
-      let number_of_rolls = backend_sqft / 55;
-      number_of_rolls =
-        (Math.floor(number_of_rolls * 10) + 1) / 10; // upper round off
+      let number_of_rolls = parseFloat(backend_sqft) / 55;
+      number_of_rolls = (Math.floor(number_of_rolls * 10) + 1) / 10; // upper round off
       parsedCategoryData.number_of_rolls = number_of_rolls;
-      
-      let installation_charges =
-        parsedCategoryData.installation_rate_per_roll * number_of_rolls;
-      parsedCategoryData.installation_charges = installation_charges;
-      
-      
-      if(parsedCategoryData.discount_type === "Flat"){
-        backend_final_total_amount= (parsedCategoryData.rate - parsedCategoryData.discount_on_product) + installation_charges + parsedCategoryData.delivery_charges
-        parsedCategoryData.total_amount = backend_final_total_amount;
 
-      }else if(parsedCategoryData.discount_type === "Percentage"){
-        backend_final_total_amount= (parsedCategoryData.rate - (parsedCategoryData.rate * (parsedCategoryData.discount_on_product / 100))) + installation_charges + parsedCategoryData.delivery_charges
+      let installation_charges =
+        parseFloat(parsedCategoryData.installation_rate_per_roll) *
+        number_of_rolls;
+      
+      parsedCategoryData.installation_charges = installation_charges;
+
+      if (parsedCategoryData.discount_type === "Flat") {
+        backend_final_total_amount =
+          parseFloat(parsedCategoryData.rate) -
+          parseFloat(parsedCategoryData.discount_on_product) +
+          installation_charges +
+          parseFloat(parsedCategoryData.delivery_charges);
+        parsedCategoryData.total_amount = backend_final_total_amount;
+      } else if (parsedCategoryData.discount_type === "Percentage") {
+        backend_final_total_amount =
+          parseFloat(parsedCategoryData.rate) -
+          parseFloat(parsedCategoryData.rate) *
+            (parseFloat(parsedCategoryData.discount_on_product) / 100) +
+          installation_charges +
+          parseFloat(parsedCategoryData.delivery_charges);
         parsedCategoryData.total_amount = backend_final_total_amount;
       }
-       
     }
     // calculation for curtains
 
@@ -1633,7 +1641,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     //       throw new Error("total amount is not equal to backend total amount");
     //     }
     //   }
-      
+
     // }
 
     // calculations for sofa
@@ -1715,7 +1723,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     //       throw new Error("total amount is not equal to backend total amount");
     //     }
     //   }
-      
+
     // }
 
     //calculations for chair
@@ -1723,11 +1731,9 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       let backend_total_amount = 0;
       let backend_final_total_amount = 0;
       let backend_total_rate = 0;
-    
-     
 
       parsedCategoryData.fabrics.forEach((fabric) => {
-        backend_total_rate = fabric.rate * fabric.quantity;
+        backend_total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
         fabric.total_rate = backend_total_rate;
         backend_total_amount += backend_total_rate;
       });
@@ -1737,7 +1743,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       //     backend_total_amount -
       //     parsedCategoryData.discount_on_product +
       //     parsedCategoryData.delivery_charges;
-         
+
       //   parsedCategoryData.total_amount = backend_final_total_amount;
       // } else if (parsedCategoryData.discount_type === "Percentage") {
       //   backend_final_total_amount =
@@ -1749,43 +1755,42 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       //    parsedCategoryData.total_amount = backend_final_total_amount;
       // }
 
-      parsedCategoryData.total_amount = backend_total_amount + parsedCategoryData.delivery_charges + parsedCategoryData.installation_charges;
-      
-
-      
+      parsedCategoryData.total_amount =
+        parseFloat(backend_total_amount) +
+        parseFloat(parsedCategoryData.delivery_charges) +
+        parseFloat(parsedCategoryData.installation_charges);
     }
-
 
     //calculation for panels
     if (parsedCategoryData.category_type === "Panels") {
       let backend_total_amount = 0;
       let backend_final_total_amount = 0;
       let backend_total_rate = 0;
+
       parsedCategoryData.fabrics.forEach((fabric) => {
-        backend_total_rate = fabric.rate * fabric.quantity;
+        backend_total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
         fabric.total_rate = backend_total_rate;
         backend_total_amount += backend_total_rate;
       });
 
       if (parsedCategoryData.discount_type === "Flat") {
         backend_final_total_amount =
-          backend_total_amount -
-          parsedCategoryData.discount_on_product +
-          parsedCategoryData.delivery_charges+ parsedCategoryData.installation_charges;
+          parseFloat(backend_total_amount) -
+          parseFloat(parsedCategoryData.discount_on_product) +
+          parseFloat(parsedCategoryData.delivery_charges) +
+          parseFloat(parsedCategoryData.installation_charges);
 
         parsedCategoryData.total_amount = backend_final_total_amount;
       } else if (parsedCategoryData.discount_type === "Percentage") {
         backend_final_total_amount =
-         ( backend_total_amount -
-          backend_total_amount *
-            (parsedCategoryData.discount_on_product / 100)) +
-          parsedCategoryData.delivery_charges+ parsedCategoryData.installation_charges;
+          parseFloat(backend_total_amount) -
+          parseFloat(backend_total_amount) *
+            (parseFloat(parsedCategoryData.discount_on_product) / 100) +
+          parseFloat(parsedCategoryData.delivery_charges) +
+          parseFloat(parsedCategoryData.installation_charges);
 
         parsedCategoryData.total_amount = backend_final_total_amount;
       }
-
-    
-   
     }
 
     console.log("parsedCategoryData", parsedCategoryData);

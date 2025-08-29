@@ -50,6 +50,7 @@ export const createInvoice = asyncHandler(async (req, res) => {
     );
   }, 0);
 
+  // console.log("Calculated total:", total);
   // if (total !== total_amount) {
   //   res.status(400);
   //   throw new Error("Total amount does not match the quotation's final total amount");
@@ -149,8 +150,8 @@ export const getSingleInvoice = asyncHandler(async (req, res) => {
     {
       $unwind: {
         path: "$quotation",
-        preserveNullAndEmptyArrays: true
-      }
+        preserveNullAndEmptyArrays: true,
+      },
     },
     {
       $project: {
