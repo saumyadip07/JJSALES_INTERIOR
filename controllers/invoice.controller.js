@@ -139,6 +139,20 @@ export const getSingleInvoice = asyncHandler(async (req, res) => {
       },
     },
     {
+      $lookup: {
+        from: "quotations",
+        localField: "quotation_id",
+        foreignField: "_id",
+        as: "quotation",
+      },
+    },
+    {
+      $unwind: {
+        path: "$quotation",
+        preserveNullAndEmptyArrays: true
+      }
+    },
+    {
       $project: {
         _id: 1,
         quotation_id: 1,
@@ -156,8 +170,8 @@ export const getSingleInvoice = asyncHandler(async (req, res) => {
           full_name: "$customer.full_name",
           email: "$customer.email",
           phone: "$customer.phone",
-          address: "$customer.address",
         },
+        address: { $ifNull: ["$quotation.delivery_address", "N/A"] },
       },
     },
   ]);
