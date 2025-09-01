@@ -1477,7 +1477,7 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     if (reference_name && reference_phone) {
       const phoneStr = String(reference_phone).trim();
       let referenceCustomer = existingCustomersByPhone.get(phoneStr);
-      console.log("first",referenceCustomer);
+      // console.log("first",referenceCustomer);
       if (!referenceCustomer) {
         referenceCustomer = await CustomerModel.create({
           full_name: reference_name.trim(),
@@ -1486,12 +1486,12 @@ export const updateCustomer = asyncHandler(async (req, res) => {
           created_by: customer.created_by,
         });
         existingCustomersByPhone.set(phoneStr, referenceCustomer);
-        console.log("second",referenceCustomer);
+        // console.log("second",referenceCustomer);
       }
-      console.log("third",referenceCustomer);
+      // console.log("third",referenceCustomer);
       referenceId = referenceCustomer?._id;
     }
-    console.log("referenceId",referenceId);
+    // console.log("referenceId",referenceId);
     updateData.reference_name = referenceId;
     // updateData.reference_phone = reference_phone || null;
   }
