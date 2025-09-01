@@ -960,10 +960,130 @@ export const getCustomerBySearch = asyncHandler(async (req, res) => {
 
 export const getSingleCustomer = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  const customer = await CustomerModel.findOne({
-    _id: id,
-    isDeleted: false,
-  }).select("-password");
+  // const customer = await CustomerModel.findOne({
+  //   _id: id,
+  //   isDeleted: false,
+  // }).select("-password");
+
+  const customer =await CustomerModel.aggregate([
+    {
+      $match: { _id: CustomerModel.Types.ObjectId(id), isDeleted: false },
+    },
+    {
+      $lookup: {
+        from: "customers", // assuming reference_name points to Customer
+        localField: "reference_name",
+        foreignField: "_id",
+        as: "reference",
+      },
+    },
+    {
+      $unwind: {
+        path: "$reference",
+        preserveNullAndEmptyArrays: true,
+      },
+    },
+    {
+      $lookup: {
+        from: "customers", // assuming interior_designer_name also points to Customer
+        localField: "interior_designer_name",
+        foreignField: "_id",
+        as: "interior_designer",
+      },
+    },
+    {
+      $unwind: {
+        path: "$interior_designer",
+        preserveNullAndEmptyArrays: true,
+      },
+    },
+    {
+      $lookup: {
+        from: "customers",
+        localField: "family_members.family_member_name",
+        foreignField: "_id",
+        as: "family_members_details",
+      },
+    },
+    {
+      $addFields: {
+        family_members: {
+          $map: {
+            input: "$family_members",
+            as: "fm",
+            in: {
+              _id: "$$fm._id",
+              relation: "$$fm.relation",
+              name: {
+                $let: {
+                  vars: {
+                    match: {
+                      $arrayElemAt: [
+                        {
+                          $filter: {
+                            input: "$family_members_details",
+                            cond: {
+                              $eq: ["$$this._id", "$$fm.family_member_name"],
+                            },
+                          },
+                        },
+                        0,
+                      ],
+                    },
+                  },
+                  in: "$$match.full_name",
+                },
+              },
+              phone: {
+                $let: {
+                  vars: {
+                    match: {
+                      $arrayElemAt: [
+                        {
+                          $filter: {
+                            input: "$family_members_details",
+                            cond: {
+                              $eq: ["$$this._id", "$$fm.family_member_name"],
+                            },
+                          },
+                        },
+                        0,
+                      ],
+                    },
+                  },
+                  in: "$$match.phone",
+                },
+              }
+                      
+            }
+          }
+        }
+      }
+    },
+    {
+      $addFields: {
+        reference_name: "$reference.full_name",
+        reference_phone: "$reference.phone",
+        interior_designer_name: "$interior_designer.full_name",
+        interior_designer_phone: "$interior_designer.phone",
+      },
+    },
+    {
+      $project: {
+        _id: 1,
+        full_name: 1,
+        phone: 1,
+        address: 1,
+        isSameAddress: 1,
+        openQuotation: 1,
+        reference_name: 1,
+        reference_phone: 1,
+        interior_designer_name: 1,
+        interior_designer_phone: 1,
+        family_members: 1,
+      },
+    },
+  ])
 
   if (!customer) {
     res.status(400);
