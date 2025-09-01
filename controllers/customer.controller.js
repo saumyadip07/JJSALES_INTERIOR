@@ -1,5 +1,6 @@
 //Packages
 import asyncHandler from "express-async-handler";
+import mongoose from "mongoose";
 //Helpers
 import { hashPassword } from "../helper/passwordHelper.js";
 //Models
@@ -332,7 +333,8 @@ export const addCustomer = asyncHandler(async (req, res) => {
   if (interior_designer_phone)
     requestPhones.push(String(interior_designer_phone).trim());
   family_members.forEach((m) => {
-    if (m.family_member_phone) requestPhones.push(String(m.family_member_phone).trim());
+    if (m.family_member_phone)
+      requestPhones.push(String(m.family_member_phone).trim());
   });
 
   const uniquePhones = new Set(requestPhones);
@@ -369,31 +371,31 @@ export const addCustomer = asyncHandler(async (req, res) => {
   //check reference phone in db
 
   if (reference_phone?.trim()) {
-
     const existingReference = await CustomerModel.findOne({
       phone: String(reference_phone).trim(),
       isDeleted: false,
     });
     if (existingReference) {
       res.status(400);
-      throw new Error("In Reference already a customer with this phone number exists . So you can't add this reference.");
+      throw new Error(
+        "In Reference already a customer with this phone number exists . So you can't add this reference."
+      );
     }
   }
-  
 
   //check interior designer phone in db
   if (interior_designer_phone?.trim()) {
-
     const existingInteriorDesigner = await CustomerModel.findOne({
       phone: String(interior_designer_phone).trim(),
       isDeleted: false,
     });
     if (existingInteriorDesigner) {
       res.status(400);
-      throw new Error("In Interior Designer already a customer with this phone number exists . So you can't add this interior designer.");
+      throw new Error(
+        "In Interior Designer already a customer with this phone number exists . So you can't add this interior designer."
+      );
     }
   }
-    
 
   //check family member phone in db
 
@@ -405,11 +407,12 @@ export const addCustomer = asyncHandler(async (req, res) => {
       });
       if (existingFamilyMember) {
         res.status(400);
-        throw new Error("In Family member already a customer with this phone number exists . So you can't add this family member.");
+        throw new Error(
+          "In Family member already a customer with this phone number exists . So you can't add this family member."
+        );
       }
     }
   }
-
 
   // ===== 2. Process and Consolidate Related Contacts =====
   const existingCustomersByPhone = new Map();
@@ -555,16 +558,33 @@ export const addCustomer = asyncHandler(async (req, res) => {
   }
 
   // ===== 7. Respond to the Client =====
-  const customerData = await CustomerModel.findById(newCustomer._id).select(
-    "-password")
+  let customerData = await CustomerModel.findById(newCustomer._id)
+    .select("-password")
     .populate("reference_name", "full_name phone") // show name & phone
     .populate("interior_designer_name", "full_name phone")
     .populate("family_members.family_member_name", "full_name phone");
-  
+
+  // Convert to plain JS object
+  customerData = customerData.toObject();
+
+  // Flatten reference
+  const formattedCustomer = {
+    ...customerData,
+    reference_name: customerData.reference_name?.full_name || null,
+    reference_phone: customerData.reference_name?.phone || null,
+    interior_designer_name:
+      customerData.interior_designer_name?.full_name || null,
+    interior_designer_phone: customerData.interior_designer_name?.phone || null,
+    family_members: (customerData.family_members || []).map((fm) => ({
+      family_member_name: fm.family_member_name?.full_name || null,
+      family_member_phone: fm.family_member_name?.phone || null,
+    })),
+  };
+
   res.status(201).json({
     success: true,
     message: "Customer added successfully",
-    data: customerData,
+    data: formattedCustomer,
   });
 });
 
@@ -866,7 +886,7 @@ export const getCustomerBySearch = asyncHandler(async (req, res) => {
             in: {
               _id: "$$fm._id",
               relation: "$$fm.relation",
-              name: {
+              family_member_name: {
                 $let: {
                   vars: {
                     match: {
@@ -886,7 +906,7 @@ export const getCustomerBySearch = asyncHandler(async (req, res) => {
                   in: "$$match.full_name",
                 },
               },
-              phone: {
+              family_member_phone: {
                 $let: {
                   vars: {
                     match: {
@@ -965,9 +985,9 @@ export const getSingleCustomer = asyncHandler(async (req, res) => {
   //   isDeleted: false,
   // }).select("-password");
 
-  const customer =await CustomerModel.aggregate([
+  const customer = await CustomerModel.aggregate([
     {
-      $match: { _id: CustomerModel.Types.ObjectId(id), isDeleted: false },
+      $match: { _id: new mongoose.Types.ObjectId(id), isDeleted: false },
     },
     {
       $lookup: {
@@ -1014,7 +1034,7 @@ export const getSingleCustomer = asyncHandler(async (req, res) => {
             in: {
               _id: "$$fm._id",
               relation: "$$fm.relation",
-              name: {
+              family_member_name: {
                 $let: {
                   vars: {
                     match: {
@@ -1034,7 +1054,7 @@ export const getSingleCustomer = asyncHandler(async (req, res) => {
                   in: "$$match.full_name",
                 },
               },
-              phone: {
+              family_member_phone: {
                 $let: {
                   vars: {
                     match: {
@@ -1053,12 +1073,11 @@ export const getSingleCustomer = asyncHandler(async (req, res) => {
                   },
                   in: "$$match.phone",
                 },
-              }
-                      
-            }
-          }
-        }
-      }
+              },
+            },
+          },
+        },
+      },
     },
     {
       $addFields: {
@@ -1083,16 +1102,16 @@ export const getSingleCustomer = asyncHandler(async (req, res) => {
         family_members: 1,
       },
     },
-  ])
+  ]);
 
-  if (!customer) {
+  if (!customer|| customer.length === 0) {
     res.status(400);
     throw new Error("Customer not found");
   }
   res.status(200).json({
     success: true,
     message: "Customer fetched successfully",
-    data: customer,
+    data: customer[0],
   });
 });
 /**
