@@ -1755,10 +1755,40 @@ export const updateCustomer = asyncHandler(async (req, res) => {
 export const deleteCustomer = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const customer = await CustomerModel.findOne({ _id: id, isDeleted: false });
+
+
   if (!customer) {
     res.status(400);
     throw new Error("Customer not found");
   }
+
+  //check if customer has any quotations
+  const linkedQuotations = await QuotationModel.find({
+    customer_id: id,
+    isDeleted: false,
+  });
+  if (linkedQuotations.length > 0) {
+    res.status(400);
+    throw new Error(
+      "Cannot delete customer with existing linked quotations."
+    );
+  }
+  //check if customer is referenced as reference_name or interior_designer_name or family member in other customers
+  const referencingCustomers = await CustomerModel.find({
+    isDeleted: false,
+    $or: [
+      { reference_name: id },
+      { interior_designer_name: id },
+      { "family_members.family_member_name": id },
+    ],
+  });
+  if (referencingCustomers.length > 0) {
+    res.status(400);
+    throw new Error(
+      "Cannot delete customer who is referenced in other customers (as reference, interior designer, or family member)."
+    );
+  }
+  
   const updatedCustomer = await CustomerModel.findByIdAndUpdate(
     id,
     { isDeleted: true },
