@@ -30,10 +30,10 @@ const customerSchema = new mongoose.Schema(
         address_type: {
           type: String,
         },
-       street_address: {
-        type: String,
-        default: null,
-       },
+        street_address: {
+          type: String,
+          default: null,
+        },
         map_location: {
           type: String,
           default: null,
@@ -61,21 +61,21 @@ const customerSchema = new mongoose.Schema(
       default: null,
     },
     reference_name: {
-      type: String,
-      default: null,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Customer",
     },
-    reference_phone: {
-      type: Number,
-      default: null,
-    },
+    // reference_phone: {
+    //   type: String,
+    //   default: null,
+    // },
     interior_designer_name: {
-      type: String,
-      default: null,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Customer",
     },
-    interior_designer_phone: {
-      type: Number,
-      default: null,
-    },
+    // interior_designer_phone: {
+    //   type: String,
+    //   default: null,
+    // },
     alternate_phone: {
       type: String,
       default: null,
@@ -83,11 +83,12 @@ const customerSchema = new mongoose.Schema(
     family_members: [
       {
         family_member_name: {
-          type: String,
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Customer",
         },
-        family_member_phone: {
-          type: String,
-        },
+        // family_member_phone: {
+        //   type: String,
+        // },
       },
     ],
     created_by: {
@@ -105,7 +106,6 @@ const customerSchema = new mongoose.Schema(
         default: "Customer",
       },
     ],
-    
 
     resetPasswordToken: {
       type: String,

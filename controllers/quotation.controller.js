@@ -17,8 +17,9 @@ dayjs.extend(utc);
 dayjs.extend(timezone);
 import filesModel from "../models/file.model.js";
 import { generateQuotationId } from "../helper/randomNumberGenerator.js";
-import { math_round } from "../helper/mathHelper.js";
-import { parse } from "path";
+
+
+
 
 /*
 @desc delete each object of category_data or delete the room
@@ -751,6 +752,7 @@ export const createQuotation = asyncHandler(async (req, res) => {
     reference_name,
     reference_phone,
     delivery_address,
+    delivery_address_option,
     delivery_date,
     contact_person_name,
     contact_phone,
@@ -762,6 +764,8 @@ export const createQuotation = asyncHandler(async (req, res) => {
   );
 
   //if reference person is not register as a customer add it as a customer
+  let reference_id = null;
+  let updated_reference_phone = null;
   if (reference_name && reference_phone) {
     const existedCustomer = await CustomerModel.findOne({
       phone: reference_phone.trim(),
@@ -773,14 +777,22 @@ export const createQuotation = asyncHandler(async (req, res) => {
         full_name: reference_name?.trim(),
         phone: reference_phone?.trim(),
       });
+      reference_id = newCustomer._id;
+      updated_reference_phone = newCustomer.phone;
       if (!newCustomer) {
         res.status(400);
         throw new Error("Failed to add reference person as a customer");
       }
     }
+    else {
+      reference_id = existedCustomer._id;
+      updated_reference_phone = existedCustomer.phone;
+    }
   }
   // if contact person is not register as a customer add it as a customer
 
+  let contact_person_id = null;
+  let updated_contact_phone = null;
   if (contact_person_name && contact_phone) {
     const existedCustomer = await CustomerModel.findOne({
       phone: contact_phone.trim(),
@@ -791,10 +803,17 @@ export const createQuotation = asyncHandler(async (req, res) => {
         full_name: contact_person_name?.trim(),
         phone: contact_phone?.trim(),
       });
+      contact_person_id = newCustomer._id;
+      updated_contact_phone = newCustomer.phone;
+      
       if (!newCustomer) {
         res.status(400);
         throw new Error("Failed to add contact person as a customer");
       }
+    }
+    else {
+      contact_person_id = existedCustomer._id;
+      updated_contact_phone = existedCustomer.phone;
     }
   }
 
@@ -803,12 +822,13 @@ export const createQuotation = asyncHandler(async (req, res) => {
   const newQuotation = await QuotationModel.create({
     customer_id,
     full_name: customer?.full_name,
-    reference_name,
-    reference_phone,
+    reference_name: reference_id,
+    reference_phone: updated_reference_phone,
     delivery_address,
+    delivery_address_option,
     delivery_date,
-    contact_person_name,
-    contact_phone,
+    contact_person_name: contact_person_id,
+    contact_phone: updated_contact_phone,
     timeZone,
     quotationId,
   });
@@ -1173,6 +1193,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     reference_phone,
     delivery_date,
     delivery_address,
+    delivery_address_option,
     contact_person_name,
     contact_phone,
     timeZone,
@@ -1193,6 +1214,8 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     throw new Error("Missing required field: customer_id in request body.");
   }
 
+  let reference_id = null;
+  let updated_reference_phone = null;
   if (reference_name && reference_phone) {
     const customer = await CustomerModel.findOne({
       full_name: reference_name,
@@ -1204,9 +1227,17 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         full_name: reference_name,
         phone: reference_phone,
       });
+      reference_id = newCustomer._id;
+      updated_reference_phone = newCustomer.phone;
+    }else{
+      reference_id = customer._id;
+      updated_reference_phone = customer.phone;
     }
   }
 
+
+  let contact_person_id = null;
+  let updated_contact_phone = null;
   if (contact_person_name && contact_phone) {
     const customer = await CustomerModel.findOne({
       full_name: contact_person_name,
@@ -1218,6 +1249,11 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         full_name: contact_person_name,
         phone: contact_phone,
       });
+      contact_person_id = newCustomer._id;
+      updated_contact_phone = newCustomer.phone;
+    }else{
+      contact_person_id = customer._id;
+      updated_contact_phone = customer.phone;
     }
   }
 
@@ -1244,15 +1280,17 @@ export const updateQuotation = asyncHandler(async (req, res) => {
   if (reference_name !== undefined)
     quotation.set("reference_name", reference_name);
   if (reference_phone !== undefined)
-    quotation.set("reference_phone", reference_phone);
+    quotation.set("reference_phone", updated_reference_phone);
   if (delivery_date !== undefined)
     quotation.set("delivery_date", delivery_date);
   if (delivery_address !== undefined)
     quotation.set("delivery_address", delivery_address);
+  if (delivery_address_option !== undefined)
+    quotation.set("delivery_address_option", delivery_address_option);
   if (contact_person_name !== undefined)
     quotation.set("contact_person_name", contact_person_name);
   if (contact_phone !== undefined)
-    quotation.set("contact_phone", contact_phone);
+    quotation.set("contact_phone", updated_contact_phone);
   if (timeZone !== undefined) quotation.set("timeZone", timeZone);
   if (customer_id !== undefined) {
     quotation.set("customer_id", customer_id);
@@ -1858,26 +1896,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
   // 4. Save the quotation document (this will save all remaining changes)
   await quotation.save();
 
-  //   const data = {
-  //     success: true,
-  //     message: "Quotation updated successfully",
-  //     quotation_id: quotation?._id,
-  //     room_id: targetRoom?._id,
-  //     // updatedQuotation: quotation, // Send the full updated quotation back
 
-  //   };
-
-  //   if (targetRoom) {
-  //     data.room_id = targetRoom._id;
-  //   }
-  //   if (targetCategoryItem) {
-  //     data.category_data_item_id = targetCategoryItem._id;
-  //   }
-
-  //   res.status(200).json({
-  //     data,
-  //   });
-  // });
 
   const responseData = {
     success: true,

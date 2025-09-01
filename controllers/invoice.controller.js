@@ -436,7 +436,7 @@ export const updateInvoice = asyncHandler(async (req, res) => {
     res.status(400);
     throw new Error("Invoice is already fully paid and cannot be updated");
   }
-  if (amount_paid > 0) {
+  if (amount_paid >= 0) {
     if (invoice.total_amount < invoice.amount_paid + amount_paid) {
       res.status(400);
       throw new Error("Amount paid exceeds total amount");
