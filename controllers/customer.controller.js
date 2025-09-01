@@ -375,12 +375,25 @@ export const addCustomer = asyncHandler(async (req, res) => {
       phone: String(reference_phone).trim(),
       isDeleted: false,
     });
-    if (existingReference) {
+
+    let id = existingReference?._id;
+
+    const newExistingReference = await CustomerModel.findOne({
+      phone: String(reference_phone).trim(),
+      isDeleted: false,
+      _id: { $ne: id },
+    });
+    if (newExistingReference) {
       res.status(400);
       throw new Error(
         "In Reference already a customer with this phone number exists . So you can't add this reference."
       );
     }
+      
+    
+    
+    
+  
   }
 
   //check interior designer phone in db
@@ -389,7 +402,13 @@ export const addCustomer = asyncHandler(async (req, res) => {
       phone: String(interior_designer_phone).trim(),
       isDeleted: false,
     });
-    if (existingInteriorDesigner) {
+    let id = existingInteriorDesigner?._id;
+    const newExistingInteriorDesigner = await CustomerModel.findOne({
+      phone: String(interior_designer_phone).trim(),
+      isDeleted: false,
+      _id: { $ne: id },
+    });
+    if (newExistingInteriorDesigner) {
       res.status(400);
       throw new Error(
         "In Interior Designer already a customer with this phone number exists . So you can't add this interior designer."
@@ -405,10 +424,16 @@ export const addCustomer = asyncHandler(async (req, res) => {
         phone: String(member.family_member_phone).trim(),
         isDeleted: false,
       });
-      if (existingFamilyMember) {
+      let id = existingFamilyMember?._id;
+      const newExistingFamilyMember = await CustomerModel.findOne({
+        phone: String(member.family_member_phone).trim(),
+        isDeleted: false,
+        _id: { $ne: id },
+      });
+      if (newExistingFamilyMember) {
         res.status(400);
         throw new Error(
-          "In Family member already a customer with this phone number exists . So you can't add this family member."
+          "In Family Member already a customer with this phone number exists . So you can't add this family member."
         );
       }
     }
