@@ -5,6 +5,7 @@ import mongoose from "mongoose";
 import { hashPassword } from "../helper/passwordHelper.js";
 //Models
 import CustomerModel from "../models/customer.model.js";
+import QuotationModel from "../models/quotation.model.js";
 import RoleModel from "../models/role.model.js";
 
 // ---------------------------------------------------------------------
@@ -1788,7 +1789,7 @@ export const deleteCustomer = asyncHandler(async (req, res) => {
       "Cannot delete customer who is referenced in other customers (as reference, interior designer, or family member)."
     );
   }
-  
+
   const updatedCustomer = await CustomerModel.findByIdAndUpdate(
     id,
     { isDeleted: true },
