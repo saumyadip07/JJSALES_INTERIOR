@@ -636,10 +636,73 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
   }
 
   //populate customer details
-  await quotation.populate(
-    "customer_id",
-    "full_name phone email address family_members"
-  );
+  // await quotation.populate(
+  //   "customer_id",
+  //   "full_name phone email address family_members"
+  // );
+
+  const data = await QuotationModel.aggregate([
+    {
+      $match: {
+        _id: new mongoose.Types.ObjectId(quotation_id),
+        isDeleted: false,
+      },
+    },
+    {
+      $lookup: {
+        from: "customers",
+        localField: "customer_id",
+        foreignField: "_id",
+        as: "customer",
+      },
+    },
+    { $unwind: { path: "$customer", preserveNullAndEmptyArrays: true } },
+    {
+      $lookup: {
+        from: "customers",
+        localField: "reference_name",
+        foreignField: "_id",
+        as: "reference",
+      },
+    },
+    { $unwind: { path: "$reference", preserveNullAndEmptyArrays: true } },
+    {
+      $lookup: {
+        from: "customers",
+        localField: "contact_person_name",
+        foreignField: "_id",
+        as: "contact_person",
+      },
+    },
+    { $unwind: { path: "$contact_person", preserveNullAndEmptyArrays: true } },
+    {
+      $addFields: {
+        customer_details: {
+          _id: "$customer._id",
+          full_name: "$customer.full_name",
+          phone: "$customer.phone",
+          email: "$customer.email",
+          address: "$customer.address",
+          family_members: "$customer.family_members",
+        },
+        reference_name: "$reference.full_name",
+        reference_phone: "$reference.phone",
+        contact_person_name: "$contact_person.full_name",
+        contact_phone: "$contact_person.phone",
+      },
+    },
+
+    {
+      $project: {
+        customer_details: 1,
+        rooms: 1,
+        reference_name: 1,
+        reference_phone: 1,
+        contact_person_name: 1,
+        contact_phone: 1,
+      },
+    },
+  ]);
 
   // const roomCategoryData = quotation.rooms.map((room) => ({
 
@@ -674,8 +737,8 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
     success: true,
     message: "Quotation fetched successfully",
     // data: roomCategoryData,
-    data: quotation,
-    final_total_amount: quotation.final_total_amount||0,
+    data: data[0],
+    final_total_amount: quotation.final_total_amount || 0,
   });
 });
 
@@ -893,9 +956,14 @@ export const createQuotation = asyncHandler(async (req, res) => {
       isDeleted: false,
     });
 
-    if (existedCustomer.full_name.trim().toLowerCase() !== reference_name.trim().toLowerCase()) { 
+    if (
+      existedCustomer.full_name.trim().toLowerCase() !==
+      reference_name.trim().toLowerCase()
+    ) {
       res.status(400);
-      throw new Error("Reference name does not match the existing customer's name");
+      throw new Error(
+        "Reference name does not match the existing customer's name"
+      );
     }
 
     if (!existedCustomer) {
@@ -919,14 +987,18 @@ export const createQuotation = asyncHandler(async (req, res) => {
   let updated_contact_name = null;
   if (contact_person_name && contact_phone) {
     const existedCustomer = await CustomerModel.findOne({
-     
       phone: contact_phone.trim(),
       isDeleted: false,
     });
 
-    if (existedCustomer.full_name.trim().toLowerCase() !== contact_person_name.trim().toLowerCase()) { 
+    if (
+      existedCustomer.full_name.trim().toLowerCase() !==
+      contact_person_name.trim().toLowerCase()
+    ) {
       res.status(400);
-      throw new Error("Contact name does not match the existing customer's name");
+      throw new Error(
+        "Contact name does not match the existing customer's name"
+      );
     }
 
     if (!existedCustomer) {
@@ -1367,13 +1439,17 @@ export const updateQuotation = asyncHandler(async (req, res) => {
   let updated_reference_phone = null;
   if (reference_name && reference_phone) {
     const customer = await CustomerModel.findOne({
-      
       phone: reference_phone,
       isDeleted: false,
     });
-    if(!customer.full_name.trim().toLowerCase() === reference_name.trim().toLowerCase()) {
+    if (
+      !customer.full_name.trim().toLowerCase() ===
+      reference_name.trim().toLowerCase()
+    ) {
       res.status(400);
-      throw new Error("Reference name does not match the existing customer's name");
+      throw new Error(
+        "Reference name does not match the existing customer's name"
+      );
     }
     if (!customer) {
       const newCustomer = await CustomerModel.create({
@@ -1392,13 +1468,17 @@ export const updateQuotation = asyncHandler(async (req, res) => {
   let updated_contact_phone = null;
   if (contact_person_name && contact_phone) {
     const customer = await CustomerModel.findOne({
-     
       phone: contact_phone,
       isDeleted: false,
     });
-    if(!customer.full_name.trim().toLowerCase() === contact_person_name.trim().toLowerCase()) {
+    if (
+      !customer.full_name.trim().toLowerCase() ===
+      contact_person_name.trim().toLowerCase()
+    ) {
       res.status(400);
-      throw new Error("Contact person name does not match the existing customer's name");
+      throw new Error(
+        "Contact person name does not match the existing customer's name"
+      );
     }
     if (!customer) {
       const newCustomer = await CustomerModel.create({
@@ -2087,7 +2167,6 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     responseData.delivery_address = delivery_address;
     responseData.delivery_address_option = delivery_address_option;
     responseData.timeZone = timeZone;
-
   } else if (targetRoom) {
     // If only a room was targeted but not a specific item
     responseData.room_id = targetRoom._id;
