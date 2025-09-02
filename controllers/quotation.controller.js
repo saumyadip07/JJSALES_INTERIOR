@@ -700,6 +700,20 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
         reference_phone: 1,
         contact_person_name: 1,
         contact_phone: 1,
+        createdAt: 1,
+        updatedAt: 1,
+        delivery_date: 1,
+        delivery_address: 1,
+        delivery_address_option: 1,
+        timeZone: 1,
+        quotationId: 1,
+        isOpen: 1,
+        isInvoiced: 1,
+        final_total_amount: 1,
+        isDeleted: 1,
+
+       
+
       },
     },
   ]);
@@ -738,7 +752,7 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
     message: "Quotation fetched successfully",
     // data: roomCategoryData,
     data: data[0],
-    final_total_amount: quotation.final_total_amount || 0,
+   
   });
 });
 
