@@ -18,9 +18,6 @@ dayjs.extend(timezone);
 import filesModel from "../models/file.model.js";
 import { generateQuotationId } from "../helper/randomNumberGenerator.js";
 
-
-
-
 /*
 @desc delete each object of category_data or delete the room
 @route delete /quotation/delete/:quotationid
@@ -746,6 +743,129 @@ export const getCategoryData = asyncHandler(async (req, res) => {
 });
 
 // quotation create
+// export const createQuotation = asyncHandler(async (req, res) => {
+//   const {
+//     customer_id,
+//     reference_name,
+//     reference_phone,
+//     delivery_address,
+//     delivery_address_option,
+//     delivery_date,
+//     contact_person_name,
+//     contact_phone,
+//     timeZone,
+//   } = req.body;
+
+//   const customer = await CustomerModel.findById(customer_id).select(
+//     "+full_name"
+//   );
+
+//   //if reference person is not register as a customer add it as a customer
+//   let reference_id = null;
+//   let updated_reference_phone = null;
+//   if (reference_name && reference_phone) {
+//     const existedCustomer = await CustomerModel.findOne({
+//       phone: reference_phone.trim(),
+//       isDeleted: false,
+//     });
+//     console.log("existedCustomer", existedCustomer);
+//     if (!existedCustomer) {
+//       const newCustomer = await CustomerModel.create({
+//         full_name: reference_name?.trim(),
+//         phone: reference_phone?.trim(),
+//       });
+//       reference_id = newCustomer._id;
+//       updated_reference_phone = newCustomer.phone;
+//       if (!newCustomer) {
+//         res.status(400);
+//         throw new Error("Failed to add reference person as a customer");
+//       }
+//     } else {
+//       reference_id = existedCustomer._id;
+//       updated_reference_phone = existedCustomer.phone;
+//     }
+//   }
+//   // if contact person is not register as a customer add it as a customer
+
+//   let contact_person_id = null;
+//   let updated_contact_phone = null;
+//   if (contact_person_name && contact_phone) {
+//     const existedCustomer = await CustomerModel.findOne({
+//       phone: contact_phone.trim(),
+//       isDeleted: false,
+//     });
+//     if (!existedCustomer) {
+//       const newCustomer = await CustomerModel.create({
+//         full_name: contact_person_name?.trim(),
+//         phone: contact_phone?.trim(),
+//       });
+//       contact_person_id = newCustomer._id;
+//       updated_contact_phone = newCustomer.phone;
+
+//       if (!newCustomer) {
+//         res.status(400);
+//         throw new Error("Failed to add contact person as a customer");
+//       }
+//     } else {
+//       contact_person_id = existedCustomer._id;
+//       updated_contact_phone = existedCustomer.phone;
+//     }
+//   }
+
+//   const quotationId = await generateQuotationId();
+//   // 1. Create the base quotation document
+//   let newQuotation = await QuotationModel.create({
+//     customer_id,
+//     full_name: customer?.full_name,
+//     reference_name: reference_id,
+//     // reference_phone: updated_reference_phone,
+//     delivery_address,
+//     delivery_address_option,
+//     delivery_date,
+//     contact_person_name: contact_person_id,
+//     // contact_phone: updated_contact_phone,
+//     timeZone,
+//     quotationId,
+//   });
+
+//   if (!newQuotation) {
+//     res.status(400);
+//     throw new Error("Failed to create quotation");
+//   }
+
+//   // 2. Generate a new ObjectId for the default room
+//   const defaultRoomId = new mongoose.Types.ObjectId();
+
+//   // Pushing the object directly will cause Mongoose to instantiate a subdocument with an _id
+//   newQuotation.rooms.push({
+//     room_name: "Room 1",
+//     category_data: [],
+//     // Mongoose will assign an _id here automatically when pushed.
+//     // We'll then retrieve it for the response.
+//   });
+
+//   const createdDefaultRoom = newQuotation.rooms[newQuotation.rooms.length - 1];
+
+//   // 4. Save the quotation to persist the default room
+//   // Note: If you don't save here, the room won't be in the database.
+
+//   const responseData = await newQuotation.save();
+
+//   newQuotation = responseData.populate(
+//     "customer_id",
+//     "reference_name reference_phone contact_person_name contact_phone"
+//   );
+
+//   // 5. Send response
+//   res.status(200).json({
+//     success: true,
+//     message: "Quotation created successfully with a default room.",
+//     quotation_id: newQuotation._id, // The ID of the main quotation
+//     default_room_id: createdDefaultRoom._id, // The ID of the newly created default room
+//     data: newQuotation, // Send the full quotation object which now includes the room
+//   });
+// });
+
 export const createQuotation = asyncHandler(async (req, res) => {
   const {
     customer_id,
@@ -763,15 +883,16 @@ export const createQuotation = asyncHandler(async (req, res) => {
     "+full_name"
   );
 
-  //if reference person is not register as a customer add it as a customer
+  // if reference person is not registered, create them
   let reference_id = null;
   let updated_reference_phone = null;
+  let updated_reference_name = null;
   if (reference_name && reference_phone) {
     const existedCustomer = await CustomerModel.findOne({
       phone: reference_phone.trim(),
       isDeleted: false,
     });
-    console.log("existedCustomer", existedCustomer);
+
     if (!existedCustomer) {
       const newCustomer = await CustomerModel.create({
         full_name: reference_name?.trim(),
@@ -779,25 +900,24 @@ export const createQuotation = asyncHandler(async (req, res) => {
       });
       reference_id = newCustomer._id;
       updated_reference_phone = newCustomer.phone;
-      if (!newCustomer) {
-        res.status(400);
-        throw new Error("Failed to add reference person as a customer");
-      }
-    }
-    else {
+      updated_reference_name = newCustomer.full_name;
+    } else {
       reference_id = existedCustomer._id;
       updated_reference_phone = existedCustomer.phone;
+      updated_reference_name = existedCustomer.full_name;
     }
   }
-  // if contact person is not register as a customer add it as a customer
 
+  // if contact person is not registered, create them
   let contact_person_id = null;
   let updated_contact_phone = null;
+  let updated_contact_name = null;
   if (contact_person_name && contact_phone) {
     const existedCustomer = await CustomerModel.findOne({
       phone: contact_phone.trim(),
       isDeleted: false,
     });
+
     if (!existedCustomer) {
       const newCustomer = await CustomerModel.create({
         full_name: contact_person_name?.trim(),
@@ -805,30 +925,25 @@ export const createQuotation = asyncHandler(async (req, res) => {
       });
       contact_person_id = newCustomer._id;
       updated_contact_phone = newCustomer.phone;
-      
-      if (!newCustomer) {
-        res.status(400);
-        throw new Error("Failed to add contact person as a customer");
-      }
-    }
-    else {
+      updated_contact_name = newCustomer.full_name;
+    } else {
       contact_person_id = existedCustomer._id;
       updated_contact_phone = existedCustomer.phone;
+      updated_contact_name = existedCustomer.full_name;
     }
   }
 
   const quotationId = await generateQuotationId();
-  // 1. Create the base quotation document
-  const newQuotation = await QuotationModel.create({
+
+  // Create quotation
+  let newQuotation = await QuotationModel.create({
     customer_id,
     full_name: customer?.full_name,
-    reference_name: reference_id,
-    reference_phone: updated_reference_phone,
+    reference_name: reference_id, // store relation
     delivery_address,
     delivery_address_option,
     delivery_date,
-    contact_person_name: contact_person_id,
-    contact_phone: updated_contact_phone,
+    contact_person_name: contact_person_id, // store relation
     timeZone,
     quotationId,
   });
@@ -838,31 +953,54 @@ export const createQuotation = asyncHandler(async (req, res) => {
     throw new Error("Failed to create quotation");
   }
 
-  // 2. Generate a new ObjectId for the default room
-  const defaultRoomId = new mongoose.Types.ObjectId();
-
-  // Pushing the object directly will cause Mongoose to instantiate a subdocument with an _id
+  // add default room
   newQuotation.rooms.push({
     room_name: "Room 1",
     category_data: [],
-    // Mongoose will assign an _id here automatically when pushed.
-    // We'll then retrieve it for the response.
   });
 
   const createdDefaultRoom = newQuotation.rooms[newQuotation.rooms.length - 1];
+  const savedQuotation = await newQuotation.save();
 
-  // 4. Save the quotation to persist the default room
-  // Note: If you don't save here, the room won't be in the database.
+  // populate reference and contact
+  await savedQuotation.populate([
+    { path: "customer_id", select: "full_name phone address" },
+    { path: "reference_name", select: "full_name phone" },
+    { path: "contact_person_name", select: "full_name phone" },
+  ]);
 
-  await newQuotation.save();
-
-  // 5. Send response
+  // send response
   res.status(200).json({
     success: true,
     message: "Quotation created successfully with a default room.",
-    quotation_id: newQuotation._id, // The ID of the main quotation
-    default_room_id: createdDefaultRoom._id, // The ID of the newly created default room
-    data: newQuotation, // Send the full quotation object which now includes the room
+    quotation_id: savedQuotation._id,
+    default_room_id: createdDefaultRoom._id,
+    data: {
+      // Flattened fields
+      customer_details: {
+        customer_id: savedQuotation.customer_id?._id,
+        full_name: savedQuotation.customer_id?.full_name,
+        phone: savedQuotation.customer_id?.phone,
+        address: savedQuotation.customer_id?.address,
+        reference_name: savedQuotation.reference_name?.full_name,
+        reference_phone: savedQuotation.reference_name?.phone,
+        contact_person_name: savedQuotation.contact_person_name?.full_name,
+        contact_phone: savedQuotation.contact_person_name?.phone,
+        delivery_date: savedQuotation.delivery_date,
+        delivery_address: savedQuotation.delivery_address,
+        delivery_address_option: savedQuotation.delivery_address_option,
+      },
+      quotationId: savedQuotation.quotationId,
+
+      timeZone: savedQuotation.timeZone,
+      isOpen: savedQuotation.isOpen,
+      final_total_amount: savedQuotation.final_total_amount,
+      isInvoiced: savedQuotation.isInvoiced,
+      isDeleted: savedQuotation.isDeleted,
+      createdAt: savedQuotation.createdAt,
+      updatedAt: savedQuotation.updatedAt,
+      rooms: savedQuotation.rooms,
+    },
   });
 });
 
@@ -1229,12 +1367,11 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       });
       reference_id = newCustomer._id;
       updated_reference_phone = newCustomer.phone;
-    }else{
+    } else {
       reference_id = customer._id;
       updated_reference_phone = customer.phone;
     }
   }
-
 
   let contact_person_id = null;
   let updated_contact_phone = null;
@@ -1251,7 +1388,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       });
       contact_person_id = newCustomer._id;
       updated_contact_phone = newCustomer.phone;
-    }else{
+    } else {
       contact_person_id = customer._id;
       updated_contact_phone = customer.phone;
     }
@@ -1525,7 +1662,9 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       let backend_total_rate = 0;
 
       let backend_sqft =
-        (parseFloat(parsedCategoryData.height) * parseFloat(parsedCategoryData.width)) / 144;
+        (parseFloat(parsedCategoryData.height) *
+          parseFloat(parsedCategoryData.width)) /
+        144;
       backend_sqft = backend_sqft * parsedCategoryData.quantity;
       parsedCategoryData.sqft = backend_sqft;
 
@@ -1545,7 +1684,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         parsedCategoryData.total_amount = backend_final_total_amount;
       } else if (parsedCategoryData.discount_type === "Percentage") {
         backend_final_total_amount =
-         parseFloat (backend_total_amount) -
+          parseFloat(backend_total_amount) -
           parseFloat(backend_total_amount) *
             (parseFloat(parsedCategoryData.discount_on_product) / 100) +
           parseFloat(parsedCategoryData.delivery_charges) +
@@ -1562,7 +1701,9 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       let backend_total_rate = 0;
 
       let backend_sqft =
-        (parseFloat(parsedCategoryData.height) * parseFloat(parsedCategoryData.width)) / 144;
+        (parseFloat(parsedCategoryData.height) *
+          parseFloat(parsedCategoryData.width)) /
+        144;
       //  backend_sqft = backend_sqft * parsedCategoryData.quantity;
       parsedCategoryData.sqft = backend_sqft;
 
@@ -1596,8 +1737,8 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       parsedCategoryData.total_amount =
         parseFloat(backend_total_amount) +
         parseFloat(parsedCategoryData.rate) +
-       parseFloat (parsedCategoryData.delivery_charges) +
-       parseFloat (parsedCategoryData.installation_charges);
+        parseFloat(parsedCategoryData.delivery_charges) +
+        parseFloat(parsedCategoryData.installation_charges);
     }
 
     //calculation for wallpaper
@@ -1620,7 +1761,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       let installation_charges =
         parseFloat(parsedCategoryData.installation_rate_per_roll) *
         number_of_rolls;
-      
+
       parsedCategoryData.installation_charges = installation_charges;
 
       if (parsedCategoryData.discount_type === "Flat") {
@@ -1895,8 +2036,6 @@ export const updateQuotation = asyncHandler(async (req, res) => {
 
   // 4. Save the quotation document (this will save all remaining changes)
   await quotation.save();
-
-
 
   const responseData = {
     success: true,
