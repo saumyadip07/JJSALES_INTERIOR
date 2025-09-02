@@ -58,7 +58,7 @@ const quotationSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Customer",
     },
-    reference_phone:String,
+    // reference_phone:String,
     delivery_date: Date,
     delivery_address: String,
     delivery_address_option: String,
@@ -66,7 +66,7 @@ const quotationSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Customer",
     },
-    contact_phone: String,
+    // contact_phone: String,
     timeZone: {
       type: String,
       default: "Asia/Kolkata",
