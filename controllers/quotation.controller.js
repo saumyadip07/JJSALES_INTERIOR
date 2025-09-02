@@ -1443,7 +1443,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       isDeleted: false,
     });
     if (
-      !customer.full_name.trim().toLowerCase() ===
+      customer.full_name.trim().toLowerCase() !==
       reference_name.trim().toLowerCase()
     ) {
       res.status(400);
@@ -1472,7 +1472,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       isDeleted: false,
     });
     if (
-      !customer.full_name.trim().toLowerCase() ===
+      customer.full_name.trim().toLowerCase() !==
       contact_person_name.trim().toLowerCase()
     ) {
       res.status(400);
