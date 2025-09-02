@@ -1117,6 +1117,7 @@ export const getSingleCustomer = asyncHandler(async (req, res) => {
       $project: {
         _id: 1,
         full_name: 1,
+        age: 1,
         phone: 1,
         address: 1,
         isSameAddress: 1,
