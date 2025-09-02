@@ -973,7 +973,7 @@ export const createQuotation = asyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
     message: "Quotation created successfully with a default room.",
-    quotation_id: savedQuotation._id,
+    _id: savedQuotation._id,
     default_room_id: createdDefaultRoom._id,
     data: {
       // Flattened fields
@@ -1415,9 +1415,9 @@ export const updateQuotation = asyncHandler(async (req, res) => {
   }
 
   if (reference_name !== undefined)
-    quotation.set("reference_name", reference_name);
-  if (reference_phone !== undefined)
-    quotation.set("reference_phone", updated_reference_phone);
+    quotation.set("reference_name", reference_id);
+  // if (reference_phone !== undefined)
+  //   quotation.set("reference_phone", updated_reference_phone);
   if (delivery_date !== undefined)
     quotation.set("delivery_date", delivery_date);
   if (delivery_address !== undefined)
@@ -1425,9 +1425,9 @@ export const updateQuotation = asyncHandler(async (req, res) => {
   if (delivery_address_option !== undefined)
     quotation.set("delivery_address_option", delivery_address_option);
   if (contact_person_name !== undefined)
-    quotation.set("contact_person_name", contact_person_name);
-  if (contact_phone !== undefined)
-    quotation.set("contact_phone", updated_contact_phone);
+    quotation.set("contact_person_name", contact_person_id);
+  // if (contact_phone !== undefined)
+  //   quotation.set("contact_phone", updated_contact_phone);
   if (timeZone !== undefined) quotation.set("timeZone", timeZone);
   if (customer_id !== undefined) {
     quotation.set("customer_id", customer_id);
