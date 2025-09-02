@@ -2060,6 +2060,15 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     responseData.room_id = targetRoom._id;
     responseData.category_id = targetCategoryId;
     responseData.category_items = roomItemsOfCategory; // The array of matching items from this room only
+    responseData.reference_name = reference_name;
+    responseData.reference_phone = updated_reference_phone;
+    responseData.contact_person_name = contact_person_name;
+    responseData.contact_phone = updated_contact_phone;
+    responseData.delivery_date = delivery_date;
+    responseData.delivery_address = delivery_address;
+    responseData.delivery_address_option = delivery_address_option;
+    responseData.timeZone = timeZone;
+    
   } else if (targetRoom) {
     // If only a room was targeted but not a specific item
     responseData.room_id = targetRoom._id;
