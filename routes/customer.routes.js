@@ -16,7 +16,7 @@ import { validateRequest } from "../middlewares/validator.js";
 import { isAuthenticated, isEmployee } from "../middlewares/auth.middleware.js";
 
 //Validators
-// import { addCustomerValidator, updateCustomerValidator } from "../validators/customer.validator.js";
+import { addCustomerValidator, updateCustomerValidator } from "../validators/customer.validator.js";
 
 //Routes
 const router = express.Router();
@@ -29,7 +29,7 @@ router.post(
   "/add",
   isAuthenticated,
   isEmployee,
-  // validateRequest(addCustomerValidator),
+  validateRequest(addCustomerValidator),
   addCustomer
 );
 
@@ -51,7 +51,7 @@ router.put(
   "/update/:id",
   isAuthenticated,
   isEmployee,
-  // validateRequest(updateCustomerValidator),
+  validateRequest(updateCustomerValidator),
   updateCustomer
 );
 
