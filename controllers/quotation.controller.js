@@ -889,10 +889,14 @@ export const createQuotation = asyncHandler(async (req, res) => {
   let updated_reference_name = null;
   if (reference_name && reference_phone) {
     const existedCustomer = await CustomerModel.findOne({
-      full_name: reference_name.trim(),
       phone: reference_phone.trim(),
       isDeleted: false,
     });
+
+    if (existedCustomer.full_name.trim().toLowerCase() !== reference_name.trim().toLowerCase()) { 
+      res.status(400);
+      throw new Error("Reference name does not match the existing customer's name");
+    }
 
     if (!existedCustomer) {
       const newCustomer = await CustomerModel.create({
@@ -915,10 +919,15 @@ export const createQuotation = asyncHandler(async (req, res) => {
   let updated_contact_name = null;
   if (contact_person_name && contact_phone) {
     const existedCustomer = await CustomerModel.findOne({
-      full_name: contact_person_name.trim(),
+     
       phone: contact_phone.trim(),
       isDeleted: false,
     });
+
+    if (existedCustomer.full_name.trim().toLowerCase() !== contact_person_name.trim().toLowerCase()) { 
+      res.status(400);
+      throw new Error("Contact name does not match the existing customer's name");
+    }
 
     if (!existedCustomer) {
       const newCustomer = await CustomerModel.create({
@@ -1358,10 +1367,14 @@ export const updateQuotation = asyncHandler(async (req, res) => {
   let updated_reference_phone = null;
   if (reference_name && reference_phone) {
     const customer = await CustomerModel.findOne({
-      full_name: reference_name,
+      
       phone: reference_phone,
       isDeleted: false,
     });
+    if(!customer.full_name.trim().toLowerCase() === reference_name.trim().toLowerCase()) {
+      res.status(400);
+      throw new Error("Reference name does not match the existing customer's name");
+    }
     if (!customer) {
       const newCustomer = await CustomerModel.create({
         full_name: reference_name,
@@ -1379,10 +1392,14 @@ export const updateQuotation = asyncHandler(async (req, res) => {
   let updated_contact_phone = null;
   if (contact_person_name && contact_phone) {
     const customer = await CustomerModel.findOne({
-      full_name: contact_person_name,
+     
       phone: contact_phone,
       isDeleted: false,
     });
+    if(!customer.full_name.trim().toLowerCase() === contact_person_name.trim().toLowerCase()) {
+      res.status(400);
+      throw new Error("Contact person name does not match the existing customer's name");
+    }
     if (!customer) {
       const newCustomer = await CustomerModel.create({
         full_name: contact_person_name,
