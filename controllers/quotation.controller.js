@@ -675,7 +675,7 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
     message: "Quotation fetched successfully",
     // data: roomCategoryData,
     data: quotation,
-    final_total_amount: 0,
+    final_total_amount: quotation.final_total_amount||0,
   });
 });
 
@@ -889,6 +889,7 @@ export const createQuotation = asyncHandler(async (req, res) => {
   let updated_reference_name = null;
   if (reference_name && reference_phone) {
     const existedCustomer = await CustomerModel.findOne({
+      full_name: reference_name.trim(),
       phone: reference_phone.trim(),
       isDeleted: false,
     });
@@ -914,6 +915,7 @@ export const createQuotation = asyncHandler(async (req, res) => {
   let updated_contact_name = null;
   if (contact_person_name && contact_phone) {
     const existedCustomer = await CustomerModel.findOne({
+      full_name: contact_person_name.trim(),
       phone: contact_phone.trim(),
       isDeleted: false,
     });
@@ -2068,7 +2070,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     responseData.delivery_address = delivery_address;
     responseData.delivery_address_option = delivery_address_option;
     responseData.timeZone = timeZone;
-    
+
   } else if (targetRoom) {
     // If only a room was targeted but not a specific item
     responseData.room_id = targetRoom._id;
