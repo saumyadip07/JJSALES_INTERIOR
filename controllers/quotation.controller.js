@@ -17,6 +17,7 @@ dayjs.extend(utc);
 dayjs.extend(timezone);
 import filesModel from "../models/file.model.js";
 import { generateQuotationId } from "../helper/randomNumberGenerator.js";
+import ProductModel from "../models/product.model.js";
 
 /*
 @desc delete each object of category_data or delete the room
@@ -1672,6 +1673,38 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     // Add category_id and category_type to the parsed data for the subdocument before applying
     parsedCategoryData.category_id = category_id;
     parsedCategoryData.category_type = category_type;
+
+    //--------------------save product if not present------------------------
+    
+
+    if(parsedCategoryData.fabrics && parsedCategoryData.fabrics.length > 0){
+      
+      parsedCategoryData.fabrics.forEach(async(fabric) => {
+        
+         const product =await ProductModel.findOne({
+           type: "fabrics",
+           code: fabric.code,
+           name : fabric.name,
+     
+         })
+        
+        if(!product){
+          const newProduct = await ProductModel.create({
+            type: "fabrics",
+            code: fabric.code,
+            name: fabric.name,
+            color: fabric.color,
+          });
+
+          if (!newProduct) {
+            res.status(400);
+            throw new Error("Failed to save product");
+          }
+        }
+      })
+    }
+  
+
 
     // ------------------------------calculations -------------------------------------------------------------------
     // if category is mattress , its calcutation is below

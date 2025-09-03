@@ -29,8 +29,6 @@ export const saveProduct = asyncHandler(async (req, res) => {
   });
 });
 
-
-
 /**
  * @desc get all products
  * @route GET /api/v1/product/get-all
@@ -38,25 +36,27 @@ export const saveProduct = asyncHandler(async (req, res) => {
  */
 
 export const getAllProducts = asyncHandler(async (req, res) => {
-  
   const { name } = req.query;
 
   const query = { isDeleted: false };
 
   if (name) {
     query.$or = [
+      { type: { $regex: name, $options: "i" } },
       { code: { $regex: name, $options: "i" } },
       { name: { $regex: `^${name}`, $options: "i" } },
     ];
   }
 
-  const products = await ProductModel.find(query);
+  const products = await ProductModel.find(query).select(
+    "-isDeleted -createdAt -updatedAt"
+  );
   if (!products) {
-   products = [];
+    products = [];
   }
   res.status(200).json({
     success: true,
     message: "Products fetched successfully",
     data: products,
   });
-})
+});
