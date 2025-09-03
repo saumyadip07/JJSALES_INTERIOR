@@ -711,9 +711,6 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
         isInvoiced: 1,
         final_total_amount: 1,
         isDeleted: 1,
-
-       
-
       },
     },
   ]);
@@ -757,7 +754,6 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
     message: "Quotation fetched successfully",
     // data: roomCategoryData,
     data: data[0],
-   
   });
 });
 
@@ -975,9 +971,10 @@ export const createQuotation = asyncHandler(async (req, res) => {
       isDeleted: false,
     });
 
-    if (existedCustomer &&
+    if (
+      existedCustomer &&
       existedCustomer.full_name.trim().toLowerCase() !==
-      reference_name.trim().toLowerCase()
+        reference_name.trim().toLowerCase()
     ) {
       res.status(400);
       throw new Error(
@@ -1010,9 +1007,10 @@ export const createQuotation = asyncHandler(async (req, res) => {
       isDeleted: false,
     });
 
-    if (existedCustomer &&
+    if (
+      existedCustomer &&
       existedCustomer.full_name.trim().toLowerCase() !==
-      contact_person_name.trim().toLowerCase()
+        contact_person_name.trim().toLowerCase()
     ) {
       res.status(400);
       throw new Error(
@@ -1461,9 +1459,10 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       phone: reference_phone,
       isDeleted: false,
     });
-    if (customer &&
+    if (
+      customer &&
       customer.full_name.trim().toLowerCase() !==
-      reference_name.trim().toLowerCase()
+        reference_name.trim().toLowerCase()
     ) {
       res.status(400);
       throw new Error(
@@ -1490,9 +1489,10 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       phone: contact_phone,
       isDeleted: false,
     });
-    if (customer &&
+    if (
+      customer &&
       customer.full_name.trim().toLowerCase() !==
-      contact_person_name.trim().toLowerCase()
+        contact_person_name.trim().toLowerCase()
     ) {
       res.status(400);
       throw new Error(
@@ -2230,20 +2230,14 @@ export const changeRoomName = asyncHandler(async (req, res) => {
   });
 });
 
-
-
-
-
-
 /**
  * @desc quotation overview
  * @route GET /api/v1/overview/:quotation_id
  * @access Private
-*/
+ */
 
 export const getQuotationOverview = asyncHandler(async (req, res) => {
   const { quotation_id } = req.params;
- 
 
   const quotation = await QuotationModel.findOne({
     _id: quotation_id,
@@ -2255,64 +2249,143 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
     throw new Error("Quotation not found.");
   }
 
- const data = await QuotationModel.aggregate([
-   // 1. Match the specific quotation document.
-   {
-     $match: {
-       _id: new mongoose.Types.ObjectId(quotation_id),
-       isDeleted: false,
-     },
-   },
-   // 2. Deconstruct the rooms array to process each room individually.
-   {
-     $unwind: "$rooms",
-   },
-   // 3. Deconstruct the category_data array to process each category within each room.
-   {
-     $unwind: "$rooms.category_data",
-   },
-   // 4. Group by category to aggregate data across all rooms.
-   {
-     $group: {
-       _id: {
-         category_id: "$rooms.category_data.category_id",
-         category_name: "$rooms.category_data.category_type",
-       },
-       // Use $addToSet to collect unique room IDs where this category appears.
-       rooms_present_in: { $addToSet: "$rooms._id" },
-       // Sum the quantities and charges for this category across all rooms.
-       total_quantity: { $sum: "$rooms.category_data.quantity" },
-       total_installation_charge: {
-         $sum: "$rooms.category_data.installation_charges",
-       },
-       total_delivery_charge: { $sum: "$rooms.category_data.delivery_charges" },
-       total_amount: { $sum: "$rooms.category_data.total_amount" },
-     },
-   },
-   // 5. Project to format the final output.
-   {
-     $project: {
-       _id: 0, 
-       category: "$_id.category_name", 
-       total_rooms: { $size: "$rooms_present_in" },
-       total_quantity: 1, 
-       total_installation_charge: 1,
-       total_delivery_charge: 1,
-       total_amount: 1,
-     },
-   },
- ]);
+  const data = await QuotationModel.aggregate([
+    // 1. Match the specific quotation document.
+    {
+      $match: {
+        _id: new mongoose.Types.ObjectId(quotation_id),
+        isDeleted: false,
+      },
+    },
 
+    // 2. Use $facet to run two independent aggregation pipelines in parallel.
+    {
+      $facet: {
+        // Pipeline 1: Generate the category-wise overview.
+        overview: [
+          { $unwind: "$rooms" },
+          { $unwind: "$rooms.category_data" },
+          {
+            $group: {
+              _id: "$rooms.category_data.category_type",
+              rooms_present_in: { $addToSet: "$rooms._id" },
+              total_quantity: { $sum: 1 },
+              total_installation_charge: {
+                $sum: "$rooms.category_data.installation_charges",
+              },
+              total_delivery_charge: {
+                $sum: "$rooms.category_data.delivery_charges",
+              },
+              total_amount: { $sum: "$rooms.category_data.total_amount" },
+            },
+          },
+          {
+            $project: {
+              _id: 0,
+              category: "$_id",
+              total_rooms: { $size: "$rooms_present_in" },
+              total_quantity: 1,
+              total_installation_charge: 1,
+              total_delivery_charge: 1,
+              total_amount: 1,
+            },
+          },
+        ],
 
-  if (!data || data.length === 0) { 
+        // Pipeline 2: Fetch the top-level quotation and customer details.
+        details: [
+          {
+            $lookup: {
+              from: "customers",
+              localField: "customer_id",
+              foreignField: "_id",
+              as: "customer_doc", // Use a different name to avoid confusion
+            },
+          },
+          {
+            $lookup: {
+              from: "customers",
+              localField: "reference_name",
+              foreignField: "_id",
+              as: "reference_doc",
+            },
+          },
+          {
+            $lookup: {
+              from: "customers",
+              localField: "contact_person_name",
+              foreignField: "_id",
+              as: "contact_person_doc",
+            },
+          },
+          // Deconstruct the lookup arrays into objects
+          {
+            $unwind: {
+              path: "$customer_doc",
+              preserveNullAndEmptyArrays: true,
+            },
+          },
+          {
+            $unwind: {
+              path: "$reference_doc",
+              preserveNullAndEmptyArrays: true,
+            },
+          },
+          {
+            $unwind: {
+              path: "$contact_person_doc",
+              preserveNullAndEmptyArrays: true,
+            },
+          },
+         
+          {
+            $project: {
+              _id: 0,
+              quotationId: 1,
+              delivery_address: 1,
+              customer: {
+                // Create the customer object
+                name: "$customer_doc.full_name",
+                email: "$customer_doc.email",
+                phone: "$customer_doc.phone",
+              },
+              reference: {
+                // Create the reference object
+                name: "$reference_doc.full_name",
+                phone: "$reference_doc.phone",
+              },
+              contact_person: {
+                // Create the contact_person object
+                name: "$contact_person_doc.full_name",
+                phone: "$contact_person_doc.phone",
+              },
+            },
+          },
+        ],
+      },
+    },
+
+    // 3. Combine the results.
+    {
+      $project: {
+        overview: "$overview",
+      
+        details: "$details",
+      },
+    },
+  ]);
+
+  if (!data || data.length === 0) {
     res.status(404);
-    throw new Error("No category data found for this quotation.");
+    throw new Error("No data found for this quotation.");
   }
 
-
-
+  let responseData = {
+    overview: data[0].overview,
+    details: data[0].details[0],
+  }
   res.status(200).json({
     success: true,
-    data: data,
+    data: responseData,
   });
 });
