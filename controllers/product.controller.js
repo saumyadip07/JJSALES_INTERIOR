@@ -1,0 +1,62 @@
+//packages
+import asyncHandler from "express-async-handler";
+
+import ProductModel from "../models/product.model.js";
+
+/**
+ * @desc    save a new product
+ * @route   POST /api/v1/product/save
+ * @access  Private
+ */
+
+export const saveProduct = asyncHandler(async (req, res) => {
+  const { type, code, name, color } = req.body;
+
+  const product = await ProductModel.create({
+    type,
+    code,
+    name,
+    color,
+  });
+  if (!product) {
+    res.status(400);
+    throw new Error("Failed to save product");
+  }
+  res.status(200).json({
+    success: true,
+    message: "Product saved successfully",
+    data: product,
+  });
+});
+
+
+
+/**
+ * @desc get all products
+ * @route GET /api/v1/product/get-all
+ * @access Private
+ */
+
+export const getAllProducts = asyncHandler(async (req, res) => {
+  
+  const { name } = req.query;
+
+  const query = { isDeleted: false };
+
+  if (name) {
+    query.$or = [
+      { code: { $regex: name, $options: "i" } },
+      { name: { $regex: `^${name}`, $options: "i" } },
+    ];
+  }
+
+  const products = await ProductModel.find(query);
+  if (!products) {
+   products = [];
+  }
+  res.status(200).json({
+    success: true,
+    message: "Products fetched successfully",
+    data: products,
+  });
+})
