@@ -2337,7 +2337,21 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
               preserveNullAndEmptyArrays: true,
             },
           },
-         
+          {
+            $lookup: {
+              from: "invoices",
+              localField: "_id", // quotation _id
+              foreignField: "quotation_id", // invoice.quotation_id
+              as: "invoice_doc",
+            },
+          },
+          {
+            $unwind: {
+              path: "$invoice_doc",
+              preserveNullAndEmptyArrays: true,
+            },
+          },
+
           {
             $project: {
               _id: 0,
@@ -2359,6 +2373,14 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
                 name: "$contact_person_doc.full_name",
                 phone: "$contact_person_doc.phone",
               },
+              // ✅ Include invoice id only if quotation has invoice
+              invoice_id: {
+                $cond: [
+                  { $eq: ["$isInvoiced", true] }, // check quotation.invoice == true
+                  "$invoice_doc.invoice_no",
+                  null,
+                ],
+              },
             },
           },
         ],
@@ -2369,7 +2391,7 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
     {
       $project: {
         overview: "$overview",
-      
+
         details: "$details",
       },
     },
