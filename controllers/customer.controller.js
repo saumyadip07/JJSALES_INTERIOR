@@ -206,8 +206,6 @@ import RoleModel from "../models/role.model.js";
 //     await CustomerModel.insertMany(newFamilyMembersToCreate);
 //   } // Update existing interior designers and references to have "Customer" type
 
- 
-
 //   //add reference as a customer
 //   let reference_id = null;
 //   if (reference_name && reference_phone) {
@@ -306,8 +304,6 @@ import RoleModel from "../models/role.model.js";
 //   });
 // });
 
-
-
 export const addCustomer = asyncHandler(async (req, res) => {
   const { id: created_by_id } = req.user; // Employee ID from authenticated user
 
@@ -377,6 +373,14 @@ export const addCustomer = asyncHandler(async (req, res) => {
       isDeleted: false,
     });
 
+    if (
+      existingReference.full_name.trim().toLowerCase() !== reference_name.trim().toLowerCase()
+    ) {
+      res.status(400);
+      throw new Error(
+        "In Reference already a customer with this phone number exists . So you can't add this reference."
+      );
+    }
     let id = existingReference?._id;
 
     const newExistingReference = await CustomerModel.findOne({
@@ -390,11 +394,6 @@ export const addCustomer = asyncHandler(async (req, res) => {
         "In Reference already a customer with this phone number exists . So you can't add this reference."
       );
     }
-      
-    
-    
-    
-  
   }
 
   //check interior designer phone in db
@@ -403,6 +402,16 @@ export const addCustomer = asyncHandler(async (req, res) => {
       phone: String(interior_designer_phone).trim(),
       isDeleted: false,
     });
+
+    if (
+      existingInteriorDesigner.full_name.trim().toLowerCase() !==
+      interior_designer_name.trim().toLowerCase()
+    ) {
+      res.status(400);
+      throw new Error(
+        "In Interior Designer already a customer with this phone number exists . So you can't add this interior designer."
+      );
+    }
     let id = existingInteriorDesigner?._id;
     const newExistingInteriorDesigner = await CustomerModel.findOne({
       phone: String(interior_designer_phone).trim(),
@@ -425,6 +434,15 @@ export const addCustomer = asyncHandler(async (req, res) => {
         phone: String(member.family_member_phone).trim(),
         isDeleted: false,
       });
+      if (
+        existingFamilyMember.full_name.trim().toLowerCase() !==
+        member.family_member_name.trim().toLowerCase()
+      ) {
+        res.status(400);
+        throw new Error(
+          "In Family Member already a customer with this phone number exists . So you can't add this family member."
+        );
+      }
       let id = existingFamilyMember?._id;
       const newExistingFamilyMember = await CustomerModel.findOne({
         phone: String(member.family_member_phone).trim(),
@@ -613,15 +631,6 @@ export const addCustomer = asyncHandler(async (req, res) => {
     data: formattedCustomer,
   });
 });
-
-
-
-
-
-
-
-
-
 
 /**
  * @desc    Get all customers
@@ -837,7 +846,6 @@ export const getCustomerBySearch = asyncHandler(async (req, res) => {
   //     $limit: limit,
   //   },
   // ]);
-
 
   const customer = await CustomerModel.aggregate([
     {
@@ -1131,7 +1139,7 @@ export const getSingleCustomer = asyncHandler(async (req, res) => {
     },
   ]);
 
-  if (!customer|| customer.length === 0) {
+  if (!customer || customer.length === 0) {
     res.status(400);
     throw new Error("Customer not found");
   }
@@ -1352,14 +1360,12 @@ export const getSingleCustomer = asyncHandler(async (req, res) => {
 
 //   let updatedTypes;
 
- 
 //   if (
 //     interior_designer_name &&
 //     interior_designer_phone
 //     &&interior_designer_phone.trim() !== customer.interior_designer_phone
 
 //   ) {
-  
 
 //     let existedCustomer = await CustomerModel.findOne({
 //       phone: interior_designer_phone.trim(),
@@ -1432,8 +1438,6 @@ export const getSingleCustomer = asyncHandler(async (req, res) => {
 //     data: updatedCustomer,
 //   });
 // });
-
-
 
 export const updateCustomer = asyncHandler(async (req, res) => {
   const { id } = req.params;
@@ -1509,12 +1513,17 @@ export const updateCustomer = asyncHandler(async (req, res) => {
 
   // Check reference phone in db
   if (reference_phone) {
-
     const existingReference = await CustomerModel.findOne({
       phone: reference_phone.trim(),
       isDeleted: false,
-      
     });
+
+    if(existingReference.full_name.trim().toLowerCase()!==String(reference_name).trim().toLowerCase()){
+      res.status(400);
+      throw new Error(
+        "Reference name does not match the existing customer's name with this phone number."
+      );
+    }
 
     let id = existingReference?._id;
     if (id) {
@@ -1530,8 +1539,6 @@ export const updateCustomer = asyncHandler(async (req, res) => {
         );
       }
     }
- 
-   
   }
 
   // Check interior designer phone in db
@@ -1540,6 +1547,13 @@ export const updateCustomer = asyncHandler(async (req, res) => {
       phone: interior_designer_phone.trim(),
       isDeleted: false,
     });
+
+    if(existingInteriorDesigner.full_name.trim().toLowerCase()!==String(interior_designer_name).trim().toLowerCase()){
+      res.status(400);
+      throw new Error(
+        "Interior designer name does not match the existing customer's name with this phone number."
+      );
+    }
     let id = existingInteriorDesigner?._id;
     if (id) {
       const existingDesigner = await CustomerModel.findOne({
@@ -1564,6 +1578,12 @@ export const updateCustomer = asyncHandler(async (req, res) => {
           phone: member.family_member_phone.trim(),
           isDeleted: false,
         });
+        if(existingFamilyMember.full_name.trim().toLowerCase()!==String(member.family_member_name).trim().toLowerCase()){
+          res.status(400);
+          throw new Error(
+            "Family member name does not match the existing customer's name with this phone number."
+          );
+        }
         let id = existingFamilyMember?._id;
         if (id) {
           const existingMember = await CustomerModel.findOne({
@@ -1578,11 +1598,9 @@ export const updateCustomer = asyncHandler(async (req, res) => {
             );
           }
         }
-      }   
-
+      }
     }
   }
-  
 
   // ===== 3. Process All Related Contacts (Reference, Designer, Family) =====
   const existingCustomersByPhone = new Map();
@@ -1663,7 +1681,10 @@ export const updateCustomer = asyncHandler(async (req, res) => {
   }
 
   // ===== 6. Find/Create Designer and prepare its ObjectId =====
-  if (interior_designer_name !== undefined || interior_designer_phone !== undefined) {
+  if (
+    interior_designer_name !== undefined ||
+    interior_designer_phone !== undefined
+  ) {
     let interiorDesignerId = null;
     if (interior_designer_name && interior_designer_phone) {
       const phoneStr = String(interior_designer_phone).trim();
@@ -1745,9 +1766,6 @@ export const updateCustomer = asyncHandler(async (req, res) => {
   });
 });
 
-
-
-
 /**
  * @desc delete customer
  * @route DELETE /api/v1/customer/delete/:id
@@ -1757,7 +1775,6 @@ export const updateCustomer = asyncHandler(async (req, res) => {
 export const deleteCustomer = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const customer = await CustomerModel.findOne({ _id: id, isDeleted: false });
-
 
   if (!customer) {
     res.status(400);
@@ -1771,9 +1788,7 @@ export const deleteCustomer = asyncHandler(async (req, res) => {
   });
   if (linkedQuotations.length > 0) {
     res.status(400);
-    throw new Error(
-      "Cannot delete customer with existing linked quotations."
-    );
+    throw new Error("Cannot delete customer with existing linked quotations.");
   }
   //check if customer is referenced as reference_name or interior_designer_name or family member in other customers
   const referencingCustomers = await CustomerModel.find({

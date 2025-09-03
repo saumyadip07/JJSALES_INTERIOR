@@ -10,10 +10,10 @@ import {
   deleteQuotation,
   getAllQuotations,
   getCategoryData,
+  getQuotationOverview,
   getSingleQuotation,
   // updateCategoryDataInQuotation,
   updateQuotation,
- 
 } from "../controllers/quotation.controller.js";
 
 //config
@@ -21,7 +21,6 @@ import upload from "../config/multer.js";
 
 //middlewares
 import { isAuthenticated, isEmployee } from "../middlewares/auth.middleware.js";
-
 
 //routes
 const router = express.Router();
@@ -55,15 +54,7 @@ const uploadFields = [
 
 // create quotation
 
-
-
-router.post(
-  "/create",
-  isAuthenticated,
-  isEmployee,
- createQuotation
-)
-
+router.post("/create", isAuthenticated, isEmployee, createQuotation);
 
 //update quotation
 router.put(
@@ -74,10 +65,6 @@ router.put(
   updateQuotation
 );
 
-
-
-
-
 // delete category object or room
 router.delete(
   "/delete/:quotation_id/:room_id",
@@ -86,38 +73,14 @@ router.delete(
   deleteCategoryObjectOrRoom
 );
 
-
-//delete quotation 
-router.delete("/delete",
-  isAuthenticated,
-  isEmployee,
-  deleteQuotation
-);
-
+//delete quotation
+router.delete("/delete", isAuthenticated, isEmployee, deleteQuotation);
 
 //get-all quotations
-router.get("/get-all",
-  isAuthenticated,
-  isEmployee,
-  getAllQuotations
-);
-
+router.get("/get-all", isAuthenticated, isEmployee, getAllQuotations);
 
 // single quotation
-router.get("/:quotation_id",
-  isAuthenticated,
-  isEmployee,
-  getSingleQuotation
-);
-
-
-//get category data or particular object data of quotation
-router.get("/:quotation_id/:room_id",
-  isAuthenticated,
-  isEmployee,
-  getCategoryData
-)
-
+router.get("/:quotation_id", isAuthenticated, isEmployee, getSingleQuotation);
 
 //change room name
 router.put(
@@ -125,6 +88,17 @@ router.put(
   isAuthenticated,
   isEmployee,
   changeRoomName
+);
+
+// quotation overview
+router.get("/overview/:quotation_id", isAuthenticated, isEmployee, getQuotationOverview);
+
+//get category data or particular object data of quotation
+router.get(
+  "/:quotation_id/:room_id",
+  isAuthenticated,
+  isEmployee,
+  getCategoryData
 );
 
 export default router;

@@ -718,6 +718,11 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
     },
   ]);
 
+  if (!data || data.length === 0) {
+    res.status(404);
+    throw new Error("Quotation data not found");
+  }
+
   // const roomCategoryData = quotation.rooms.map((room) => ({
 
   //   room_id: room._id,
@@ -2222,5 +2227,92 @@ export const changeRoomName = asyncHandler(async (req, res) => {
     quotation_id: quotation?._id,
     room_id: room_id,
     updatedQuotation: quotation, // Send the full updated quotation back
+  });
+});
+
+
+
+
+
+
+/**
+ * @desc quotation overview
+ * @route GET /api/v1/overview/:quotation_id
+ * @access Private
+*/
+
+export const getQuotationOverview = asyncHandler(async (req, res) => {
+  const { quotation_id } = req.params;
+ 
+
+  const quotation = await QuotationModel.findOne({
+    _id: quotation_id,
+    isDeleted: false,
+  });
+
+  if (!quotation) {
+    res.status(404);
+    throw new Error("Quotation not found.");
+  }
+
+ const data = await QuotationModel.aggregate([
+   // 1. Match the specific quotation document.
+   {
+     $match: {
+       _id: new mongoose.Types.ObjectId(quotation_id),
+       isDeleted: false,
+     },
+   },
+   // 2. Deconstruct the rooms array to process each room individually.
+   {
+     $unwind: "$rooms",
+   },
+   // 3. Deconstruct the category_data array to process each category within each room.
+   {
+     $unwind: "$rooms.category_data",
+   },
+   // 4. Group by category to aggregate data across all rooms.
+   {
+     $group: {
+       _id: {
+         category_id: "$rooms.category_data.category_id",
+         category_name: "$rooms.category_data.category_type",
+       },
+       // Use $addToSet to collect unique room IDs where this category appears.
+       rooms_present_in: { $addToSet: "$rooms._id" },
+       // Sum the quantities and charges for this category across all rooms.
+       total_quantity: { $sum: "$rooms.category_data.quantity" },
+       total_installation_charge: {
+         $sum: "$rooms.category_data.installation_charges",
+       },
+       total_delivery_charge: { $sum: "$rooms.category_data.delivery_charges" },
+       total_amount: { $sum: "$rooms.category_data.total_amount" },
+     },
+   },
+   // 5. Project to format the final output.
+   {
+     $project: {
+       _id: 0, 
+       category: "$_id.category_name", 
+       total_rooms: { $size: "$rooms_present_in" },
+       total_quantity: 1, 
+       total_installation_charge: 1,
+       total_delivery_charge: 1,
+       total_amount: 1,
+     },
+   },
+ ]);
+
+
+  if (!data || data.length === 0) { 
+    res.status(404);
+    throw new Error("No category data found for this quotation.");
+  }
+
+
+
+  res.status(200).json({
+    success: true,
+    data: data,
   });
 });
