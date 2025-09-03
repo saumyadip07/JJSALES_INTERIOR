@@ -373,7 +373,7 @@ export const addCustomer = asyncHandler(async (req, res) => {
       isDeleted: false,
     });
 
-    if (
+    if (existingReference &&
       existingReference.full_name.trim().toLowerCase() !== reference_name.trim().toLowerCase()
     ) {
       res.status(400);
@@ -402,8 +402,8 @@ export const addCustomer = asyncHandler(async (req, res) => {
       phone: String(interior_designer_phone).trim(),
       isDeleted: false,
     });
-
-    if (
+   
+    if (existingInteriorDesigner &&
       existingInteriorDesigner.full_name.trim().toLowerCase() !==
       interior_designer_name.trim().toLowerCase()
     ) {
@@ -434,7 +434,7 @@ export const addCustomer = asyncHandler(async (req, res) => {
         phone: String(member.family_member_phone).trim(),
         isDeleted: false,
       });
-      if (
+      if (existingFamilyMember &&
         existingFamilyMember.full_name.trim().toLowerCase() !==
         member.family_member_name.trim().toLowerCase()
       ) {
@@ -1518,7 +1518,10 @@ export const updateCustomer = asyncHandler(async (req, res) => {
       isDeleted: false,
     });
 
-    if(existingReference.full_name.trim().toLowerCase()!==String(reference_name).trim().toLowerCase()){
+    if (
+      existingReference && existingReference.full_name.trim().toLowerCase() !==
+      String(reference_name).trim().toLowerCase()
+    ) {
       res.status(400);
       throw new Error(
         "Reference name does not match the existing customer's name with this phone number."
@@ -1548,7 +1551,11 @@ export const updateCustomer = asyncHandler(async (req, res) => {
       isDeleted: false,
     });
 
-    if(existingInteriorDesigner.full_name.trim().toLowerCase()!==String(interior_designer_name).trim().toLowerCase()){
+    if (
+      existingInteriorDesigner && existingInteriorDesigner.full_name
+        .trim()
+        .toLowerCase() !== String(interior_designer_name).trim().toLowerCase()
+    ) {
       res.status(400);
       throw new Error(
         "Interior designer name does not match the existing customer's name with this phone number."
@@ -1578,7 +1585,12 @@ export const updateCustomer = asyncHandler(async (req, res) => {
           phone: member.family_member_phone.trim(),
           isDeleted: false,
         });
-        if(existingFamilyMember.full_name.trim().toLowerCase()!==String(member.family_member_name).trim().toLowerCase()){
+        if (
+          existingFamilyMember && existingFamilyMember.full_name
+            .trim()
+            .toLowerCase() !==
+          String(member.family_member_name).trim().toLowerCase()
+        ) {
           res.status(400);
           throw new Error(
             "Family member name does not match the existing customer's name with this phone number."

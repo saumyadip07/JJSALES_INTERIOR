@@ -975,7 +975,7 @@ export const createQuotation = asyncHandler(async (req, res) => {
       isDeleted: false,
     });
 
-    if (
+    if (existedCustomer &&
       existedCustomer.full_name.trim().toLowerCase() !==
       reference_name.trim().toLowerCase()
     ) {
@@ -1010,7 +1010,7 @@ export const createQuotation = asyncHandler(async (req, res) => {
       isDeleted: false,
     });
 
-    if (
+    if (existedCustomer &&
       existedCustomer.full_name.trim().toLowerCase() !==
       contact_person_name.trim().toLowerCase()
     ) {
@@ -1461,7 +1461,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       phone: reference_phone,
       isDeleted: false,
     });
-    if (
+    if (customer &&
       customer.full_name.trim().toLowerCase() !==
       reference_name.trim().toLowerCase()
     ) {
@@ -1490,7 +1490,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       phone: contact_phone,
       isDeleted: false,
     });
-    if (
+    if (customer &&
       customer.full_name.trim().toLowerCase() !==
       contact_person_name.trim().toLowerCase()
     ) {
