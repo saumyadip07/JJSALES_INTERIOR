@@ -58,7 +58,7 @@ export const createInvoice = asyncHandler(async (req, res) => {
 
   if(amount_paid > total) {
     res.status(400);
-    throw new Error("payment cannot be more than total amount");
+    throw new Error("Amount paid exceeds total amount");
   }
   // console.log("Calculated total:", total);
   // if (total !== total_amount) {
