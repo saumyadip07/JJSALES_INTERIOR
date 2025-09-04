@@ -452,7 +452,7 @@ export const updateInvoice = asyncHandler(async (req, res) => {
     if (invoice.amount_paid === invoice.total_amount) {
       invoice.isComplete = true;
     }
-    invoice.payment_history.push({ date: new Date(), amount: amount_paid });
+    invoice.payment_history.push({ date: new Date(),subject:"Amount Paid", amount: amount_paid });
   }
   invoice.payment_terms = payment_terms || invoice.payment_terms;
   invoice.due_date = due_date || invoice.due_date;
