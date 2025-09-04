@@ -5,6 +5,7 @@ import {
   createInvoice,
   deleteInvoice,
   getAllInvoices,
+  getInvoiceOverview,
   getSingleInvoice,
   updateInvoice,
 } from "../controllers/invoice.controller.js";
@@ -21,8 +22,12 @@ router.post(
   createInvoice
 );
 
+//get invoice overview
+router.get("/overview/:invoice_id", isAuthenticated, isEmployee, getInvoiceOverview);
+
 //get all invoices
 router.get("/get-all", isAuthenticated, isEmployee, getAllInvoices);
+
 
 //get invoice by quotation id
 router.get("/:id", isAuthenticated, isEmployee, getSingleInvoice);

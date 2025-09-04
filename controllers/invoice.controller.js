@@ -10,6 +10,7 @@ dayjs.extend(timezone);
 import InvoiceModel from "../models/invoice.model.js";
 import QuotationModel from "../models/quotation.model.js";
 import { generateInvoiceNo } from "../helper/randomNumberGenerator.js";
+import e from "express";
 
 /**
  * @desc    Create a new invoice
@@ -18,7 +19,7 @@ import { generateInvoiceNo } from "../helper/randomNumberGenerator.js";
  */
 export const createInvoice = asyncHandler(async (req, res) => {
   const { quotation_id } = req.params;
-  const { amount_paid, total_amount,invoice_date,due_date } = req.body;
+  const { amount_paid, total_amount, invoice_date, due_date } = req.body;
 
   if (!quotation_id) {
     res.status(400);
@@ -30,7 +31,7 @@ export const createInvoice = asyncHandler(async (req, res) => {
     throw new Error("amount_paid is required");
   }
 
-  if(!invoice_date || !due_date){
+  if (!invoice_date || !due_date) {
     res.status(400);
     throw new Error("invoice_date and due_date is required");
   }
@@ -66,7 +67,7 @@ export const createInvoice = asyncHandler(async (req, res) => {
   await quotation.save();
 
   let invoice_no = await generateInvoiceNo();
-  
+
   let payment_history = [
     { date: new Date(), subject: "Amount Paid", amount: amount_paid },
   ];
@@ -516,14 +517,196 @@ export const deleteInvoice = asyncHandler(async (req, res) => {
   });
 });
 
-
-
 /**
  * @desc   get invoice overview
- * @route   GET /api/invoice//:invoice_id/overview
+ * @route   GET /api/invoice/:invoice_id/overview
  * @access  Private
  */
 
-export const invoiceOverview = asyncHandler(async (req, res) => {
-  
-})
+export const getInvoiceOverview = asyncHandler(async (req, res) => {
+  const { invoice_id } = req.params;
+
+  const invoice = await InvoiceModel.findById(invoice_id);
+  if (!invoice || invoice.isDeleted) {
+    res.status(404);
+    throw new Error("Invoice not found");
+  }
+
+  const data = await InvoiceModel.aggregate([
+    // 1. Match the specific invoice document
+    {
+      $match: {
+        _id: new mongoose.Types.ObjectId(invoice_id), // Use the provided invoice_id,
+        isDeleted: false,
+      },
+    },
+
+    // 2. Gather all related documents first
+    {
+      // Join the corresponding quotation
+      $lookup: {
+        from: "quotations",
+        localField: "quotation_id",
+        foreignField: "_id",
+        as: "quotation",
+      },
+    },
+    {
+      // Join the customer using the ID on the invoice
+      $lookup: {
+        from: "customers",
+        localField: "customer_id",
+        foreignField: "_id",
+        as: "customer",
+      },
+    },
+
+    // 3. Deconstruct the arrays from the lookups
+    {
+      $unwind: { path: "$quotation", preserveNullAndEmptyArrays: true },
+    },
+    {
+      $unwind: { path: "$customer", preserveNullAndEmptyArrays: true },
+    },
+    {
+      $lookup: {
+        from: "customers",
+        localField: "quotation.reference_name",
+        foreignField: "_id",
+        as: "reference",
+      },
+    },
+    {
+      $lookup: {
+        from: "customers",
+        localField: "quotation.contact_person_name",
+        foreignField: "_id",
+        as: "contact_person",
+      }
+    },
+    {
+      $unwind: { path: "$reference", preserveNullAndEmptyArrays: true },
+    },
+    {
+      $unwind: { path: "$contact_person", preserveNullAndEmptyArrays: true },
+    },
+
+    // 4. Use $facet to process the overview and details in parallel
+    {
+      $facet: {
+        // Pipeline 1: Generate the category overview from the quotation's data
+        overview: [
+          // This pipeline remains the same as it correctly operates on the nested quotation
+          {
+            $unwind: {
+              path: "$quotation.rooms",
+              preserveNullAndEmptyArrays: true,
+            },
+          },
+          {
+            $unwind: {
+              path: "$quotation.rooms.category_data",
+              preserveNullAndEmptyArrays: true,
+            },
+          },
+          {
+            $group: {
+              _id: "$quotation.rooms.category_data.category_type",
+              rooms_present_in: { $addToSet: "$quotation.rooms._id" },
+              total_quantity: { $sum: 1 },
+              total_installation_charge: {
+                $sum: {
+                  $ifNull: [
+                    "$quotation.rooms.category_data.installation_charges",
+                    0,
+                  ],
+                },
+              },
+              total_delivery_charge: {
+                $sum: {
+                  $ifNull: [
+                    "$quotation.rooms.category_data.delivery_charges",
+                    0,
+                  ],
+                },
+              },
+              total_amount: {
+                $sum: {
+                  $ifNull: ["$quotation.rooms.category_data.total_amount", 0],
+                },
+              },
+              // Add other fields to sum up if needed
+            },
+          },
+          {
+            $project: {
+              _id: 0,
+              category: "$_id",
+              total_rooms: { $size: { $ifNull: ["$rooms_present_in", []] } },
+              total_quantity: 1,
+              total_installation_charge: 1,
+              total_delivery_charge: 1,
+              total_amount: 1,
+            },
+          },
+        ],
+
+        // Pipeline 2: Format the final details from the already-joined documents
+        details: [
+          {
+            // This pipeline is now just a single $project stage to format the output
+            $project: {
+              _id: 0,
+              // Invoice Details (from the root document)
+              invoice_no: "$invoice_no",
+              invoice_date: "$invoice_date",
+              due_date: "$due_date",
+              total_amount: "$total_amount",
+              // amount_paid: "$amount_paid",
+              // payment_history: "$payment_history",
+              // payment_terms: "$payment_terms",
+              // Quotation Details (from the joined 'quotation' object)
+              quotationId: "$quotation.quotationId",
+              delivery_address: "$quotation.delivery_address",
+              // Customer Details (from the joined 'customer' object)
+              reference: {
+                name: "$reference.full_name",
+               
+                phone: "$reference.phone",
+              },
+              contact_person: {
+                name: "$contact_person.full_name",
+          
+                phone: "$contact_person.phone",
+              },
+              customer: {
+                name: "$customer.full_name",
+                email: "$customer.email",
+                phone: "$customer.phone",
+              },
+            },
+          },
+        ],
+      },
+    },
+
+    // 5. Combine the final results
+    {
+      $project: {
+        overview: "$overview",
+        details: { $first: "$details" }, // Extract the single details object
+      },
+    },
+  ]);
+
+  if (!data || data.length === 0) {
+    res.status(404);
+    throw new Error("No data found for this invoice.");
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Invoice overview fetched successfully",
+    data: data[0],
+  });
+});
