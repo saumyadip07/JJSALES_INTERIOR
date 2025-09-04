@@ -1726,6 +1726,52 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       }
     }
 
+    // products
+    if(parsedCategoryData.products && parsedCategoryData.products.length > 0){
+      parsedCategoryData.products.forEach(async (product) => {
+        const productData = await ProductModel.findOne({
+          type: "products",
+          code: product.code,
+          name: product.name,
+        });
+        if (!productData) {
+          const newProduct = await ProductModel.create({
+            type: "products",
+            code: product.code,
+            name: product.name,
+          });
+         
+          if (!newProduct) {
+            res.status(400);
+            throw new Error("Failed to save product");
+          }
+        }
+      })
+    }
+
+    //catalogs
+    if(parsedCategoryData.catalogs && parsedCategoryData.catalogs.length > 0){
+      parsedCategoryData.catalogs.forEach(async (catalog) => {
+        const productData = await ProductModel.findOne({
+          type: "catalogs",
+          code: catalog.code,
+          name: catalog.catalog,
+        });
+        if (!productData) {
+          const newProduct = await ProductModel.create({
+            type: "catalogs",
+            code: catalog.code,
+            name: catalog.catalog,
+          });
+          if (!newProduct) {
+            res.status(400);
+            throw new Error("Failed to save product");
+          }
+        }
+      })
+    }
+
+
 
     // ------------------------------calculations -------------------------------------------------------------------
     // if category is mattress , its calcutation is below
