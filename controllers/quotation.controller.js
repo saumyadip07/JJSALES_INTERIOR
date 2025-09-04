@@ -1677,6 +1677,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     //--------------------save product if not present------------------------
     
 
+    // fabrics
     if(parsedCategoryData.fabrics && parsedCategoryData.fabrics.length > 0){
       
       parsedCategoryData.fabrics.forEach(async(fabric) => {
@@ -1704,6 +1705,26 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       })
     }
   
+    //pharma
+    if (parsedCategoryData.pharma) {
+      const product = await ProductModel.findOne({
+        type: "pharma",
+       
+        name: parsedCategoryData.pharma.name,
+      });
+      if (!product) {
+        const newProduct = await ProductModel.create({
+          type: "pharma",
+     
+          name: parsedCategoryData.pharma.name,
+        });
+        console.log("newProduct", newProduct);
+        if (!newProduct) {
+          res.status(400);
+          throw new Error("Failed to save product");
+        }
+      }
+    }
 
 
     // ------------------------------calculations -------------------------------------------------------------------

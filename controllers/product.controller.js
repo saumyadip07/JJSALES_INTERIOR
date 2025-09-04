@@ -10,7 +10,7 @@ import ProductModel from "../models/product.model.js";
  */
 
 export const saveProduct = asyncHandler(async (req, res) => {
-  const { type, code, name, color } = req.body;
+  const { type="", code="", name="", color="" } = req.body;
 
   const product = await ProductModel.create({
     type,
