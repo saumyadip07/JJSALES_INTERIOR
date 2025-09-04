@@ -30,6 +30,11 @@ export const createInvoice = asyncHandler(async (req, res) => {
     throw new Error("amount_paid is required");
   }
 
+  if(!invoice_date || !due_date){
+    res.status(400);
+    throw new Error("invoice_date and due_date is required");
+  }
+
   const quotation = await QuotationModel.findOne({
     _id: quotation_id,
     isDeleted: false,
@@ -510,3 +515,15 @@ export const deleteInvoice = asyncHandler(async (req, res) => {
     message: "Invoice deleted successfully",
   });
 });
+
+
+
+/**
+ * @desc   get invoice overview
+ * @route   GET /api/invoice//:invoice_id/overview
+ * @access  Private
+ */
+
+export const invoiceOverview = asyncHandler(async (req, res) => {
+  
+})
