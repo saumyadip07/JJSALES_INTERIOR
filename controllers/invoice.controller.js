@@ -28,12 +28,12 @@ export const createInvoice = asyncHandler(async (req, res) => {
 
   if (!amount_paid) {
     res.status(400);
-    throw new Error("amount_paid is required");
+    throw new Error("Amount paid is required");
   }
 
   if (!invoice_date || !due_date) {
     res.status(400);
-    throw new Error("invoice_date and due_date is required");
+    throw new Error("invoice date and due date is required");
   }
 
   const quotation = await QuotationModel.findOne({
@@ -56,6 +56,10 @@ export const createInvoice = asyncHandler(async (req, res) => {
     );
   }, 0);
 
+  if(amount_paid > total) {
+    res.status(400);
+    throw new Error("payment cannot be more than total amount");
+  }
   // console.log("Calculated total:", total);
   // if (total !== total_amount) {
   //   res.status(400);
