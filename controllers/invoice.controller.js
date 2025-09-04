@@ -18,7 +18,7 @@ import { generateInvoiceNo } from "../helper/randomNumberGenerator.js";
  */
 export const createInvoice = asyncHandler(async (req, res) => {
   const { quotation_id } = req.params;
-  const { amount_paid, total_amount } = req.body;
+  const { amount_paid, total_amount,invoice_date,due_date } = req.body;
 
   if (!quotation_id) {
     res.status(400);
@@ -61,7 +61,7 @@ export const createInvoice = asyncHandler(async (req, res) => {
   await quotation.save();
 
   let invoice_no = await generateInvoiceNo();
-  let due_date = quotation.delivery_date;
+  
   let payment_history = [
     { date: new Date(), subject: "Amount Paid", amount: amount_paid },
   ];
@@ -70,7 +70,7 @@ export const createInvoice = asyncHandler(async (req, res) => {
     quotation_id,
     customer_id: customer_id,
     invoice_no: invoice_no,
-
+    invoice_date: invoice_date,
     due_date: due_date,
     total_amount: total,
     amount_paid: amount_paid,

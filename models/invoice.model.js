@@ -61,12 +61,12 @@ const invoiceSchema = new mongoose.Schema(
   }
 );
 
-invoiceSchema.pre("save", function (next) {
-  if (!this.invoice_date) {
-    this.invoice_date = this.createdAt;
-  }
-  next();
-});
+// invoiceSchema.pre("save", function (next) {
+//   if (!this.invoice_date) {
+//     this.invoice_date = this.createdAt;
+//   }
+//   next();
+// });
 
 
 const InvoiceModel = mongoose.model("Invoice", invoiceSchema);
