@@ -2327,6 +2327,16 @@ export const changeRoomName = asyncHandler(async (req, res) => {
     throw new Error("Quotation not found");
   }
 
+  if(quotation.isOpen===false){
+    res.status(400);
+    throw new Error("Quotation is closed. You cannot change the room name");
+  }
+
+  if (quotation.isInvoiced) {
+    res.status(400);
+    throw new Error("Quotation is invoiced. You cannot change the room name");
+  }
+
   const room = quotation.rooms.id(room_id);
   if (!room) {
     res.status(400);
