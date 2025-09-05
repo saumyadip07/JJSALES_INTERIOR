@@ -92,6 +92,11 @@ export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
     throw new Error("Quotation is already invoiced so cannot delete any data.");
   }
 
+  if(quotation.isOpen === false){
+    res.status(400);
+    throw new Error("Quotation is already closed so cannot delete any data.");
+  }
+
   // 3. Find the room
   const roomIndex = quotation.rooms.findIndex(
     (r) => r._id.toString() === room_id
@@ -249,6 +254,10 @@ export const deleteQuotation = asyncHandler(async (req, res) => {
   if (quotation.isInvoiced === true) {
     res.status(400);
     throw new Error("Cannot delete an invoiced quotation");
+  }
+  if (quotation.isOpen === false) {
+    res.status(400);
+    throw new Error("Cannot delete a closed quotation");
   }
 
   quotation.isDeleted = true;
