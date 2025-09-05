@@ -2425,6 +2425,178 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
     throw new Error("Quotation not found.");
   }
 
+  // const data = await QuotationModel.aggregate([
+  //   // 1. Match the specific quotation document.
+  //   {
+  //     $match: {
+  //       _id: new mongoose.Types.ObjectId(quotation_id),
+  //       isDeleted: false,
+  //     },
+  //   },
+
+  //   // 2. Use $facet to run two independent aggregation pipelines in parallel.
+  //   {
+  //     $facet: {
+  //       // Pipeline 1: Generate the category-wise overview.
+  //       overview: [
+  //         { $unwind: "$rooms" },
+  //         { $unwind: "$rooms.category_data" },
+  //         {
+  //           $group: {
+  //             _id: "$rooms.category_data.category_type",
+  //             rooms_present_in: { $addToSet: "$rooms._id" },
+  //             total_quantity: { $sum: 1 },
+  //             total_installation_charge: {
+  //               $sum: "$rooms.category_data.installation_charges",
+  //             },
+  //             total_delivery_charge: {
+  //               $sum: "$rooms.category_data.delivery_charges",
+  //             },
+  //             total_amount: { $sum: "$rooms.category_data.total_amount" },
+  //           },
+  //         },
+  //         {
+  //           $project: {
+  //             _id: 0,
+  //             category: "$_id",
+  //             total_rooms: { $size: "$rooms_present_in" },
+  //             total_quantity: 1,
+  //             total_installation_charge: 1,
+  //             total_delivery_charge: 1,
+  //             total_amount: 1,
+  //           },
+  //         },
+  //       ],
+
+  //       // Pipeline 2: Fetch the top-level quotation and customer details.
+  //       details: [
+  //         {
+  //           $lookup: {
+  //             from: "customers",
+  //             localField: "customer_id",
+  //             foreignField: "_id",
+  //             as: "customer_doc", // Use a different name to avoid confusion
+  //           },
+  //         },
+  //         {
+  //           $lookup: {
+  //             from: "customers",
+  //             localField: "reference_name",
+  //             foreignField: "_id",
+  //             as: "reference_doc",
+  //           },
+  //         },
+  //         {
+  //           $lookup: {
+  //             from: "customers",
+  //             localField: "contact_person_name",
+  //             foreignField: "_id",
+  //             as: "contact_person_doc",
+  //           },
+  //         },
+  //         // Deconstruct the lookup arrays into objects
+  //         {
+  //           $unwind: {
+  //             path: "$customer_doc",
+  //             preserveNullAndEmptyArrays: true,
+  //           },
+  //         },
+  //         {
+  //           $unwind: {
+  //             path: "$reference_doc",
+  //             preserveNullAndEmptyArrays: true,
+  //           },
+  //         },
+  //         {
+  //           $unwind: {
+  //             path: "$contact_person_doc",
+  //             preserveNullAndEmptyArrays: true,
+  //           },
+  //         },
+  //         {
+  //           $lookup: {
+  //             from: "invoices",
+  //             localField: "_id", // quotation _id
+  //             foreignField: "quotation_id", // invoice.quotation_id
+  //             as: "invoice_doc",
+  //           },
+  //         },
+  //         {
+  //           $unwind: {
+  //             path: "$invoice_doc",
+  //             preserveNullAndEmptyArrays: true,
+  //           },
+  //         },
+
+  //         {
+  //           $project: {
+  //             _id: 0,
+  //             quotationId: 1,
+  //             delivery_address: 1,
+  //             isOpen: 1,
+  //             customer: {
+  //               // Create the customer object
+  //               name: "$customer_doc.full_name",
+  //               email: "$customer_doc.email",
+  //               phone: "$customer_doc.phone",
+  //             },
+  //             reference: {
+  //               // Create the reference object
+  //               name: "$reference_doc.full_name",
+  //               phone: "$reference_doc.phone",
+  //             },
+  //             contact_person: {
+  //               // Create the contact_person object
+  //               name: "$contact_person_doc.full_name",
+  //               phone: "$contact_person_doc.phone",
+  //             },
+  //             // ✅ Include invoice id only if quotation has invoice
+  //           },
+  //         },
+  //       ],
+  //       // Pipeline 3: Fetch the invoice details
+  //       invoice: [
+  //         {
+  //           $lookup: {
+  //             from: "invoices",
+  //             localField: "_id", // quotation _id
+  //             foreignField: "quotation_id", // invoice.quotation_id
+  //             as: "invoice_doc",
+  //           },
+  //         },
+  //         {
+  //           $unwind: {
+  //             path: "$invoice_doc",
+  //             preserveNullAndEmptyArrays: true,
+  //           },
+  //         },
+  //         {
+  //           $project: {
+  //             _id: 0,
+  //             invoice_no: {
+  //               $cond: [
+  //                 { $eq: ["$isInvoiced", true] }, // check quotation.invoice == true
+  //                 "$invoice_doc.invoice_no",
+  //                 null,
+  //               ],
+  //             },
+  //           },
+  //         },
+  //       ],
+  //     },
+  //   },
+
+  //   // 3. Combine the results.
+  //   {
+  //     $project: {
+  //       overview: "$overview",
+
+  //       details: "$details",
+  //       invoice: { $arrayElemAt: ["$invoice.invoice_no", 0] }, //
+  //     },
+  //   },
+  // ]);
+
   const data = await QuotationModel.aggregate([
     // 1. Match the specific quotation document.
     {
@@ -2434,10 +2606,10 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
       },
     },
 
-    // 2. Use $facet to run two independent aggregation pipelines in parallel.
+    // 2. Run parallel pipelines
     {
       $facet: {
-        // Pipeline 1: Generate the category-wise overview.
+        // Pipeline 1: Category-wise overview
         overview: [
           { $unwind: "$rooms" },
           { $unwind: "$rooms.category_data" },
@@ -2468,14 +2640,14 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
           },
         ],
 
-        // Pipeline 2: Fetch the top-level quotation and customer details.
+        // Pipeline 2: Quotation + Customer + Reference + Contact Person
         details: [
           {
             $lookup: {
               from: "customers",
               localField: "customer_id",
               foreignField: "_id",
-              as: "customer_doc", // Use a different name to avoid confusion
+              as: "customer_doc",
             },
           },
           {
@@ -2494,7 +2666,6 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
               as: "contact_person_doc",
             },
           },
-          // Deconstruct the lookup arrays into objects
           {
             $unwind: {
               path: "$customer_doc",
@@ -2514,46 +2685,54 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
             },
           },
           {
-            $lookup: {
-              from: "invoices",
-              localField: "_id", // quotation _id
-              foreignField: "quotation_id", // invoice.quotation_id
-              as: "invoice_doc",
-            },
-          },
-          {
-            $unwind: {
-              path: "$invoice_doc",
-              preserveNullAndEmptyArrays: true,
-            },
-          },
-
-          {
             $project: {
               _id: 0,
-              quotationId: 1,
+              quotationId: "$quotationId",
               delivery_address: 1,
+              isOpen: 1,
+              isInvoiced: 1,
               customer: {
-                // Create the customer object
                 name: "$customer_doc.full_name",
                 email: "$customer_doc.email",
                 phone: "$customer_doc.phone",
               },
               reference: {
-                // Create the reference object
                 name: "$reference_doc.full_name",
                 phone: "$reference_doc.phone",
               },
               contact_person: {
-                // Create the contact_person object
                 name: "$contact_person_doc.full_name",
                 phone: "$contact_person_doc.phone",
               },
-              // ✅ Include invoice id only if quotation has invoice
-              invoice_id: {
+            },
+          },
+        ],
+
+        // Pipeline 3: Invoice details (return full object)
+        invoice: [
+          {
+            $lookup: {
+              from: "invoices",
+              localField: "_id", // quotation _id
+              foreignField: "quotation_id",
+              as: "invoice_doc",
+            },
+          },
+          {
+            $unwind: { path: "$invoice_doc", preserveNullAndEmptyArrays: true },
+          },
+          {
+            $project: {
+              _id: 0,
+              invoice: {
                 $cond: [
-                  { $eq: ["$isInvoiced", true] }, // check quotation.invoice == true
-                  "$invoice_doc.invoice_no",
+                  { $eq: ["$isInvoiced", true] },
+                  {
+                    _id: "$invoice_doc._id",
+                    invoice_no: "$invoice_doc.invoice_no",
+                    due_date: "$invoice_doc.due_date",
+                    invoice_date: "$invoice_doc.invoice_date",
+                  },
                   null,
                 ],
               },
@@ -2563,15 +2742,16 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
       },
     },
 
-    // 3. Combine the results.
+    // 3. Flatten invoice array to single object
     {
       $project: {
-        overview: "$overview",
-
-        details: "$details",
+        overview: 1,
+        details: 1,
+        invoice: { $arrayElemAt: ["$invoice.invoice", 0] },
       },
     },
   ]);
+
 
   if (!data || data.length === 0) {
     res.status(404);
@@ -2581,6 +2761,7 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
   let responseData = {
     overview: data[0].overview,
     details: data[0].details[0],
+    invoice: data[0].invoice,
   };
   res.status(200).json({
     success: true,
