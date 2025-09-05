@@ -92,7 +92,7 @@ export const deleteCategoryObjectOrRoom = asyncHandler(async (req, res) => {
     throw new Error("Quotation is already invoiced so cannot delete any data.");
   }
 
-  if(quotation.isOpen === false){
+  if (quotation.isOpen === false) {
     res.status(400);
     throw new Error("Quotation is already closed so cannot delete any data.");
   }
@@ -667,6 +667,17 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
       },
     },
     { $unwind: { path: "$customer", preserveNullAndEmptyArrays: true } },
+
+    // lookup family members
+    {
+      $lookup: {
+        from: "customers",
+        localField: "customer.family_members.family_member_name",
+        foreignField: "_id",
+        as: "family_members_details",
+      },
+    },
+
     {
       $lookup: {
         from: "customers",
@@ -685,6 +696,7 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
       },
     },
     { $unwind: { path: "$contact_person", preserveNullAndEmptyArrays: true } },
+
     {
       $addFields: {
         customer_details: {
@@ -693,7 +705,57 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
           phone: "$customer.phone",
           email: "$customer.email",
           address: "$customer.address",
-          family_members: "$customer.family_members",
+          family_members: {
+            $map: {
+              input: "$customer.family_members",
+              as: "fm",
+              in: {
+                _id: "$$fm._id",
+                family_member_name: {
+                  $let: {
+                    vars: {
+                      match: {
+                        $arrayElemAt: [
+                          {
+                            $filter: {
+                              input: "$family_members_details",
+                              as: "fmd",
+                              cond: {
+                                $eq: ["$$fmd._id", "$$fm.family_member_name"],
+                              },
+                            },
+                          },
+                          0,
+                        ],
+                      },
+                    },
+                    in: "$$match.full_name",
+                  },
+                },
+                family_member_phone: {
+                  $let: {
+                    vars: {
+                      match: {
+                        $arrayElemAt: [
+                          {
+                            $filter: {
+                              input: "$family_members_details",
+                              as: "fmd",
+                              cond: {
+                                $eq: ["$$fmd._id", "$$fm.family_member_name"],
+                              },
+                            },
+                          },
+                          0,
+                        ],
+                      },
+                    },
+                    in: "$$match.phone",
+                  },
+                },
+              },
+            },
+          },
         },
         reference_name: "$reference.full_name",
         reference_phone: "$reference.phone",
@@ -1458,28 +1520,26 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     throw new Error("Missing quotation ID in parameters.");
   }
 
+  const quotation = await QuotationModel.findOne({
+    _id: quotation_id,
+    isDeleted: false,
+  });
 
-    const quotation = await QuotationModel.findOne({
-      _id: quotation_id,
-      isDeleted: false,
-    });
+  if (!quotation) {
+    res.status(404);
+    throw new Error("Quotation not found.");
+  }
 
-    if (!quotation) {
-      res.status(404);
-      throw new Error("Quotation not found.");
-    }
+  if (!quotation.isOpen) {
+    res.status(400);
+    throw new Error("Quotation is closed and cannot be modified.");
+  }
 
-    if (!quotation.isOpen) {
-      res.status(400);
-      throw new Error("Quotation is closed and cannot be modified.");
-    }
+  if (quotation.isInvoiced) {
+    res.status(400);
+    throw new Error("Quotation is already Invoiced and cannot be modified.");
+  }
 
-    if (quotation.isInvoiced) {
-      res.status(400);
-      throw new Error("Quotation is already Invoiced and cannot be modified.");
-    }
-
-  
   if (!customer_id) {
     res.status(400);
     throw new Error("Missing required field: customer_id in request body.");
@@ -1544,8 +1604,6 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       updated_contact_phone = customer.phone;
     }
   }
-
-
 
   if (reference_name !== undefined)
     quotation.set("reference_name", reference_id);
@@ -1689,21 +1747,17 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     parsedCategoryData.category_type = category_type;
 
     //--------------------save product if not present------------------------
-    
 
     // fabrics
-    if(parsedCategoryData.fabrics && parsedCategoryData.fabrics.length > 0){
-      
-      parsedCategoryData.fabrics.forEach(async(fabric) => {
-        
-         const product =await ProductModel.findOne({
-           type: "fabrics",
-           code: fabric.code,
-           name : fabric.name,
-     
-         })
-        
-        if(!product){
+    if (parsedCategoryData.fabrics && parsedCategoryData.fabrics.length > 0) {
+      parsedCategoryData.fabrics.forEach(async (fabric) => {
+        const product = await ProductModel.findOne({
+          type: "fabrics",
+          code: fabric.code,
+          name: fabric.name,
+        });
+
+        if (!product) {
           const newProduct = await ProductModel.create({
             type: "fabrics",
             code: fabric.code,
@@ -1716,20 +1770,20 @@ export const updateQuotation = asyncHandler(async (req, res) => {
             throw new Error("Failed to save product");
           }
         }
-      })
+      });
     }
-  
+
     //pharma
     if (parsedCategoryData.pharma) {
       const product = await ProductModel.findOne({
         type: "pharma",
-       
+
         name: parsedCategoryData.pharma.name,
       });
       if (!product) {
         const newProduct = await ProductModel.create({
           type: "pharma",
-     
+
           name: parsedCategoryData.pharma.name,
         });
         console.log("newProduct", newProduct);
@@ -1741,7 +1795,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     }
 
     // products
-    if(parsedCategoryData.products && parsedCategoryData.products.length > 0){
+    if (parsedCategoryData.products && parsedCategoryData.products.length > 0) {
       parsedCategoryData.products.forEach(async (product) => {
         const productData = await ProductModel.findOne({
           type: "products",
@@ -1754,17 +1808,17 @@ export const updateQuotation = asyncHandler(async (req, res) => {
             code: product.code,
             name: product.name,
           });
-         
+
           if (!newProduct) {
             res.status(400);
             throw new Error("Failed to save product");
           }
         }
-      })
+      });
     }
 
     //catalogs
-    if(parsedCategoryData.catalogs && parsedCategoryData.catalogs.length > 0){
+    if (parsedCategoryData.catalogs && parsedCategoryData.catalogs.length > 0) {
       parsedCategoryData.catalogs.forEach(async (catalog) => {
         const productData = await ProductModel.findOne({
           type: "catalogs",
@@ -1782,10 +1836,8 @@ export const updateQuotation = asyncHandler(async (req, res) => {
             throw new Error("Failed to save product");
           }
         }
-      })
+      });
     }
-
-
 
     // ------------------------------calculations -------------------------------------------------------------------
     // if category is mattress , its calcutation is below
@@ -2327,7 +2379,7 @@ export const changeRoomName = asyncHandler(async (req, res) => {
     throw new Error("Quotation not found");
   }
 
-  if(quotation.isOpen===false){
+  if (quotation.isOpen === false) {
     res.status(400);
     throw new Error("Quotation is closed. You cannot change the room name");
   }
@@ -2529,7 +2581,7 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
   let responseData = {
     overview: data[0].overview,
     details: data[0].details[0],
-  }
+  };
   res.status(200).json({
     success: true,
     data: responseData,
