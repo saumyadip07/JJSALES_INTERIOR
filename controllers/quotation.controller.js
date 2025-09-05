@@ -1457,6 +1457,29 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     res.status(400);
     throw new Error("Missing quotation ID in parameters.");
   }
+
+
+    const quotation = await QuotationModel.findOne({
+      _id: quotation_id,
+      isDeleted: false,
+    });
+
+    if (!quotation) {
+      res.status(404);
+      throw new Error("Quotation not found.");
+    }
+
+    if (!quotation.isOpen) {
+      res.status(400);
+      throw new Error("Quotation is closed and cannot be modified.");
+    }
+
+    if (quotation.isInvoiced) {
+      res.status(400);
+      throw new Error("Quotation is already Invoiced and cannot be modified.");
+    }
+
+  
   if (!customer_id) {
     res.status(400);
     throw new Error("Missing required field: customer_id in request body.");
@@ -1522,25 +1545,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     }
   }
 
-  const quotation = await QuotationModel.findOne({
-    _id: quotation_id,
-    isDeleted: false,
-  });
 
-  if (!quotation) {
-    res.status(404);
-    throw new Error("Quotation not found.");
-  }
-
-  if (!quotation.isOpen) {
-    res.status(400);
-    throw new Error("Quotation is closed and cannot be modified.");
-  }
-
-  if (quotation.isInvoiced) {
-    res.status(400);
-    throw new Error("Quotation is already Invoiced and cannot be modified.");
-  }
 
   if (reference_name !== undefined)
     quotation.set("reference_name", reference_id);
