@@ -368,7 +368,7 @@ export const getAllInvoices = asyncHandler(async (req, res) => {
 
     { $match: postLookupMatch },
 
-    { $sort: { invoice_date: -1 } },
+    { $sort: { createdAt: -1 } },
 
     {
       $facet: {
