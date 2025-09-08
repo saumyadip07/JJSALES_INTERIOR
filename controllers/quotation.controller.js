@@ -1881,7 +1881,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         backend_total_amount += backend_total_rate;
       });
 
-      if (parsedCategoryData.discount_type === "Flat") {
+      if (parsedCategoryData.discount_type === "flat") {
         backend_final_total_amount =
           parseFloat(backend_total_amount) -
           parseFloat(parsedCategoryData.discount_on_product) +
@@ -1891,7 +1891,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           parsedCategoryData.discount_on_product
         );
         parsedCategoryData.total_amount = backend_final_total_amount;
-      } else if (parsedCategoryData.discount_type === "Percentage") {
+      } else if (parsedCategoryData.discount_type === "percentage") {
         backend_final_total_amount =
           parseFloat(backend_total_amount) -
           parseFloat(backend_total_amount) *
@@ -1953,7 +1953,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         backend_total_amount += backend_total_rate;
       });
 
-      if (parsedCategoryData.discount_type === "Flat") {
+      if (parsedCategoryData.discount_type === "flat") {
         backend_final_total_amount =
           parseFloat(backend_total_amount) -
           parseFloat(parsedCategoryData.discount_on_product) +
@@ -1965,7 +1965,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           parsedCategoryData.discount_on_product
         );
         parsedCategoryData.total_amount = backend_final_total_amount;
-      } else if (parsedCategoryData.discount_type === "Percentage") {
+      } else if (parsedCategoryData.discount_type === "percentage") {
         backend_final_total_amount =
           parseFloat(backend_total_amount) -
           parseFloat(backend_total_amount) *
@@ -2000,7 +2000,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         backend_total_amount += backend_total_rate;
       });
 
-      if (parsedCategoryData.discount_type === "Flat") {
+      if (parsedCategoryData.discount_type === "flat") {
         backend_final_total_amount =
           parseFloat(backend_total_amount) -
           parseFloat(parsedCategoryData.discount_on_product) +
@@ -2011,7 +2011,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           parsedCategoryData.discount_on_product
         );
         parsedCategoryData.total_amount = backend_final_total_amount;
-      } else if (parsedCategoryData.discount_type === "Percentage") {
+      } else if (parsedCategoryData.discount_type === "percentage") {
         backend_final_total_amount =
           parseFloat(backend_total_amount) -
           parseFloat(backend_total_amount) *
@@ -2096,7 +2096,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
 
       parsedCategoryData.installation_charges = installation_charges;
 
-      if (parsedCategoryData.discount_type === "Flat") {
+      if (parsedCategoryData.discount_type === "flat") {
         backend_final_total_amount =
           parseFloat(parsedCategoryData.rate) -
           parseFloat(parsedCategoryData.discount_on_product) +
@@ -2107,7 +2107,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           parsedCategoryData.discount_on_product
         );
         parsedCategoryData.total_amount = backend_final_total_amount;
-      } else if (parsedCategoryData.discount_type === "Percentage") {
+      } else if (parsedCategoryData.discount_type === "percentage") {
         backend_final_total_amount =
           parseFloat(parsedCategoryData.rate) -
           parseFloat(parsedCategoryData.rate) *
@@ -2292,7 +2292,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         backend_total_amount += backend_total_rate;
       });
 
-      if (parsedCategoryData.discount_type === "Flat") {
+      if (parsedCategoryData.discount_type === "flat") {
         backend_final_total_amount =
           parseFloat(backend_total_amount) -
           parseFloat(parsedCategoryData.discount_on_product) +
@@ -2303,7 +2303,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           parsedCategoryData.discount_on_product
         );
         parsedCategoryData.total_amount = backend_final_total_amount;
-      } else if (parsedCategoryData.discount_type === "Percentage") {
+      } else if (parsedCategoryData.discount_type === "percentage") {
         backend_final_total_amount =
           parseFloat(backend_total_amount) -
           parseFloat(backend_total_amount) *
