@@ -1754,7 +1754,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         const product = await ProductModel.findOne({
           type: "fabrics",
           code: fabric.code,
-          name: fabric.name,
+          // name: fabric.name,
         });
 
         if (!product) {
@@ -1800,7 +1800,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         const productData = await ProductModel.findOne({
           type: "products",
           code: product.code,
-          name: product.name,
+          // name: product.name,
         });
         if (!productData) {
           const newProduct = await ProductModel.create({
@@ -1823,7 +1823,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         const productData = await ProductModel.findOne({
           type: "catalogs",
           code: catalog.code,
-          name: catalog.catalog,
+          // name: catalog.catalog,
         });
         if (!productData) {
           const newProduct = await ProductModel.create({
