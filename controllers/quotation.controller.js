@@ -1785,21 +1785,24 @@ export const updateQuotation = asyncHandler(async (req, res) => {
 
     //pharma
     if (parsedCategoryData.pharma) {
-      const product = await ProductModel.findOne({
-        type: "pharma",
-
-        name: parsedCategoryData.pharma.name,
-      });
-      if (!product) {
-        const newProduct = await ProductModel.create({
+      if (parsedCategoryData.pharma.name !== "") {
+        const product = await ProductModel.findOne({
           type: "pharma",
 
           name: parsedCategoryData.pharma.name,
         });
-        console.log("newProduct", newProduct);
-        if (!newProduct) {
-          res.status(400);
-          throw new Error("Failed to save product");
+      
+        if (!product) {
+          const newProduct = await ProductModel.create({
+            type: "pharma",
+
+            name: parsedCategoryData.pharma.name,
+          });
+          // console.log("newProduct", newProduct);
+          if (!newProduct) {
+            res.status(400);
+            throw new Error("Failed to save product");
+          }
         }
       }
     }
@@ -1807,31 +1810,33 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     // products
     if (parsedCategoryData.products && parsedCategoryData.products.length > 0) {
       parsedCategoryData.products.forEach(async (product) => {
-        const productData = await ProductModel.findOne({
-          type: "products",
-          code: product.code,
-          // name: product.name,
-        });
-
-        // sending error for same code but different name
-        if (productData) {
-          if (productData && productData.name !== product.name) {
-            res.status(400);
-            throw new Error(
-              `Product with code '${product.code}' already exists with a different name.`
-            );
-          }
-        }
-        if (!productData) {
-          const newProduct = await ProductModel.create({
+        if (product.code !== "") {
+          const productData = await ProductModel.findOne({
             type: "products",
             code: product.code,
-            name: product.name,
+            // name: product.name,
           });
 
-          if (!newProduct) {
-            res.status(400);
-            throw new Error("Failed to save product");
+          // sending error for same code but different name
+          if (productData) {
+            if (productData && productData.name !== product.name) {
+              res.status(400);
+              throw new Error(
+                `Product with code '${product.code}' already exists with a different name.`
+              );
+            }
+          }
+          if (!productData) {
+            const newProduct = await ProductModel.create({
+              type: "products",
+              code: product.code,
+              name: product.name,
+            });
+
+            if (!newProduct) {
+              res.status(400);
+              throw new Error("Failed to save product");
+            }
           }
         }
       });
@@ -1840,30 +1845,32 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     //catalogs
     if (parsedCategoryData.catalogs && parsedCategoryData.catalogs.length > 0) {
       parsedCategoryData.catalogs.forEach(async (catalog) => {
-        const productData = await ProductModel.findOne({
-          type: "catalogs",
-          code: catalog.code,
-          // name: catalog.catalog,
-        });
-
-        // sending error for same code but different name
-        if (productData) {
-          if (productData && productData.name !== catalog.catalog) {
-            res.status(400);
-            throw new Error(
-              `Catalog with code '${catalog.code}' already exists with a different name.`
-            );
-          }
-        }
-        if (!productData) {
-          const newProduct = await ProductModel.create({
+        if (catalog.code !== "") {
+          const productData = await ProductModel.findOne({
             type: "catalogs",
             code: catalog.code,
-            name: catalog.catalog,
+            // name: catalog.catalog,
           });
-          if (!newProduct) {
-            res.status(400);
-            throw new Error("Failed to save product");
+
+          // sending error for same code but different name
+          if (productData) {
+            if (productData && productData.name !== catalog.catalog) {
+              res.status(400);
+              throw new Error(
+                `Catalog with code '${catalog.code}' already exists with a different name.`
+              );
+            }
+          }
+          if (!productData) {
+            const newProduct = await ProductModel.create({
+              type: "catalogs",
+              code: catalog.code,
+              name: catalog.catalog,
+            });
+            if (!newProduct) {
+              res.status(400);
+              throw new Error("Failed to save product");
+            }
           }
         }
       });
