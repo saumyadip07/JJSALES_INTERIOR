@@ -10,7 +10,7 @@ import ProductModel from "../models/product.model.js";
  */
 
 export const saveProduct = asyncHandler(async (req, res) => {
-  const { type="", code="", name="", color="" } = req.body;
+  const { type = "", code = "", name = "", color = "" } = req.body;
 
   const product = await ProductModel.create({
     type,
@@ -36,25 +36,24 @@ export const saveProduct = asyncHandler(async (req, res) => {
  */
 
 export const getAllProducts = asyncHandler(async (req, res) => {
-  const { name ,type } = req.query;
+  const { name, type } = req.query;
 
   const query = { isDeleted: false };
 
   if (name) {
     query.$or = [
-     
       { code: { $regex: name, $options: "i" } },
       { name: { $regex: `^${name}`, $options: "i" } },
     ];
   }
 
-  if(type) {
-    query.type  = { $regex: type, $options: "i" }
+  if (type) {
+    query.type = { $regex: type, $options: "i" };
   }
 
-  const products = await ProductModel.find(query).select(
-    "-isDeleted -createdAt -updatedAt"
-  ).limit(5);
+  const products = await ProductModel.find(query)
+    .select("-isDeleted -createdAt -updatedAt")
+    .limit(5);
   if (!products) {
     products = [];
   }

@@ -1757,6 +1757,16 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           // name: fabric.name,
         });
 
+        //sending error for same code but different name
+        if (product) {
+          if (product && product.name !== fabric.name) {
+            res.status(400);
+            throw new Error(
+              `Fabric with code '${fabric.code}' already exists with a different name.`
+            );
+          }
+        }
+
         if (!product) {
           const newProduct = await ProductModel.create({
             type: "fabrics",
@@ -1802,6 +1812,16 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           code: product.code,
           // name: product.name,
         });
+
+        // sending error for same code but different name
+        if (productData) {
+          if (productData && productData.name !== product.name) {
+            res.status(400);
+            throw new Error(
+              `Product with code '${product.code}' already exists with a different name.`
+            );
+          }
+        }
         if (!productData) {
           const newProduct = await ProductModel.create({
             type: "products",
@@ -1825,6 +1845,16 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           code: catalog.code,
           // name: catalog.catalog,
         });
+
+        // sending error for same code but different name
+        if (productData) {
+          if (productData && productData.name !== catalog.catalog) {
+            res.status(400);
+            throw new Error(
+              `Catalog with code '${catalog.code}' already exists with a different name.`
+            );
+          }
+        }
         if (!productData) {
           const newProduct = await ProductModel.create({
             type: "catalogs",
@@ -1944,7 +1974,6 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           parseFloat(parsedCategoryData.installation_charges) +
           parseFloat(backend_labour_cost);
 
-        
         parsedCategoryData.discount_amount =
           parseFloat(backend_total_amount) *
           (parseFloat(parsedCategoryData.discount_on_product) / 100);
@@ -1990,7 +2019,6 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           parseFloat(parsedCategoryData.delivery_charges) +
           parseFloat(parsedCategoryData.installation_charges);
 
-        
         parsedCategoryData.discount_amount =
           parseFloat(backend_total_amount) *
           (parseFloat(parsedCategoryData.discount_on_product) / 100);
@@ -2074,10 +2102,10 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           parseFloat(parsedCategoryData.discount_on_product) +
           installation_charges +
           parseFloat(parsedCategoryData.delivery_charges);
-        
+
         parsedCategoryData.discount_amount = parseFloat(
           parsedCategoryData.discount_on_product
-        )
+        );
         parsedCategoryData.total_amount = backend_final_total_amount;
       } else if (parsedCategoryData.discount_type === "Percentage") {
         backend_final_total_amount =
@@ -2086,8 +2114,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
             (parseFloat(parsedCategoryData.discount_on_product) / 100) +
           installation_charges +
           parseFloat(parsedCategoryData.delivery_charges);
-        
-        
+
         parsedCategoryData.discount_amount =
           parseFloat(parsedCategoryData.rate) *
           (parseFloat(parsedCategoryData.discount_on_product) / 100);
@@ -2272,7 +2299,9 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           parseFloat(parsedCategoryData.delivery_charges) +
           parseFloat(parsedCategoryData.installation_charges);
 
-        parsedCategoryData.discount_amount =parseFloat( parsedCategoryData.discount_on_product);
+        parsedCategoryData.discount_amount = parseFloat(
+          parsedCategoryData.discount_on_product
+        );
         parsedCategoryData.total_amount = backend_final_total_amount;
       } else if (parsedCategoryData.discount_type === "Percentage") {
         backend_final_total_amount =
