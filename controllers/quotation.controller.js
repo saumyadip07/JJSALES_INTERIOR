@@ -1751,33 +1751,33 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     // fabrics
     if (parsedCategoryData.fabrics && parsedCategoryData.fabrics.length > 0) {
       parsedCategoryData.fabrics.forEach(async (fabric) => {
-        const product = await ProductModel.findOne({
-          type: "fabrics",
-          code: fabric.code,
-          // name: fabric.name,
-        });
-
-        //sending error for same code but different name
-        if (product) {
-          if (product && product.name !== fabric.name) {
-            res.status(400);
-            throw new Error(
-              `Fabric with code '${fabric.code}' already exists with a different name.`
-            );
-          }
-        }
-
-        if (!product) {
-          const newProduct = await ProductModel.create({
+        if (fabric.code !== "") {
+          const product = await ProductModel.findOne({
             type: "fabrics",
             code: fabric.code,
-            name: fabric.name,
-            color: fabric.color,
+            // name: fabric.name,
           });
 
-          if (!newProduct) {
-            res.status(400);
-            throw new Error("Failed to save product");
+          //sending error for same code but different name
+          if (product) {
+            if (product && product.name !== fabric.name) {
+              res.status(400);
+              throw new Error(
+                `Fabric with code '${fabric.code}' already exists with a different name.`
+              );
+            }
+          } else {
+            const newProduct = await ProductModel.create({
+              type: "fabrics",
+              code: fabric.code,
+              name: fabric.name,
+              color: fabric.color,
+            });
+
+            if (!newProduct) {
+              res.status(400);
+              throw new Error("Failed to save product");
+            }
           }
         }
       });
