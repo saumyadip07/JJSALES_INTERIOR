@@ -1,7 +1,6 @@
 //Packages
 import mongoose from "mongoose";
 
-
 //flooring fields
 export const flooringSchema = new mongoose.Schema(
   {
@@ -37,6 +36,12 @@ export const flooringSchema = new mongoose.Schema(
         code: {
           type: String,
         },
+        rate: {
+          type: Number,
+        },
+        price: {
+          type: Number,
+        },
         photo: {
           type: String,
         },
@@ -53,17 +58,23 @@ export const flooringSchema = new mongoose.Schema(
           type: Number,
           default: 1,
         },
-     
+
         total_rate: {
           type: Number,
-        }
+        },
       },
     ],
     include_gst: {
       type: Boolean,
       default: false,
     },
-    rate: {
+    gst_rate: {
+      type: Number,
+    },
+    tax_amount: {
+      type: Number,
+    },
+    installation_rate: {
       type: Number,
     },
     delivery_charges: {

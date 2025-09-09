@@ -31,6 +31,9 @@ export const curtainsSchema = new mongoose.Schema(
     channel_cost: {
       type: Number,
     },
+    total_channel_cost: {
+      type: Number,
+    },
     notes: {
       type: String,
     },
@@ -45,21 +48,40 @@ export const curtainsSchema = new mongoose.Schema(
         },
         rate: { type: Number },
         total_rate: { type: Number },
+        isDiscount: {
+          type: Boolean,
+          default: false,
+        },
+        fabric_discount_type: {
+          type: String,
+        },
+        fabric_discount_on_product: {
+          type: Number,
+        },
+        fabric_discount_amount: {
+          type: Number,
+        },
+        fabric_total_amount: {
+          type: Number,
+        },
         photo: { type: String },
         photo_public_id: { type: String },
 
-        total_cloth: { type: Number },
+        cloth: { type: Number },
+        cloth_cost: { type: Number },
+        total_cloth_cost: { type: Number },
         cloth_unit: {
           type: String,
           default: "Metre",
         },
-        cloth_cost: { type: Number },
-        total_astor: { type: Number },
+
+        astor: { type: Number },
+        astor_cost: { type: Number },
+        total_astor_cost: { type: Number },
         astor_unit: {
           type: String,
           default: "Metre",
         },
-        astor_cost: { type: Number },
       },
     ],
 
@@ -68,7 +90,16 @@ export const curtainsSchema = new mongoose.Schema(
       default: false,
     },
 
+    gst_rate: {
+      type: Number,
+    },
+    tax_amount: {
+      type: Number,
+    },
     delivery_charges: {
+      type: Number,
+    },
+    labour_rate: {
       type: Number,
     },
     labour_charges: {

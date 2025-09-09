@@ -18,6 +18,13 @@ export const headBoardSchema = new mongoose.Schema(
     sqft: {
       type: Number,
     },
+
+    rate_per_sqft: {
+      type: Number,
+    },
+    total_rate: {
+      type: Number,
+    },
     design: {
       photo: {
         type: String, // Cloudinary image URL
@@ -42,6 +49,22 @@ export const headBoardSchema = new mongoose.Schema(
         },
         rate: { type: Number },
         total_rate: { type: Number },
+        isDiscount: {
+          type: Boolean,
+          default: false,
+        },
+        fabric_discount_type: {
+          type: String,
+        },
+        fabric_discount_on_product: {
+          type: Number,
+        },
+        fabric_discount_amount: {
+          type: Number,
+        },
+        fabric_total_amount: {
+          type: Number,
+        },
       },
     ],
     misc_items: [
@@ -63,13 +86,17 @@ export const headBoardSchema = new mongoose.Schema(
       default: false,
     },
 
-    rate_per_sqft: {
+    gst_rate: {
       type: Number,
     },
+    tax_amount: {
+      type: Number,
+    },
+
     delivery_charges: {
       type: Number,
     },
-    labour_charges: {
+    other_charges: {
       type: Number,
     },
     discount_type: {

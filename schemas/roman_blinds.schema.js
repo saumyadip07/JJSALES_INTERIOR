@@ -38,6 +38,9 @@ export const romanBlindsSchema = new mongoose.Schema(
     channel_cost: {
       type: Number,
     },
+    total_channel_cost: {
+      type: Number,
+    },
     sqft: {
       type: Number,
     },
@@ -65,13 +68,30 @@ export const romanBlindsSchema = new mongoose.Schema(
         },
         rate: { type: Number },
         total_rate: { type: Number },
+        isDiscount: {
+          type: Boolean,
+          default: false,
+        },
+        fabric_discount_type: {
+          type: String,
+        },
+        fabric_discount_on_product: {
+          type: Number,
+        },
+        fabric_discount_amount: {
+          type: Number,
+        },
+        fabric_total_amount: {
+          type: Number,
+        },
+
         parts: {
           type: Number,
         },
         cloth: {
           type: Number,
         },
-        total_cloth: {
+        total_cloth_cost: {
           type: Number,
         },
         cloth_unit: {
@@ -80,7 +100,10 @@ export const romanBlindsSchema = new mongoose.Schema(
         cloth_cost: {
           type: Number,
         },
-        total_astor: {
+        astor: {
+          type: Number,
+        },
+        total_astor_cost: {
           type: Number,
         },
         astor_unit: {
@@ -101,20 +124,16 @@ export const romanBlindsSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    // fabric_details: [
-    //   {
-    //     fabric_code: String,
-    //     fabricName: String,
-    //     quantity: Number,
-    //     rate: Number,
-    //     total: Number,
-    //     fabricPhoto: String,
-    //     fabricPhotoPublicId: String,
-    //   },
-    // ],
+  
     include_gst: {
       type: Boolean,
       default: false,
+    },
+    gst_rate: {
+      type: Number,
+    },
+    tax_amount: {
+      type: Number,
     },
 
     labour_rate: {

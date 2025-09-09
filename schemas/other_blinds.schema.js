@@ -46,6 +46,22 @@ export const otherBlindsSchema = new mongoose.Schema(
         },
         rate: { type: Number },
         total_rate: { type: Number },
+        isDiscount: {
+          type: Boolean,
+          default: false,
+        },
+        fabric_discount_type: {
+          type: String,
+        },
+        fabric_discount_on_product: {
+          type: Number,
+        },
+        fabric_discount_amount: {
+          type: Number,
+        },
+        fabric_total_amount: {
+          type: Number,
+        },
         photo: {
           type: String, // Store Cloudinary URL or any storage URL
         },
@@ -58,7 +74,13 @@ export const otherBlindsSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
- 
+    gst_rate: {
+      type: Number,
+    },
+    tax_amount: {
+      type: Number,
+    },
+
     delivery_charges: {
       type: Number,
     },

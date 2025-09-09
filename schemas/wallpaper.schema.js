@@ -5,34 +5,36 @@ import mongoose from "mongoose";
 //wallpaper fields
 export const wallpaperSchema = new mongoose.Schema(
   {
-    brand: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Brand", // Assuming Brand is a master collection
-    },
-    width: {
-      type: Number,
-    },
-    height: {
-      type: Number,
-    },
-    unit: {
-      type: String,
-      default: "Inches",
-    },
-    number_of_rolls: {
-      type: Number,
-      default: 1,
-    },
-    sqft: {
-      type: Number,
-    },
+    description: [
+      {
+        brand: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Brand", // Assuming Brand is a master collection
+        },
+        width: {
+          type: Number,
+        },
+        height: {
+          type: Number,
+        },
+        unit: {
+          type: String,
+          default: "Inches",
+        },
+        number_of_rolls: {
+          type: Number,
+          default: 1,
+        },
+        sqft: {
+          type: Number,
+        },
+      },
+    ],
     notes: {
       type: String,
     },
+
     pharma: {
-      name: {
-        type: String,
-      },
       photo: {
         type: String,
       },
@@ -45,6 +47,15 @@ export const wallpaperSchema = new mongoose.Schema(
       {
         name: { type: String },
         code: { type: String },
+        rate: {
+          type: Number,
+        },
+        roll: {
+          type: Number,
+        },
+        total_rate: {
+          type: Number,
+        },
         photo: { type: String },
         photo_public_id: { type: String },
       },
@@ -53,16 +64,22 @@ export const wallpaperSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    rate: {
+
+    gst_rate: {
       type: Number,
     },
+    tax_amount: {
+      type: Number,
+    },
+
     delivery_charges: {
       type: Number,
     },
-    installation_charges: {
+
+    installation_rate_per_roll: {
       type: Number,
     },
-    installation_rate_per_roll: {
+    installation_charges: {
       type: Number,
     },
     discount_type: {

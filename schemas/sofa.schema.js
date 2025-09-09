@@ -22,6 +22,12 @@ export const sofaSchema = new mongoose.Schema(
       type: Number,
       default: 1,
     },
+    rate_per_seater: {
+      type: Number,
+    },
+    total_sofa_rate: {
+      type: Number,
+    },
     notes: {
       type: String,
     },
@@ -46,6 +52,22 @@ export const sofaSchema = new mongoose.Schema(
         },
         rate: { type: Number },
         total_rate: { type: Number },
+        isDiscount: {
+          type: Boolean,
+          default: false,
+        },
+        fabric_discount_type: {
+          type: String,
+        },
+        fabric_discount_on_product: {
+          type: Number,
+        },
+        fabric_discount_amount: {
+          type: Number,
+        },
+        fabric_total_amount: {
+          type: Number,
+        },
       },
     ],
     misc_items: [
@@ -63,10 +85,13 @@ export const sofaSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-  
-    rate_per_seater: {
+    gst_rate: {
       type: Number,
     },
+    tax_amount: {
+      type: Number,
+    },
+
     delivery_charges: {
       type: Number,
     },

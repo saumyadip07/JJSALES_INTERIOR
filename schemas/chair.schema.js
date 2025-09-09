@@ -12,27 +12,22 @@ export const chairSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Type",
     },
-    width: {
-      type: Number,
-    },
-    height: {
-      type: Number,
-    },
-    unit: {
-      type: String,
-      default: "Inches",
-    },
+
     quantity: {
       type: Number,
       default: 1,
+    },
+    rate: {
+      type: Number,
+    },
+    total_rate: {
+      type: Number,
     },
     notes: {
       type: String,
     },
     pharma: {
-      name: {
-        type: String,
-      },
+    
       photo: {
         type: String,
       },
@@ -56,25 +51,47 @@ export const chairSchema = new mongoose.Schema(
         total_rate: {
           type: Number,
         },
+        isDiscount: {
+          type: Boolean,
+          default: false,
+        },
+        fabric_discount_type: {
+          type: String,
+        },
+        fabric_discount_on_product: {
+          type: Number,
+        },
+        fabric_discount_amount: {
+          type: Number,
+        },
+        fabric_total_amount: {
+          type: Number,
+        },
       },
     ],
     include_gst: {
       type: Boolean,
       default: false,
     },
+    gst_rate: {
+      type: Number,
+    },
+    tax_amount: {
+      type: Number,
+    },
 
     delivery_charges: {
       type: Number,
     },
-    installation_charges: {
+    other_charges: {
       type: Number,
     },
-    // discount_type: {
-    //   type: String, // Flat / %
-    // },
-    // discount_on_product: {
-    //   type: Number,
-    // },
+    discount_type: {
+      type: String, // Flat / %
+    },
+    discount_on_product: {
+      type: Number,
+    },
     discount_amount: {
       type: Number,
     },
