@@ -18,6 +18,7 @@ dayjs.extend(timezone);
 import filesModel from "../models/file.model.js";
 import { generateQuotationId } from "../helper/randomNumberGenerator.js";
 import ProductModel from "../models/product.model.js";
+import { parse } from "dotenv";
 
 /*
 @desc delete each object of category_data or delete the room
@@ -1879,37 +1880,63 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     // ------------------------------calculations -------------------------------------------------------------------
     // if category is mattress , its calcutation is below
     if (parsedCategoryData.category_type === "Mattress") {
-      let backend_total_amount = 0;
-      let backend_final_total_amount = 0;
-      let backend_total_rate = 0;
+          
       parsedCategoryData.fabrics.forEach((fabric) => {
-        backend_total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
-        fabric.total_rate = backend_total_rate;
-        backend_total_amount += backend_total_rate;
+        fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
+
+        if (!fabric.isDiscount) {
+          fabric.fabric_total_amount = fabric.total_rate;
+        } else {
+           if(fabric.fabric_discount_type === "flat"){
+             
+             fabric.fabric_discount_amount = parseFloat(fabric.fabric_discount_on_product);
+             fabric.fabric_total_amount = fabric.total_rate - fabric.fabric_discount_amount;
+           } else if (fabric.fabric_discount_type === "percentage") {
+             fabric.fabric_discount_amount = (parseFloat(fabric.total_rate) * parseFloat(fabric.fabric_discount_on_product)) / 100;
+             fabric.fabric_total_amount = fabric.total_rate - fabric.fabric_discount_amount;
+           }
+        }
+
+      })
+
+      let all_fabric_total_amount = 0;
+
+      parsedCategoryData.fabrics.forEach((fabric) => {
+        all_fabric_total_amount =
+          all_fabric_total_amount + fabric.fabric_total_amount;
       });
 
-      if (parsedCategoryData.discount_type === "flat") {
-        backend_final_total_amount =
-          parseFloat(backend_total_amount) -
-          parseFloat(parsedCategoryData.discount_on_product) +
-          parseFloat(parsedCategoryData.delivery_charges);
 
-        parsedCategoryData.discount_amount = parseFloat(
-          parsedCategoryData.discount_on_product
-        );
-        parsedCategoryData.total_amount = backend_final_total_amount;
-      } else if (parsedCategoryData.discount_type === "percentage") {
-        backend_final_total_amount =
-          parseFloat(backend_total_amount) -
-          parseFloat(backend_total_amount) *
-            (parseFloat(parsedCategoryData.discount_on_product) / 100) +
-          parseFloat(parsedCategoryData.delivery_charges);
+      parsedCategoryData.total_amount =all_fabric_total_amount+ parseFloat(parsedCategoryData.delivery_charges)
 
-        parsedCategoryData.discount_amount =
-          parseFloat(backend_total_amount) *
-          (parseFloat(parsedCategoryData.discount_on_product) / 100);
-        parsedCategoryData.total_amount = backend_final_total_amount;
+      if (parsedCategoryData.include_gst) {
+        parsedCategoryData.tax_amount = parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
+      } else {
+        parsedCategoryData.tax_amount = 0;
       }
+
+      parsedCategoryData.total_amount = parseFloat(parsedCategoryData.total_amount) +parseFloat(parsedCategoryData.tax_amount);
+
+      if (parsedCategoryData.isOverallDiscount) {
+        if (parsedCategoryData.discount_type === "flat") {
+        
+          parsedCategoryData.discount_amount = parseFloat(
+            parsedCategoryData.discount_on_product
+          );
+          parsedCategoryData.total_amount =
+            parseFloat(parsedCategoryData.total_amount) -
+            parseFloat(parsedCategoryData.discount_amount);
+        } else if (parsedCategoryData.discount_type === "percentage") {
+          parsedCategoryData.discount_amount =
+            (parseFloat(parsedCategoryData.total_amount) *
+              parseFloat(parsedCategoryData.discount_on_product)) /
+            100;
+          parsedCategoryData.total_amount =
+            parseFloat(parsedCategoryData.total_amount) -
+            parseFloat(parsedCategoryData.discount_amount);
+        }
+      }
+
     }
 
     // calculation for roman_blinds
