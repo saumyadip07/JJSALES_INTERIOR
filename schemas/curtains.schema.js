@@ -68,6 +68,7 @@ export const curtainsSchema = new mongoose.Schema(
         photo_public_id: { type: String },
 
         cloth: { type: Number },
+        total_cloth: { type: Number },
         cloth_cost: { type: Number },
         total_cloth_cost: { type: Number },
         cloth_unit: {
@@ -76,6 +77,7 @@ export const curtainsSchema = new mongoose.Schema(
         },
 
         astor: { type: Number },
+        total_astor: { type: Number },
         astor_cost: { type: Number },
         total_astor_cost: { type: Number },
         astor_unit: {

@@ -8,10 +8,7 @@ export const flooringSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Brand", // Assuming you have a Brand master collection
     },
-    type: {
-      type: mongoose.Schema.Types.ObjectId, // Example: Hardwood, Vinyl, etc.
-      ref: "Type",
-    },
+ 
     width: {
       type: Number,
     },
@@ -81,6 +78,12 @@ export const flooringSchema = new mongoose.Schema(
       type: Number,
     },
     installation_charges: {
+      type: Number,
+    },
+    discount_type: {
+      type: String, // Example: "Flat", "Percentage"
+    },
+    discount_on_product: {
       type: Number,
     },
     discount_amount: {

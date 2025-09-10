@@ -81,6 +81,12 @@ export const otherBlindsSchema = new mongoose.Schema(
       type: Number,
     },
 
+    labour_rate: {
+      type: Number,
+    },
+    labour_cost: {
+      type: Number,
+    },
     delivery_charges: {
       type: Number,
     },

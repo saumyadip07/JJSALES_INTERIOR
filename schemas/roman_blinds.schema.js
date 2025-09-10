@@ -91,6 +91,9 @@ export const romanBlindsSchema = new mongoose.Schema(
         cloth: {
           type: Number,
         },
+        total_cloth: {
+          type: Number,
+        },
         total_cloth_cost: {
           type: Number,
         },
@@ -101,6 +104,9 @@ export const romanBlindsSchema = new mongoose.Schema(
           type: Number,
         },
         astor: {
+          type: Number,
+        },
+        total_astor: {
           type: Number,
         },
         total_astor_cost: {
