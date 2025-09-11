@@ -56,7 +56,7 @@ export const createInvoice = asyncHandler(async (req, res) => {
     );
   }, 0);
 
-  if(amount_paid > total) {
+  if (amount_paid > total) {
     res.status(400);
     throw new Error("Amount paid exceeds total amount");
   }
@@ -456,7 +456,11 @@ export const updateInvoice = asyncHandler(async (req, res) => {
     if (invoice.amount_paid === invoice.total_amount) {
       invoice.isComplete = true;
     }
-    invoice.payment_history.push({ date: new Date(),subject:"Amount Paid", amount: amount_paid });
+    invoice.payment_history.push({
+      date: new Date(),
+      subject: "Amount Paid",
+      amount: amount_paid,
+    });
   }
   invoice.payment_terms = payment_terms || invoice.payment_terms;
   invoice.due_date = due_date || invoice.due_date;
@@ -527,195 +531,388 @@ export const deleteInvoice = asyncHandler(async (req, res) => {
  * @access  Private
  */
 
+// export const getInvoiceOverview = asyncHandler(async (req, res) => {
+//   const { invoice_id } = req.params;
+
+//   const invoice = await InvoiceModel.findById(invoice_id);
+//   if (!invoice || invoice.isDeleted) {
+//     res.status(404);
+//     throw new Error("Invoice not found");
+//   }
+
+//   const data = await InvoiceModel.aggregate([
+//     // 1. Match the specific invoice document
+//     {
+//       $match: {
+//         _id: new mongoose.Types.ObjectId(invoice_id), // Use the provided invoice_id,
+//         isDeleted: false,
+//       },
+//     },
+
+//     // 2. Gather all related documents first
+//     {
+//       // Join the corresponding quotation
+//       $lookup: {
+//         from: "quotations",
+//         localField: "quotation_id",
+//         foreignField: "_id",
+//         as: "quotation",
+//       },
+//     },
+//     {
+//       // Join the customer using the ID on the invoice
+//       $lookup: {
+//         from: "customers",
+//         localField: "customer_id",
+//         foreignField: "_id",
+//         as: "customer",
+//       },
+//     },
+
+//     // 3. Deconstruct the arrays from the lookups
+//     {
+//       $unwind: { path: "$quotation", preserveNullAndEmptyArrays: true },
+//     },
+//     {
+//       $unwind: { path: "$customer", preserveNullAndEmptyArrays: true },
+//     },
+//     {
+//       $lookup: {
+//         from: "customers",
+//         localField: "quotation.reference_name",
+//         foreignField: "_id",
+//         as: "reference",
+//       },
+//     },
+//     {
+//       $lookup: {
+//         from: "customers",
+//         localField: "quotation.contact_person_name",
+//         foreignField: "_id",
+//         as: "contact_person",
+//       }
+//     },
+//     {
+//       $unwind: { path: "$reference", preserveNullAndEmptyArrays: true },
+//     },
+//     {
+//       $unwind: { path: "$contact_person", preserveNullAndEmptyArrays: true },
+//     },
+
+//     // 4. Use $facet to process the overview and details in parallel
+//     {
+//       $facet: {
+//         // Pipeline 1: Generate the category overview from the quotation's data
+//         overview: [
+//           // This pipeline remains the same as it correctly operates on the nested quotation
+//           {
+//             $unwind: {
+//               path: "$quotation.rooms",
+//               preserveNullAndEmptyArrays: true,
+//             },
+//           },
+//           {
+//             $unwind: {
+//               path: "$quotation.rooms.category_data",
+//               preserveNullAndEmptyArrays: true,
+//             },
+//           },
+//           {
+//             $group: {
+//               _id: "$quotation.rooms.category_data.category_type",
+//               rooms_present_in: { $addToSet: "$quotation.rooms._id" },
+//               total_quantity: { $sum: 1 },
+//               total_installation_charge: {
+//                 $sum: {
+//                   $ifNull: [
+//                     "$quotation.rooms.category_data.installation_charges",
+//                     0,
+//                   ],
+//                 },
+//               },
+//               total_delivery_charge: {
+//                 $sum: {
+//                   $ifNull: [
+//                     "$quotation.rooms.category_data.delivery_charges",
+//                     0,
+//                   ],
+//                 },
+//               },
+//               total_amount: {
+//                 $sum: {
+//                   $ifNull: ["$quotation.rooms.category_data.total_amount", 0],
+//                 },
+//               },
+//               // Add other fields to sum up if needed
+//             },
+//           },
+//           {
+//             $project: {
+//               _id: 0,
+//               category: "$_id",
+//               total_rooms: { $size: { $ifNull: ["$rooms_present_in", []] } },
+//               total_quantity: 1,
+//               total_installation_charge: 1,
+//               total_delivery_charge: 1,
+//               total_amount: 1,
+//             },
+//           },
+//         ],
+
+//         // Pipeline 2: Format the final details from the already-joined documents
+//         details: [
+//           {
+//             // This pipeline is now just a single $project stage to format the output
+//             $project: {
+//               _id: 0,
+//               // Invoice Details (from the root document)
+//               invoice_no: "$invoice_no",
+//               invoice_date: "$invoice_date",
+//               due_date: "$due_date",
+//               total_amount: "$total_amount",
+//               // amount_paid: "$amount_paid",
+//               // payment_history: "$payment_history",
+//               // payment_terms: "$payment_terms",
+//               // Quotation Details (from the joined 'quotation' object)
+//               quotationId: "$quotation.quotationId",
+//               delivery_address: "$quotation.delivery_address",
+//               // Customer Details (from the joined 'customer' object)
+//               reference: {
+//                 name: "$reference.full_name",
+
+//                 phone: "$reference.phone",
+//               },
+//               contact_person: {
+//                 name: "$contact_person.full_name",
+
+//                 phone: "$contact_person.phone",
+//               },
+//               customer: {
+//                 name: "$customer.full_name",
+//                 email: "$customer.email",
+//                 phone: "$customer.phone",
+//               },
+//             },
+//           },
+//         ],
+//       },
+//     },
+
+//     // 5. Combine the final results
+//     {
+//       $project: {
+//         overview: "$overview",
+//         details: { $first: "$details" }, // Extract the single details object
+//       },
+//     },
+//   ]);
+
+//   if (!data || data.length === 0) {
+//     res.status(404);
+//     throw new Error("No data found for this invoice.");
+//   }
+
+//   res.status(200).json({
+//     success: true,
+//     message: "Invoice overview fetched successfully",
+//     data: data[0],
+//   });
+// });
+
 export const getInvoiceOverview = asyncHandler(async (req, res) => {
   const { invoice_id } = req.params;
 
-  const invoice = await InvoiceModel.findById(invoice_id);
-  if (!invoice || invoice.isDeleted) {
-    res.status(404);
+  const invoice = await InvoiceModel.findOne({
+    _id: invoice_id,
+    isDeleted: false,
+  }).lean();
+
+  if (!invoice) {
+    res.status(400);
     throw new Error("Invoice not found");
   }
 
-  const data = await InvoiceModel.aggregate([
-    // 1. Match the specific invoice document
+  const quotation = await QuotationModel.findOne({
+    _id: invoice.quotation_id,
+    isDeleted: false,
+  }).lean();
+
+  if (!quotation) {
+    res.status(400);
+    throw new Error("Linked Quotation not found");
+  }
+
+  const groupedData = {};
+
+  quotation.rooms?.forEach((room) => {
+    const roomName = room.room_name;
+
+    room.category_data?.forEach((cat) => {
+      const category = cat.category_type;
+
+      if (!groupedData[category]) {
+        groupedData[category] = [];
+      }
+
+      let roomGroup = groupedData[category].find(
+        (r) => r.room_name === roomName
+      );
+
+      if (!roomGroup) {
+        roomGroup = {
+          room_name: roomName,
+          items: [],
+          // initialize totals at room level
+          sub_total: 0,
+          discount_amount: 0,
+          delivery_charges: 0,
+          installation_charges: 0,
+          labour_cost: 0,
+          total_amount: 0,
+        };
+        groupedData[category].push(roomGroup);
+      }
+
+      //excluding fields
+      const {
+        _id,
+        createdAt,
+        updatedAt,
+        category_type,
+        unit,
+        brand,
+        type,
+        width,
+        height,
+        notes,
+        category_id,
+        ...restCat
+      } = cat;
+
+      const labour_cost = cat.labour_cost ?? cat.labour_charges ?? 0;
+
+      roomGroup.items.push({
+        ...restCat,
+        labour_cost,
+      });
+
+      // update room totals
+      roomGroup.sub_total += restCat.sub_total ?? 0;
+      roomGroup.discount_amount += restCat.discount_amount ?? 0;
+      roomGroup.delivery_charges += restCat.delivery_charges ?? 0;
+      roomGroup.installation_charges += restCat.installation_charges ?? 0;
+      roomGroup.labour_cost += labour_cost;
+      roomGroup.total_amount += restCat.total_amount ?? 0;
+    });
+  });
+
+  // Convert groupedData object → array
+  const formattedData = Object.keys(groupedData).map((category) => {
+    const rooms = groupedData[category];
+
+    // calculate category totals
+    const categoryTotals = rooms.reduce(
+      (acc, room) => {
+        acc.sub_total += room.sub_total;
+        acc.discount_amount += room.discount_amount;
+        acc.delivery_charges += room.delivery_charges;
+        acc.installation_charges += room.installation_charges;
+        acc.labour_cost += room.labour_cost;
+        acc.total_amount += room.total_amount;
+        return acc;
+      },
+      {
+        sub_total: 0,
+        discount_amount: 0,
+        delivery_charges: 0,
+        installation_charges: 0,
+        labour_cost: 0,
+        total_amount: 0,
+      }
+    );
+
+    return {
+      category,
+      ...categoryTotals,
+      rooms,
+    };
+  });
+
+  const details = await QuotationModel.aggregate([
     {
       $match: {
-        _id: new mongoose.Types.ObjectId(invoice_id), // Use the provided invoice_id,
+        _id: new mongoose.Types.ObjectId(quotation._id),
         isDeleted: false,
       },
     },
-
-    // 2. Gather all related documents first
     {
-      // Join the corresponding quotation
-      $lookup: {
-        from: "quotations",
-        localField: "quotation_id",
-        foreignField: "_id",
-        as: "quotation",
-      },
-    },
-    {
-      // Join the customer using the ID on the invoice
       $lookup: {
         from: "customers",
         localField: "customer_id",
         foreignField: "_id",
-        as: "customer",
+        as: "customer_doc",
       },
     },
-
-    // 3. Deconstruct the arrays from the lookups
     {
-      $unwind: { path: "$quotation", preserveNullAndEmptyArrays: true },
-    },
-    {
-      $unwind: { path: "$customer", preserveNullAndEmptyArrays: true },
-    },
-    {
-      $lookup: {
-        from: "customers",
-        localField: "quotation.reference_name",
-        foreignField: "_id",
-        as: "reference",
+      $unwind: {
+        path: "$customer_doc",
+        preserveNullAndEmptyArrays: true,
       },
     },
     {
       $lookup: {
-        from: "customers",
-        localField: "quotation.contact_person_name",
-        foreignField: "_id",
-        as: "contact_person",
-      }
+        from: "invoices",
+        localField: "_id",
+        foreignField: "quotation_id",
+        as: "invoice",
+      },
     },
     {
-      $unwind: { path: "$reference", preserveNullAndEmptyArrays: true },
-    },
-    {
-      $unwind: { path: "$contact_person", preserveNullAndEmptyArrays: true },
-    },
-
-    // 4. Use $facet to process the overview and details in parallel
-    {
-      $facet: {
-        // Pipeline 1: Generate the category overview from the quotation's data
-        overview: [
-          // This pipeline remains the same as it correctly operates on the nested quotation
-          {
-            $unwind: {
-              path: "$quotation.rooms",
-              preserveNullAndEmptyArrays: true,
-            },
-          },
-          {
-            $unwind: {
-              path: "$quotation.rooms.category_data",
-              preserveNullAndEmptyArrays: true,
-            },
-          },
-          {
-            $group: {
-              _id: "$quotation.rooms.category_data.category_type",
-              rooms_present_in: { $addToSet: "$quotation.rooms._id" },
-              total_quantity: { $sum: 1 },
-              total_installation_charge: {
-                $sum: {
-                  $ifNull: [
-                    "$quotation.rooms.category_data.installation_charges",
-                    0,
-                  ],
-                },
-              },
-              total_delivery_charge: {
-                $sum: {
-                  $ifNull: [
-                    "$quotation.rooms.category_data.delivery_charges",
-                    0,
-                  ],
-                },
-              },
-              total_amount: {
-                $sum: {
-                  $ifNull: ["$quotation.rooms.category_data.total_amount", 0],
-                },
-              },
-              // Add other fields to sum up if needed
-            },
-          },
-          {
-            $project: {
-              _id: 0,
-              category: "$_id",
-              total_rooms: { $size: { $ifNull: ["$rooms_present_in", []] } },
-              total_quantity: 1,
-              total_installation_charge: 1,
-              total_delivery_charge: 1,
-              total_amount: 1,
-            },
-          },
-        ],
-
-        // Pipeline 2: Format the final details from the already-joined documents
-        details: [
-          {
-            // This pipeline is now just a single $project stage to format the output
-            $project: {
-              _id: 0,
-              // Invoice Details (from the root document)
-              invoice_no: "$invoice_no",
-              invoice_date: "$invoice_date",
-              due_date: "$due_date",
-              total_amount: "$total_amount",
-              // amount_paid: "$amount_paid",
-              // payment_history: "$payment_history",
-              // payment_terms: "$payment_terms",
-              // Quotation Details (from the joined 'quotation' object)
-              quotationId: "$quotation.quotationId",
-              delivery_address: "$quotation.delivery_address",
-              // Customer Details (from the joined 'customer' object)
-              reference: {
-                name: "$reference.full_name",
-               
-                phone: "$reference.phone",
-              },
-              contact_person: {
-                name: "$contact_person.full_name",
-          
-                phone: "$contact_person.phone",
-              },
-              customer: {
-                name: "$customer.full_name",
-                email: "$customer.email",
-                phone: "$customer.phone",
-              },
-            },
-          },
-        ],
+      $unwind: {
+        path: "$invoice",
+        preserveNullAndEmptyArrays: true,
       },
     },
 
-    // 5. Combine the final results
     {
       $project: {
-        overview: "$overview",
-        details: { $first: "$details" }, // Extract the single details object
+        _id: 0,
+        quotationId: "$quotationId",
+        delivery_address: 1,
+        // isOpen: 1,
+        // isInvoiced: 1,
+        invoice_no: "$invoice.invoice_no",
+        invoice_date: "$invoice.invoice_date",
+        due_date: "$invoice.due_date",
+        total_amount: "$invoice.total_amount",
+        customer: {
+          name: "$customer_doc.full_name",
+          email: "$customer_doc.email",
+          phone: "$customer_doc.phone",
+        },
+        reference: {
+          name: "$reference_name",
+          phone: "$reference_phone",
+        },
+        contact_person: {
+          name: "$contact_person_name",
+          phone: "$contact_person_phone",
+        },
       },
     },
   ]);
 
-  if (!data || data.length === 0) {
-    res.status(404);
-    throw new Error("No data found for this invoice.");
-  }
+  const responseData = {
+    overview: formattedData,
+    details: details[0],
+  };
 
   res.status(200).json({
     success: true,
     message: "Invoice overview fetched successfully",
-    data: data[0],
+    data: responseData,
   });
 });
-
-
 
 /**
  * @desc   get sidebar invoice
@@ -814,4 +1011,3 @@ export const getSidebarInvoice = asyncHandler(async (req, res) => {
     },
   });
 });
-

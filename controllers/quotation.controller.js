@@ -1954,17 +1954,19 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           parseFloat(parsedCategoryData.width)) /
         144;
       parsedCategoryData.sqft =
-        parseFloat(parsedCategoryData.sqft) * Number(parsedCategoryData.quantity);
+        parseFloat(parsedCategoryData.sqft) *
+        Number(parsedCategoryData.quantity);
       parsedCategoryData.labour_cost =
         parseFloat(parsedCategoryData.sqft) *
         parseFloat(parsedCategoryData.labour_rate);
 
       //channel calculation
-      parsedCategoryData.channel_len = parseFloat(parsedCategoryData.width) / 12;
+      parsedCategoryData.channel_len =
+        parseFloat(parsedCategoryData.width) / 12;
 
       parsedCategoryData.channel_len =
         (Math.floor(parsedCategoryData.channel_len * 10) + 1) / 10; //upper Round off
-      
+
       parsedCategoryData.total_channel_cost =
         parseFloat(parsedCategoryData.channel_len) *
         parseFloat(parsedCategoryData.channel_cost);
@@ -1994,7 +1996,8 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         }
 
         //cloth calculation
-        fabric.parts = parseFloat(parsedCategoryData.width) / (parseFloat(fabric.width) - 6);
+        fabric.parts =
+          parseFloat(parsedCategoryData.width) / (parseFloat(fabric.width) - 6);
         fabric.parts = (Math.floor(fabric.parts * 10) + 1) / 10;
 
         fabric.cloth = (parseFloat(parsedCategoryData.height) + 12) / 39.5;
@@ -2068,7 +2071,8 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         144;
 
       parsedCategoryData.sqft =
-        parseFloat(parsedCategoryData.sqft) * Number(parsedCategoryData.quantity);
+        parseFloat(parsedCategoryData.sqft) *
+        Number(parsedCategoryData.quantity);
       parsedCategoryData.labour_cost =
         parseFloat(parsedCategoryData.sqft) *
         parseFloat(parsedCategoryData.labour_rate);
@@ -2076,7 +2080,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       //fabric calculation
       parsedCategoryData.fabrics.forEach((fabric) => {
         fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
-       
+
         if (!fabric.isDiscount) {
           fabric.fabric_total_amount = fabric.total_rate;
         } else {
@@ -2143,16 +2147,16 @@ export const updateQuotation = asyncHandler(async (req, res) => {
 
     // calculation for flooring
     if (parsedCategoryData.category_type === "Flooring") {
-    
       parsedCategoryData.sqft =
         (parseFloat(parsedCategoryData.height) *
           parseFloat(parsedCategoryData.width)) /
         144;
-      
-      //catalog calculation 
+
+      //catalog calculation
       parsedCategoryData.catalogs.forEach((catalog) => {
-        catalog.rate =parseFloat(catalog.price)  * parseFloat(parsedCategoryData.sqft);
-      })
+        catalog.rate =
+          parseFloat(catalog.price) * parseFloat(parsedCategoryData.sqft);
+      });
 
       let all_catalog_total_amount = 0;
       parsedCategoryData.catalogs.forEach((catalog) => {
@@ -2161,18 +2165,24 @@ export const updateQuotation = asyncHandler(async (req, res) => {
 
       //misc calculation
       parsedCategoryData.misc_items.forEach((misc_item) => {
-        misc_item.total_rate = parseFloat(misc_item.rate) * Number(misc_item.quantity);
-      })
+        misc_item.total_rate =
+          parseFloat(misc_item.rate) * Number(misc_item.quantity);
+      });
 
       let all_misc_total_amount = 0;
       parsedCategoryData.misc_items.forEach((misc_item) => {
         all_misc_total_amount = all_misc_total_amount + misc_item.total_rate;
       });
-      
 
-      parsedCategoryData.installation_charges = parseFloat(parsedCategoryData.installation_rate) * parseFloat(parsedCategoryData.sqft);
+      parsedCategoryData.installation_charges =
+        parseFloat(parsedCategoryData.installation_rate) *
+        parseFloat(parsedCategoryData.sqft);
 
-      parsedCategoryData.total_amount = all_catalog_total_amount + all_misc_total_amount + parseFloat(parsedCategoryData.installation_charges) + parseFloat(parsedCategoryData.delivery_charges);
+      parsedCategoryData.total_amount =
+        all_catalog_total_amount +
+        all_misc_total_amount +
+        parseFloat(parsedCategoryData.installation_charges) +
+        parseFloat(parsedCategoryData.delivery_charges);
 
       if (parsedCategoryData.include_gst) {
         parsedCategoryData.tax_amount =
@@ -2184,7 +2194,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       parsedCategoryData.total_amount =
         parseFloat(parsedCategoryData.total_amount) +
         parseFloat(parsedCategoryData.tax_amount);
-      
+
       if (parsedCategoryData.isOverallDiscount) {
         if (parsedCategoryData.discount_type === "flat") {
           parsedCategoryData.discount_amount = parseFloat(
@@ -2208,11 +2218,11 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     //calculation for wallpaper
     if (parsedCategoryData.category_type === "Wallpaper") {
       parsedCategoryData.description.forEach((description) => {
-        
-        description.sqft = (parseFloat(description.width) * parseFloat(description.height)) / 144;
-        
-        description.number_of_rolls = parseFloat(description.sqft) /55;
-   
+        description.sqft =
+          (parseFloat(description.width) * parseFloat(description.height)) /
+          144;
+
+        description.number_of_rolls = parseFloat(description.sqft) / 55;
       });
 
       let all_number_of_rolls = 0;
@@ -2225,15 +2235,19 @@ export const updateQuotation = asyncHandler(async (req, res) => {
 
       parsedCategoryData.products.forEach((product) => {
         product.total_rate = parseFloat(product.rate) * Number(product.roll);
-      })
+      });
 
       let all_product_total_rate = 0;
       parsedCategoryData.products.forEach((product) => {
         all_product_total_rate = all_product_total_rate + product.total_rate;
       });
-      
-      parsedCategoryData.installation_charges= parseFloat(parsedCategoryData.installation_rate) * all_number_of_rolls;
-      parsedCategoryData.total_amount = all_product_total_rate + parseFloat(parsedCategoryData.delivery_charges)+ parseFloat(parsedCategoryData.installation_charges);
+
+      parsedCategoryData.installation_charges =
+        parseFloat(parsedCategoryData.installation_rate) * all_number_of_rolls;
+      parsedCategoryData.total_amount =
+        all_product_total_rate +
+        parseFloat(parsedCategoryData.delivery_charges) +
+        parseFloat(parsedCategoryData.installation_charges);
 
       if (parsedCategoryData.include_gst) {
         parsedCategoryData.tax_amount =
@@ -2241,11 +2255,11 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       } else {
         parsedCategoryData.tax_amount = 0;
       }
-       
+
       parsedCategoryData.total_amount =
         parseFloat(parsedCategoryData.total_amount) +
         parseFloat(parsedCategoryData.tax_amount);
-      
+
       if (parsedCategoryData.isOverallDiscount) {
         if (parsedCategoryData.discount_type === "flat") {
           parsedCategoryData.discount_amount = parseFloat(
@@ -2268,57 +2282,72 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     // calculation for curtains
 
     if (parsedCategoryData.category_type === "Curtains") {
-     
-      parsedCategoryData.total_parts = parseFloat(parsedCategoryData.width) / 21;
+      parsedCategoryData.total_parts =
+        parseFloat(parsedCategoryData.width) / 21;
 
       //channel
-      parsedCategoryData.channel_len = parseFloat(parsedCategoryData.width) / 12;
-      parsedCategoryData.total_channel_cost = parseFloat(parsedCategoryData.channel_len) * parseFloat(parsedCategoryData.channel_cost);
+      parsedCategoryData.channel_len =
+        parseFloat(parsedCategoryData.width) / 12;
+      parsedCategoryData.total_channel_cost =
+        parseFloat(parsedCategoryData.channel_len) *
+        parseFloat(parsedCategoryData.channel_cost);
 
       //labour
-      parsedCategoryData.labour_cost= parseFloat(parsedCategoryData.labour_rate)* parseFloat(parsedCategoryData.total_parts);
+      parsedCategoryData.labour_cost =
+        parseFloat(parsedCategoryData.labour_rate) *
+        parseFloat(parsedCategoryData.total_parts);
 
       //fabric
       parsedCategoryData.fabrics.forEach((fabric) => {
-        
         fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
 
-        if(!fabric.isDiscount){
+        if (!fabric.isDiscount) {
           fabric.total_amount = fabric.total_rate;
         } else {
           if (fabric.fabric_discount_type === "flat") {
-             fabric.fabric_discount_amount = parseFloat(fabric.fabric_discount_on_product);
-             fabric.total_amount = fabric.total_rate - fabric.fabric_discount_amount;
-           } else if (fabric.fabric_discount_type === "percentage") {
-             fabric.fabric_discount_amount = (fabric.total_rate * fabric.fabric_discount_on_product) / 100;
-             fabric.total_amount = fabric.total_rate - fabric.fabric_discount_amount;
-             
-           }
+            fabric.fabric_discount_amount = parseFloat(
+              fabric.fabric_discount_on_product
+            );
+            fabric.total_amount =
+              fabric.total_rate - fabric.fabric_discount_amount;
+          } else if (fabric.fabric_discount_type === "percentage") {
+            fabric.fabric_discount_amount =
+              (fabric.total_rate * fabric.fabric_discount_on_product) / 100;
+            fabric.total_amount =
+              fabric.total_rate - fabric.fabric_discount_amount;
+          }
         }
 
-          fabric.cloth = (parseFloat(parsedCategoryData.height) + 12) / 39.5;
-          fabric.cloth = (Math.floor(fabric.cloth * 10) + 1) / 10;
+        fabric.cloth = (parseFloat(parsedCategoryData.height) + 12) / 39.5;
+        fabric.cloth = (Math.floor(fabric.cloth * 10) + 1) / 10;
 
-          fabric.total_cloth =parseFloat( parsedCategoryData.total_parts) * fabric.cloth;
-          fabric.total_cloth_cost = fabric.total_cloth * fabric.cloth_cost;
+        fabric.total_cloth =
+          parseFloat(parsedCategoryData.total_parts) * fabric.cloth;
+        fabric.total_cloth_cost = fabric.total_cloth * fabric.cloth_cost;
 
-          //astor calculation
-          fabric.astor = (parseFloat(parsedCategoryData.height) + 12) / 39.5;
-          fabric.astor = (Math.floor(fabric.astor * 10) + 1) / 10;
+        //astor calculation
+        fabric.astor = (parseFloat(parsedCategoryData.height) + 12) / 39.5;
+        fabric.astor = (Math.floor(fabric.astor * 10) + 1) / 10;
 
-          fabric.total_astor = parseFloat(parsedCategoryData.total_parts) * fabric.astor;
-          fabric.total_astor_cost = fabric.total_astor * fabric.astor_cost;
-
-        
-
-      })
+        fabric.total_astor =
+          parseFloat(parsedCategoryData.total_parts) * fabric.astor;
+        fabric.total_astor_cost = fabric.total_astor * fabric.astor_cost;
+      });
 
       let all_fabric_total_amount = 0;
       parsedCategoryData.fabrics.forEach((fabric) => {
-        all_fabric_total_amount = all_fabric_total_amount + fabric.total_amount+fabric.total_cloth_cost+fabric.total_astor_cost;
+        all_fabric_total_amount =
+          all_fabric_total_amount +
+          fabric.total_amount +
+          fabric.total_cloth_cost +
+          fabric.total_astor_cost;
       });
 
-      parsedCategoryData.total_amount = all_fabric_total_amount + parsedCategoryData.delivery_charges + parsedCategoryData.total_channel_cost + parsedCategoryData.labour_cost;
+      parsedCategoryData.total_amount =
+        all_fabric_total_amount +
+        parsedCategoryData.delivery_charges +
+        parsedCategoryData.total_channel_cost +
+        parsedCategoryData.labour_cost;
 
       if (parsedCategoryData.include_gst) {
         parsedCategoryData.tax_amount =
@@ -2326,11 +2355,11 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       } else {
         parsedCategoryData.tax_amount = 0;
       }
-       
+
       parsedCategoryData.total_amount =
         parseFloat(parsedCategoryData.total_amount) +
         parseFloat(parsedCategoryData.tax_amount);
-      
+
       if (parsedCategoryData.isOverallDiscount) {
         if (parsedCategoryData.discount_type === "flat") {
           parsedCategoryData.discount_amount = parseFloat(
@@ -2349,10 +2378,6 @@ export const updateQuotation = asyncHandler(async (req, res) => {
             parseFloat(parsedCategoryData.discount_amount);
         }
       }
-
-
-
-
     }
 
     // calculations for sofa
@@ -2361,21 +2386,26 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       parsedCategoryData.total_sofa_rate =
         parseFloat(parsedCategoryData.rate_per_seater) *
         parseFloat(parsedCategoryData.seater_count);
-      
+
       // fabric rate
       parsedCategoryData.fabrics.forEach((fabric) => {
         fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
 
-        if(!fabric.isDiscount){
+        if (!fabric.isDiscount) {
           fabric.total_amount = fabric.total_rate;
         } else {
           if (fabric.fabric_discount_type === "flat") {
-             fabric.fabric_discount_amount = parseFloat(fabric.fabric_discount_on_product);
-             fabric.total_amount = fabric.total_rate - fabric.fabric_discount_amount;
-           } else if (fabric.fabric_discount_type === "percentage") {
-             fabric.fabric_discount_amount = (fabric.total_rate * fabric.fabric_discount_on_product) / 100;
-             fabric.total_amount = fabric.total_rate - fabric.fabric_discount_amount;
-           }
+            fabric.fabric_discount_amount = parseFloat(
+              fabric.fabric_discount_on_product
+            );
+            fabric.total_amount =
+              fabric.total_rate - fabric.fabric_discount_amount;
+          } else if (fabric.fabric_discount_type === "percentage") {
+            fabric.fabric_discount_amount =
+              (fabric.total_rate * fabric.fabric_discount_on_product) / 100;
+            fabric.total_amount =
+              fabric.total_rate - fabric.fabric_discount_amount;
+          }
         }
       });
 
@@ -2387,28 +2417,33 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       //misc_items calculation
 
       parsedCategoryData.misc_items.forEach((misc_item) => {
-        misc_item.total_rate = parseFloat(misc_item.rate) * Number(misc_item.quantity);
-        
+        misc_item.total_rate =
+          parseFloat(misc_item.rate) * Number(misc_item.quantity);
       });
 
       let all_misc_total_amount = 0;
       parsedCategoryData.misc_items.forEach((misc_item) => {
         all_misc_total_amount = all_misc_total_amount + misc_item.total_rate;
       });
-    
-      parsedCategoryData.total_amount = parsedCategoryData.total_sofa_rate + all_fabric_total_amount + all_misc_total_amount + parsedCategoryData.delivery_charges + parsedCategoryData.labour_charges;
-      
+
+      parsedCategoryData.total_amount =
+        parsedCategoryData.total_sofa_rate +
+        all_fabric_total_amount +
+        all_misc_total_amount +
+        parsedCategoryData.delivery_charges +
+        parsedCategoryData.labour_charges;
+
       if (parsedCategoryData.include_gst) {
         parsedCategoryData.tax_amount =
           parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
       } else {
         parsedCategoryData.tax_amount = 0;
       }
-       
+
       parsedCategoryData.total_amount =
         parseFloat(parsedCategoryData.total_amount) +
         parseFloat(parsedCategoryData.tax_amount);
-      
+
       if (parsedCategoryData.isOverallDiscount) {
         if (parsedCategoryData.discount_type === "flat") {
           parsedCategoryData.discount_amount = parseFloat(
@@ -2427,28 +2462,36 @@ export const updateQuotation = asyncHandler(async (req, res) => {
             parseFloat(parsedCategoryData.discount_amount);
         }
       }
-
     }
 
     // calculations for Head Boards
     if (parsedCategoryData.category_type === "Head Boards") {
-      parsedCategoryData.sqft = (parseFloat(parsedCategoryData.width) * parseFloat(parsedCategoryData.height)) / 144;
-      
-      parsedCategoryData.total_rate = parseFloat(parsedCategoryData.rate_per_sqft) * parsedCategoryData.sqft;
+      parsedCategoryData.sqft =
+        (parseFloat(parsedCategoryData.width) *
+          parseFloat(parsedCategoryData.height)) /
+        144;
+
+      parsedCategoryData.total_rate =
+        parseFloat(parsedCategoryData.rate_per_sqft) * parsedCategoryData.sqft;
 
       parsedCategoryData.fabrics.forEach((fabric) => {
         fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
-        
-        if(!fabric.isDiscount){
+
+        if (!fabric.isDiscount) {
           fabric.total_amount = fabric.total_rate;
         } else {
           if (fabric.fabric_discount_type === "flat") {
-             fabric.fabric_discount_amount = parseFloat(fabric.fabric_discount_on_product);
-             fabric.total_amount = fabric.total_rate - fabric.fabric_discount_amount;
-           } else if (fabric.fabric_discount_type === "percentage") {
-             fabric.fabric_discount_amount = (fabric.total_rate * fabric.fabric_discount_on_product) / 100;
-             fabric.total_amount = fabric.total_rate - fabric.fabric_discount_amount;
-           }
+            fabric.fabric_discount_amount = parseFloat(
+              fabric.fabric_discount_on_product
+            );
+            fabric.total_amount =
+              fabric.total_rate - fabric.fabric_discount_amount;
+          } else if (fabric.fabric_discount_type === "percentage") {
+            fabric.fabric_discount_amount =
+              (fabric.total_rate * fabric.fabric_discount_on_product) / 100;
+            fabric.total_amount =
+              fabric.total_rate - fabric.fabric_discount_amount;
+          }
         }
       });
 
@@ -2456,31 +2499,36 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       parsedCategoryData.fabrics.forEach((fabric) => {
         all_fabric_total_amount = all_fabric_total_amount + fabric.total_amount;
       });
-      
+
       parsedCategoryData.misc_items.forEach((misc_item) => {
-        misc_item.total_rate = parseFloat(misc_item.rate) * Number(misc_item.quantity);
-        
+        misc_item.total_rate =
+          parseFloat(misc_item.rate) * Number(misc_item.quantity);
       });
 
       let all_misc_total_amount = 0;
-      
+
       parsedCategoryData.misc_items.forEach((misc_item) => {
         all_misc_total_amount = all_misc_total_amount + misc_item.total_rate;
       });
-      
-      parsedCategoryData.total_amount = parsedCategoryData.total_rate + all_fabric_total_amount + all_misc_total_amount + parsedCategoryData.delivery_charges + parsedCategoryData.other_charges;
-      
+
+      parsedCategoryData.total_amount =
+        parsedCategoryData.total_rate +
+        all_fabric_total_amount +
+        all_misc_total_amount +
+        parsedCategoryData.delivery_charges +
+        parsedCategoryData.other_charges;
+
       if (parsedCategoryData.include_gst) {
         parsedCategoryData.tax_amount =
           parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
       } else {
         parsedCategoryData.tax_amount = 0;
       }
-       
+
       parsedCategoryData.total_amount =
         parseFloat(parsedCategoryData.total_amount) +
         parseFloat(parsedCategoryData.tax_amount);
-      
+
       if (parsedCategoryData.isOverallDiscount) {
         if (parsedCategoryData.discount_type === "flat") {
           parsedCategoryData.discount_amount = parseFloat(
@@ -2499,27 +2547,32 @@ export const updateQuotation = asyncHandler(async (req, res) => {
             parseFloat(parsedCategoryData.discount_amount);
         }
       }
-      
-
     }
 
     //calculations for chair
     if (parsedCategoryData.category_type === "Chair") {
-      parsedCategoryData.total_rate = parseFloat(parsedCategoryData.rate) * Number(parsedCategoryData.quantity);
-      
+      parsedCategoryData.total_rate =
+        parseFloat(parsedCategoryData.rate) *
+        Number(parsedCategoryData.quantity);
+
       parsedCategoryData.fabrics.forEach((fabric) => {
         fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
-        
-        if(!fabric.isDiscount){
+
+        if (!fabric.isDiscount) {
           fabric.total_amount = fabric.total_rate;
         } else {
           if (fabric.fabric_discount_type === "flat") {
-             fabric.fabric_discount_amount = parseFloat(fabric.fabric_discount_on_product);
-             fabric.total_amount = fabric.total_rate - fabric.fabric_discount_amount;
-           } else if (fabric.fabric_discount_type === "percentage") {
-             fabric.fabric_discount_amount = (fabric.total_rate * fabric.fabric_discount_on_product) / 100;
-             fabric.total_amount = fabric.total_rate - fabric.fabric_discount_amount;
-           }
+            fabric.fabric_discount_amount = parseFloat(
+              fabric.fabric_discount_on_product
+            );
+            fabric.total_amount =
+              fabric.total_rate - fabric.fabric_discount_amount;
+          } else if (fabric.fabric_discount_type === "percentage") {
+            fabric.fabric_discount_amount =
+              (fabric.total_rate * fabric.fabric_discount_on_product) / 100;
+            fabric.total_amount =
+              fabric.total_rate - fabric.fabric_discount_amount;
+          }
         }
       });
 
@@ -2527,10 +2580,12 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       parsedCategoryData.fabrics.forEach((fabric) => {
         all_fabric_total_amount = all_fabric_total_amount + fabric.total_amount;
       });
-      
 
-      parsedCategoryData.total_amount = parsedCategoryData.total_rate + all_fabric_total_amount + parsedCategoryData.delivery_charges + parsedCategoryData.installation_charges;
-      
+      parsedCategoryData.total_amount =
+        parsedCategoryData.total_rate +
+        all_fabric_total_amount +
+        parsedCategoryData.delivery_charges +
+        parsedCategoryData.installation_charges;
 
       if (parsedCategoryData.include_gst) {
         parsedCategoryData.tax_amount =
@@ -2538,11 +2593,11 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       } else {
         parsedCategoryData.tax_amount = 0;
       }
-       
+
       parsedCategoryData.total_amount =
         parseFloat(parsedCategoryData.total_amount) +
         parseFloat(parsedCategoryData.tax_amount);
-      
+
       if (parsedCategoryData.isOverallDiscount) {
         if (parsedCategoryData.discount_type === "flat") {
           parsedCategoryData.discount_amount = parseFloat(
@@ -2561,30 +2616,32 @@ export const updateQuotation = asyncHandler(async (req, res) => {
             parseFloat(parsedCategoryData.discount_amount);
         }
       }
-
-      
-      
-
     }
 
     //calculation for panels
     if (parsedCategoryData.category_type === "Panels") {
-    
-      parsedCategoryData.total_rate = parseFloat(parsedCategoryData.rate) * Number(parsedCategoryData.quantity);
-      
+      parsedCategoryData.total_rate =
+        parseFloat(parsedCategoryData.rate) *
+        Number(parsedCategoryData.quantity);
+
       parsedCategoryData.fabrics.forEach((fabric) => {
         fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
-        
-        if(!fabric.isDiscount){
+
+        if (!fabric.isDiscount) {
           fabric.total_amount = fabric.total_rate;
         } else {
           if (fabric.fabric_discount_type === "flat") {
-             fabric.fabric_discount_amount = parseFloat(fabric.fabric_discount_on_product);
-             fabric.total_amount = fabric.total_rate - fabric.fabric_discount_amount;
-           } else if (fabric.fabric_discount_type === "percentage") {
-             fabric.fabric_discount_amount = (fabric.total_rate * fabric.fabric_discount_on_product) / 100;
-             fabric.total_amount = fabric.total_rate - fabric.fabric_discount_amount;
-           }
+            fabric.fabric_discount_amount = parseFloat(
+              fabric.fabric_discount_on_product
+            );
+            fabric.total_amount =
+              fabric.total_rate - fabric.fabric_discount_amount;
+          } else if (fabric.fabric_discount_type === "percentage") {
+            fabric.fabric_discount_amount =
+              (fabric.total_rate * fabric.fabric_discount_on_product) / 100;
+            fabric.total_amount =
+              fabric.total_rate - fabric.fabric_discount_amount;
+          }
         }
       });
 
@@ -2592,20 +2649,24 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       parsedCategoryData.fabrics.forEach((fabric) => {
         all_fabric_total_amount = all_fabric_total_amount + fabric.total_amount;
       });
-      
-      parsedCategoryData.total_amount = parsedCategoryData.total_rate + all_fabric_total_amount + parsedCategoryData.delivery_charges + parsedCategoryData.installation_charges;
-      
+
+      parsedCategoryData.total_amount =
+        parsedCategoryData.total_rate +
+        all_fabric_total_amount +
+        parsedCategoryData.delivery_charges +
+        parsedCategoryData.installation_charges;
+
       if (parsedCategoryData.include_gst) {
         parsedCategoryData.tax_amount =
           parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
       } else {
         parsedCategoryData.tax_amount = 0;
       }
-       
+
       parsedCategoryData.total_amount =
         parseFloat(parsedCategoryData.total_amount) +
         parseFloat(parsedCategoryData.tax_amount);
-      
+
       if (parsedCategoryData.isOverallDiscount) {
         if (parsedCategoryData.discount_type === "flat") {
           parsedCategoryData.discount_amount = parseFloat(
@@ -2782,356 +2843,558 @@ export const changeRoomName = asyncHandler(async (req, res) => {
  * @access Private
  */
 
+// export const getQuotationOverview = asyncHandler(async (req, res) => {
+//   const { quotation_id } = req.params;
+
+//   const quotation = await QuotationModel.findOne({
+//     _id: quotation_id,
+//     isDeleted: false,
+//   });
+
+//   if (!quotation) {
+//     res.status(404);
+//     throw new Error("Quotation not found.");
+//   }
+
+//   // const data = await QuotationModel.aggregate([
+//   //   // 1. Match the specific quotation document.
+//   //   {
+//   //     $match: {
+//   //       _id: new mongoose.Types.ObjectId(quotation_id),
+//   //       isDeleted: false,
+//   //     },
+//   //   },
+
+//   //   // 2. Use $facet to run two independent aggregation pipelines in parallel.
+//   //   {
+//   //     $facet: {
+//   //       // Pipeline 1: Generate the category-wise overview.
+//   //       overview: [
+//   //         { $unwind: "$rooms" },
+//   //         { $unwind: "$rooms.category_data" },
+//   //         {
+//   //           $group: {
+//   //             _id: "$rooms.category_data.category_type",
+//   //             rooms_present_in: { $addToSet: "$rooms._id" },
+//   //             total_quantity: { $sum: 1 },
+//   //             total_installation_charge: {
+//   //               $sum: "$rooms.category_data.installation_charges",
+//   //             },
+//   //             total_delivery_charge: {
+//   //               $sum: "$rooms.category_data.delivery_charges",
+//   //             },
+//   //             total_amount: { $sum: "$rooms.category_data.total_amount" },
+//   //           },
+//   //         },
+//   //         {
+//   //           $project: {
+//   //             _id: 0,
+//   //             category: "$_id",
+//   //             total_rooms: { $size: "$rooms_present_in" },
+//   //             total_quantity: 1,
+//   //             total_installation_charge: 1,
+//   //             total_delivery_charge: 1,
+//   //             total_amount: 1,
+//   //           },
+//   //         },
+//   //       ],
+
+//   //       // Pipeline 2: Fetch the top-level quotation and customer details.
+//   //       details: [
+//   //         {
+//   //           $lookup: {
+//   //             from: "customers",
+//   //             localField: "customer_id",
+//   //             foreignField: "_id",
+//   //             as: "customer_doc", // Use a different name to avoid confusion
+//   //           },
+//   //         },
+//   //         {
+//   //           $lookup: {
+//   //             from: "customers",
+//   //             localField: "reference_name",
+//   //             foreignField: "_id",
+//   //             as: "reference_doc",
+//   //           },
+//   //         },
+//   //         {
+//   //           $lookup: {
+//   //             from: "customers",
+//   //             localField: "contact_person_name",
+//   //             foreignField: "_id",
+//   //             as: "contact_person_doc",
+//   //           },
+//   //         },
+//   //         // Deconstruct the lookup arrays into objects
+//   //         {
+//   //           $unwind: {
+//   //             path: "$customer_doc",
+//   //             preserveNullAndEmptyArrays: true,
+//   //           },
+//   //         },
+//   //         {
+//   //           $unwind: {
+//   //             path: "$reference_doc",
+//   //             preserveNullAndEmptyArrays: true,
+//   //           },
+//   //         },
+//   //         {
+//   //           $unwind: {
+//   //             path: "$contact_person_doc",
+//   //             preserveNullAndEmptyArrays: true,
+//   //           },
+//   //         },
+//   //         {
+//   //           $lookup: {
+//   //             from: "invoices",
+//   //             localField: "_id", // quotation _id
+//   //             foreignField: "quotation_id", // invoice.quotation_id
+//   //             as: "invoice_doc",
+//   //           },
+//   //         },
+//   //         {
+//   //           $unwind: {
+//   //             path: "$invoice_doc",
+//   //             preserveNullAndEmptyArrays: true,
+//   //           },
+//   //         },
+
+//   //         {
+//   //           $project: {
+//   //             _id: 0,
+//   //             quotationId: 1,
+//   //             delivery_address: 1,
+//   //             isOpen: 1,
+//   //             customer: {
+//   //               // Create the customer object
+//   //               name: "$customer_doc.full_name",
+//   //               email: "$customer_doc.email",
+//   //               phone: "$customer_doc.phone",
+//   //             },
+//   //             reference: {
+//   //               // Create the reference object
+//   //               name: "$reference_doc.full_name",
+//   //               phone: "$reference_doc.phone",
+//   //             },
+//   //             contact_person: {
+//   //               // Create the contact_person object
+//   //               name: "$contact_person_doc.full_name",
+//   //               phone: "$contact_person_doc.phone",
+//   //             },
+//   //             // ✅ Include invoice id only if quotation has invoice
+//   //           },
+//   //         },
+//   //       ],
+//   //       // Pipeline 3: Fetch the invoice details
+//   //       invoice: [
+//   //         {
+//   //           $lookup: {
+//   //             from: "invoices",
+//   //             localField: "_id", // quotation _id
+//   //             foreignField: "quotation_id", // invoice.quotation_id
+//   //             as: "invoice_doc",
+//   //           },
+//   //         },
+//   //         {
+//   //           $unwind: {
+//   //             path: "$invoice_doc",
+//   //             preserveNullAndEmptyArrays: true,
+//   //           },
+//   //         },
+//   //         {
+//   //           $project: {
+//   //             _id: 0,
+//   //             invoice_no: {
+//   //               $cond: [
+//   //                 { $eq: ["$isInvoiced", true] }, // check quotation.invoice == true
+//   //                 "$invoice_doc.invoice_no",
+//   //                 null,
+//   //               ],
+//   //             },
+//   //           },
+//   //         },
+//   //       ],
+//   //     },
+//   //   },
+
+//   //   // 3. Combine the results.
+//   //   {
+//   //     $project: {
+//   //       overview: "$overview",
+
+//   //       details: "$details",
+//   //       invoice: { $arrayElemAt: ["$invoice.invoice_no", 0] }, //
+//   //     },
+//   //   },
+//   // ]);
+
+//   const data = await QuotationModel.aggregate([
+//     // 1. Match the specific quotation document.
+//     {
+//       $match: {
+//         _id: new mongoose.Types.ObjectId(quotation_id),
+//         isDeleted: false,
+//       },
+//     },
+
+//     // 2. Run parallel pipelines
+//     {
+//       $facet: {
+//         // Pipeline 1: Category-wise overview
+//         overview: [
+//           { $unwind: "$rooms" },
+//           { $unwind: "$rooms.category_data" },
+//           {
+//             $group: {
+//               _id: "$rooms.category_data.category_type",
+//               rooms_present_in: { $addToSet: "$rooms._id" },
+//               total_quantity: { $sum: 1 },
+//               total_installation_charge: {
+//                 $sum: "$rooms.category_data.installation_charges",
+//               },
+//               total_delivery_charge: {
+//                 $sum: "$rooms.category_data.delivery_charges",
+//               },
+//               total_amount: { $sum: "$rooms.category_data.total_amount" },
+//             },
+//           },
+//           {
+//             $project: {
+//               _id: 0,
+//               category: "$_id",
+//               total_rooms: { $size: "$rooms_present_in" },
+//               total_quantity: 1,
+//               total_installation_charge: 1,
+//               total_delivery_charge: 1,
+//               total_amount: 1,
+//             },
+//           },
+//         ],
+
+//         // Pipeline 2: Quotation + Customer + Reference + Contact Person
+//         details: [
+//           {
+//             $lookup: {
+//               from: "customers",
+//               localField: "customer_id",
+//               foreignField: "_id",
+//               as: "customer_doc",
+//             },
+//           },
+//           {
+//             $lookup: {
+//               from: "customers",
+//               localField: "reference_name",
+//               foreignField: "_id",
+//               as: "reference_doc",
+//             },
+//           },
+//           {
+//             $lookup: {
+//               from: "customers",
+//               localField: "contact_person_name",
+//               foreignField: "_id",
+//               as: "contact_person_doc",
+//             },
+//           },
+//           {
+//             $unwind: {
+//               path: "$customer_doc",
+//               preserveNullAndEmptyArrays: true,
+//             },
+//           },
+//           {
+//             $unwind: {
+//               path: "$reference_doc",
+//               preserveNullAndEmptyArrays: true,
+//             },
+//           },
+//           {
+//             $unwind: {
+//               path: "$contact_person_doc",
+//               preserveNullAndEmptyArrays: true,
+//             },
+//           },
+//           {
+//             $project: {
+//               _id: 0,
+//               quotationId: "$quotationId",
+//               delivery_address: 1,
+//               isOpen: 1,
+//               isInvoiced: 1,
+//               customer: {
+//                 name: "$customer_doc.full_name",
+//                 email: "$customer_doc.email",
+//                 phone: "$customer_doc.phone",
+//               },
+//               reference: {
+//                 name: "$reference_doc.full_name",
+//                 phone: "$reference_doc.phone",
+//               },
+//               contact_person: {
+//                 name: "$contact_person_doc.full_name",
+//                 phone: "$contact_person_doc.phone",
+//               },
+//             },
+//           },
+//         ],
+
+//         // Pipeline 3: Invoice details (return full object)
+//         invoice: [
+//           {
+//             $lookup: {
+//               from: "invoices",
+//               localField: "_id", // quotation _id
+//               foreignField: "quotation_id",
+//               as: "invoice_doc",
+//             },
+//           },
+//           {
+//             $unwind: { path: "$invoice_doc", preserveNullAndEmptyArrays: true },
+//           },
+//           {
+//             $project: {
+//               _id: 0,
+//               invoice: {
+//                 $cond: [
+//                   { $eq: ["$isInvoiced", true] },
+//                   {
+//                     _id: "$invoice_doc._id",
+//                     invoice_no: "$invoice_doc.invoice_no",
+//                     due_date: "$invoice_doc.due_date",
+//                     invoice_date: "$invoice_doc.invoice_date",
+//                   },
+//                   null,
+//                 ],
+//               },
+//             },
+//           },
+//         ],
+//       },
+//     },
+
+//     // 3. Flatten invoice array to single object
+//     {
+//       $project: {
+//         overview: 1,
+//         details: 1,
+//         invoice: { $arrayElemAt: ["$invoice.invoice", 0] },
+//       },
+//     },
+//   ]);
+
+//   if (!data || data.length === 0) {
+//     res.status(404);
+//     throw new Error("No data found for this quotation.");
+//   }
+
+//   let responseData = {
+//     overview: data[0].overview,
+//     details: data[0].details[0],
+//     invoice: data[0].invoice,
+//   };
+//   res.status(200).json({
+//     success: true,
+//     data: responseData,
+//   });
+// });
+
 export const getQuotationOverview = asyncHandler(async (req, res) => {
   const { quotation_id } = req.params;
 
   const quotation = await QuotationModel.findOne({
     _id: quotation_id,
     isDeleted: false,
-  });
+  }).lean();
 
   if (!quotation) {
     res.status(404);
-    throw new Error("Quotation not found.");
+    throw new Error("Quotation not found");
   }
 
-  // const data = await QuotationModel.aggregate([
-  //   // 1. Match the specific quotation document.
-  //   {
-  //     $match: {
-  //       _id: new mongoose.Types.ObjectId(quotation_id),
-  //       isDeleted: false,
-  //     },
-  //   },
+  const groupedData = {};
 
-  //   // 2. Use $facet to run two independent aggregation pipelines in parallel.
-  //   {
-  //     $facet: {
-  //       // Pipeline 1: Generate the category-wise overview.
-  //       overview: [
-  //         { $unwind: "$rooms" },
-  //         { $unwind: "$rooms.category_data" },
-  //         {
-  //           $group: {
-  //             _id: "$rooms.category_data.category_type",
-  //             rooms_present_in: { $addToSet: "$rooms._id" },
-  //             total_quantity: { $sum: 1 },
-  //             total_installation_charge: {
-  //               $sum: "$rooms.category_data.installation_charges",
-  //             },
-  //             total_delivery_charge: {
-  //               $sum: "$rooms.category_data.delivery_charges",
-  //             },
-  //             total_amount: { $sum: "$rooms.category_data.total_amount" },
-  //           },
-  //         },
-  //         {
-  //           $project: {
-  //             _id: 0,
-  //             category: "$_id",
-  //             total_rooms: { $size: "$rooms_present_in" },
-  //             total_quantity: 1,
-  //             total_installation_charge: 1,
-  //             total_delivery_charge: 1,
-  //             total_amount: 1,
-  //           },
-  //         },
-  //       ],
+  quotation.rooms?.forEach((room) => {
+    const roomName = room.room_name;
 
-  //       // Pipeline 2: Fetch the top-level quotation and customer details.
-  //       details: [
-  //         {
-  //           $lookup: {
-  //             from: "customers",
-  //             localField: "customer_id",
-  //             foreignField: "_id",
-  //             as: "customer_doc", // Use a different name to avoid confusion
-  //           },
-  //         },
-  //         {
-  //           $lookup: {
-  //             from: "customers",
-  //             localField: "reference_name",
-  //             foreignField: "_id",
-  //             as: "reference_doc",
-  //           },
-  //         },
-  //         {
-  //           $lookup: {
-  //             from: "customers",
-  //             localField: "contact_person_name",
-  //             foreignField: "_id",
-  //             as: "contact_person_doc",
-  //           },
-  //         },
-  //         // Deconstruct the lookup arrays into objects
-  //         {
-  //           $unwind: {
-  //             path: "$customer_doc",
-  //             preserveNullAndEmptyArrays: true,
-  //           },
-  //         },
-  //         {
-  //           $unwind: {
-  //             path: "$reference_doc",
-  //             preserveNullAndEmptyArrays: true,
-  //           },
-  //         },
-  //         {
-  //           $unwind: {
-  //             path: "$contact_person_doc",
-  //             preserveNullAndEmptyArrays: true,
-  //           },
-  //         },
-  //         {
-  //           $lookup: {
-  //             from: "invoices",
-  //             localField: "_id", // quotation _id
-  //             foreignField: "quotation_id", // invoice.quotation_id
-  //             as: "invoice_doc",
-  //           },
-  //         },
-  //         {
-  //           $unwind: {
-  //             path: "$invoice_doc",
-  //             preserveNullAndEmptyArrays: true,
-  //           },
-  //         },
+    room.category_data?.forEach((cat) => {
+      const category = cat.category_type;
 
-  //         {
-  //           $project: {
-  //             _id: 0,
-  //             quotationId: 1,
-  //             delivery_address: 1,
-  //             isOpen: 1,
-  //             customer: {
-  //               // Create the customer object
-  //               name: "$customer_doc.full_name",
-  //               email: "$customer_doc.email",
-  //               phone: "$customer_doc.phone",
-  //             },
-  //             reference: {
-  //               // Create the reference object
-  //               name: "$reference_doc.full_name",
-  //               phone: "$reference_doc.phone",
-  //             },
-  //             contact_person: {
-  //               // Create the contact_person object
-  //               name: "$contact_person_doc.full_name",
-  //               phone: "$contact_person_doc.phone",
-  //             },
-  //             // ✅ Include invoice id only if quotation has invoice
-  //           },
-  //         },
-  //       ],
-  //       // Pipeline 3: Fetch the invoice details
-  //       invoice: [
-  //         {
-  //           $lookup: {
-  //             from: "invoices",
-  //             localField: "_id", // quotation _id
-  //             foreignField: "quotation_id", // invoice.quotation_id
-  //             as: "invoice_doc",
-  //           },
-  //         },
-  //         {
-  //           $unwind: {
-  //             path: "$invoice_doc",
-  //             preserveNullAndEmptyArrays: true,
-  //           },
-  //         },
-  //         {
-  //           $project: {
-  //             _id: 0,
-  //             invoice_no: {
-  //               $cond: [
-  //                 { $eq: ["$isInvoiced", true] }, // check quotation.invoice == true
-  //                 "$invoice_doc.invoice_no",
-  //                 null,
-  //               ],
-  //             },
-  //           },
-  //         },
-  //       ],
-  //     },
-  //   },
+      if (!groupedData[category]) {
+        groupedData[category] = [];
+      }
 
-  //   // 3. Combine the results.
-  //   {
-  //     $project: {
-  //       overview: "$overview",
+      let roomGroup = groupedData[category].find(
+        (r) => r.room_name === roomName
+      );
 
-  //       details: "$details",
-  //       invoice: { $arrayElemAt: ["$invoice.invoice_no", 0] }, //
-  //     },
-  //   },
-  // ]);
+      if (!roomGroup) {
+        roomGroup = {
+          room_name: roomName,
+          items: [],
+          // initialize totals at room level
+          sub_total: 0,
+          discount_amount: 0,
+          delivery_charges: 0,
+          installation_charges: 0,
+          labour_cost: 0,
+          total_amount: 0,
+        };
+        groupedData[category].push(roomGroup);
+      }
 
-  const data = await QuotationModel.aggregate([
-    // 1. Match the specific quotation document.
+      //excluding fields
+      const {
+        _id,
+        createdAt,
+        updatedAt,
+        category_type,
+        unit,
+        brand,
+        type,
+        width,
+        height,
+        notes,
+        category_id,
+        ...restCat
+      } = cat;
+
+      const labour_cost = cat.labour_cost ?? cat.labour_charges ?? 0;
+
+      roomGroup.items.push({ ...restCat, labour_cost });
+
+      // update room totals
+      roomGroup.sub_total += restCat.sub_total ?? 0;
+      roomGroup.discount_amount += restCat.discount_amount ?? 0;
+      roomGroup.delivery_charges += restCat.delivery_charges ?? 0;
+      roomGroup.installation_charges += restCat.installation_charges ?? 0;
+      roomGroup.labour_cost += labour_cost;
+      roomGroup.total_amount += restCat.total_amount ?? 0;
+    });
+  });
+
+  // Convert groupedData object → array
+const formattedData = Object.keys(groupedData).map((category) => {
+  const rooms = groupedData[category];
+
+  // calculate category totals
+  const categoryTotals = rooms.reduce(
+    (acc, room) => {
+      acc.sub_total += room.sub_total;
+      acc.discount_amount += room.discount_amount;
+      acc.delivery_charges += room.delivery_charges;
+      acc.installation_charges += room.installation_charges;
+      acc.labour_cost += room.labour_cost;
+      acc.total_amount += room.total_amount;
+      return acc;
+    },
+    {
+      sub_total: 0,
+      discount_amount: 0,
+      delivery_charges: 0,
+      installation_charges: 0,
+      labour_cost: 0,
+      total_amount: 0,
+    }
+  );
+
+  return {
+    category,
+    ...categoryTotals,
+    rooms,
+  };
+});
+
+  const details = await QuotationModel.aggregate([
+    {
+      $match: {
+        _id: new mongoose.Types.ObjectId(quotation_id),
+      },
+    },
+    {
+      $lookup: {
+        from: "customers",
+        localField: "customer_id",
+        foreignField: "_id",
+        as: "customer_doc",
+      },
+    },
+    {
+      $unwind: {
+        path: "$customer_doc",
+        preserveNullAndEmptyArrays: true,
+      },
+    },
+    {
+      $project: {
+        _id: 0,
+        quotationId: "$quotationId",
+        delivery_address: 1,
+        isOpen: 1,
+        isInvoiced: 1,
+        customer: {
+          name: "$customer_doc.full_name",
+          email: "$customer_doc.email",
+          phone: "$customer_doc.phone",
+        },
+        reference: {
+          name: "$reference_name",
+          phone: "$reference_phone",
+        },
+        contact_person: {
+          name: "$contact_person_name",
+          phone: "$contact_person_phone",
+        },
+      },
+    },
+  ]);
+
+  const invoice = await QuotationModel.aggregate([
     {
       $match: {
         _id: new mongoose.Types.ObjectId(quotation_id),
         isDeleted: false,
       },
     },
-
-    // 2. Run parallel pipelines
     {
-      $facet: {
-        // Pipeline 1: Category-wise overview
-        overview: [
-          { $unwind: "$rooms" },
-          { $unwind: "$rooms.category_data" },
-          {
-            $group: {
-              _id: "$rooms.category_data.category_type",
-              rooms_present_in: { $addToSet: "$rooms._id" },
-              total_quantity: { $sum: 1 },
-              total_installation_charge: {
-                $sum: "$rooms.category_data.installation_charges",
-              },
-              total_delivery_charge: {
-                $sum: "$rooms.category_data.delivery_charges",
-              },
-              total_amount: { $sum: "$rooms.category_data.total_amount" },
-            },
-          },
-          {
-            $project: {
-              _id: 0,
-              category: "$_id",
-              total_rooms: { $size: "$rooms_present_in" },
-              total_quantity: 1,
-              total_installation_charge: 1,
-              total_delivery_charge: 1,
-              total_amount: 1,
-            },
-          },
-        ],
-
-        // Pipeline 2: Quotation + Customer + Reference + Contact Person
-        details: [
-          {
-            $lookup: {
-              from: "customers",
-              localField: "customer_id",
-              foreignField: "_id",
-              as: "customer_doc",
-            },
-          },
-          {
-            $lookup: {
-              from: "customers",
-              localField: "reference_name",
-              foreignField: "_id",
-              as: "reference_doc",
-            },
-          },
-          {
-            $lookup: {
-              from: "customers",
-              localField: "contact_person_name",
-              foreignField: "_id",
-              as: "contact_person_doc",
-            },
-          },
-          {
-            $unwind: {
-              path: "$customer_doc",
-              preserveNullAndEmptyArrays: true,
-            },
-          },
-          {
-            $unwind: {
-              path: "$reference_doc",
-              preserveNullAndEmptyArrays: true,
-            },
-          },
-          {
-            $unwind: {
-              path: "$contact_person_doc",
-              preserveNullAndEmptyArrays: true,
-            },
-          },
-          {
-            $project: {
-              _id: 0,
-              quotationId: "$quotationId",
-              delivery_address: 1,
-              isOpen: 1,
-              isInvoiced: 1,
-              customer: {
-                name: "$customer_doc.full_name",
-                email: "$customer_doc.email",
-                phone: "$customer_doc.phone",
-              },
-              reference: {
-                name: "$reference_doc.full_name",
-                phone: "$reference_doc.phone",
-              },
-              contact_person: {
-                name: "$contact_person_doc.full_name",
-                phone: "$contact_person_doc.phone",
-              },
-            },
-          },
-        ],
-
-        // Pipeline 3: Invoice details (return full object)
-        invoice: [
-          {
-            $lookup: {
-              from: "invoices",
-              localField: "_id", // quotation _id
-              foreignField: "quotation_id",
-              as: "invoice_doc",
-            },
-          },
-          {
-            $unwind: { path: "$invoice_doc", preserveNullAndEmptyArrays: true },
-          },
-          {
-            $project: {
-              _id: 0,
-              invoice: {
-                $cond: [
-                  { $eq: ["$isInvoiced", true] },
-                  {
-                    _id: "$invoice_doc._id",
-                    invoice_no: "$invoice_doc.invoice_no",
-                    due_date: "$invoice_doc.due_date",
-                    invoice_date: "$invoice_doc.invoice_date",
-                  },
-                  null,
-                ],
-              },
-            },
-          },
-        ],
+      $lookup: {
+        from: "invoices",
+        localField: "_id",
+        foreignField: "quotation_id",
+        as: "invoice_doc",
       },
     },
-
-    // 3. Flatten invoice array to single object
+    {
+      $unwind: {
+        path: "$invoice_doc",
+        preserveNullAndEmptyArrays: true,
+      },
+    },
     {
       $project: {
-        overview: 1,
-        details: 1,
-        invoice: { $arrayElemAt: ["$invoice.invoice", 0] },
+        _id: 0,
+        invoice: {
+          $cond: [
+            { $eq: ["$isInvoiced", true] },
+            {
+              _id: "$invoice_doc._id",
+              invoice_no: "$invoice_doc.invoice_no",
+              due_date: "$invoice_doc.due_date",
+              invoice_date: "$invoice_doc.invoice_date",
+            },
+            null,
+          ],
+        },
       },
     },
   ]);
 
-  if (!data || data.length === 0) {
-    res.status(404);
-    throw new Error("No data found for this quotation.");
-  }
-
-  let responseData = {
-    overview: data[0].overview,
-    details: data[0].details[0],
-    invoice: data[0].invoice,
+  const responseData = {
+    overview: formattedData,
+    details: details[0],
+    invoice: invoice[0].invoice,
   };
+
   res.status(200).json({
     success: true,
     data: responseData,
