@@ -714,3 +714,104 @@ export const getInvoiceOverview = asyncHandler(async (req, res) => {
     data: data[0],
   });
 });
+
+
+
+/**
+ * @desc   get sidebar invoice
+ * @route  GET /api/v1/invoice/sidebar/:quotation_id
+ * @access Private
+ */
+
+export const getSidebarInvoice = asyncHandler(async (req, res) => {
+  const { quotation_id } = req.params;
+
+  const quotation = await QuotationModel.findOne({
+    _id: quotation_id,
+    isDeleted: false,
+  }).lean();
+
+  if (!quotation) {
+    res.status(400);
+    throw new Error("Quotation not found");
+  }
+
+  const categorySummary = {};
+
+  quotation.rooms?.forEach((room) => {
+    room.category_data?.forEach((cat) => {
+      const categoryType = cat.category_type;
+
+      if (!categorySummary[categoryType]) {
+        categorySummary[categoryType] = {
+          category: categoryType,
+          rooms_present_in: new Set(),
+          quantity: 0,
+          sub_total: 0,
+          discount_amount: 0,
+          delivery_charge: 0,
+          installation_charge: 0,
+          labour_cost: 0,
+          amount: 0,
+        };
+      }
+
+      const summary = categorySummary[categoryType];
+      summary.rooms_present_in.add(String(room._id));
+      summary.quantity += 1;
+      summary.sub_total += cat.sub_total || 0;
+      summary.discount_amount += cat.discount_amount || 0;
+      summary.delivery_charge += cat.delivery_charges || 0;
+      summary.installation_charge += cat.installation_charges || 0;
+      summary.labour_cost += cat.labour_cost || cat.labour_charges || 0;
+      summary.amount += cat.total_amount || 0;
+    });
+  });
+
+  // per-category product summary
+  const productSummary = Object.values(categorySummary).map((cat) => ({
+    category: cat.category,
+    rooms: cat.rooms_present_in.size,
+    quantity: cat.quantity,
+    sub_total: cat.sub_total,
+    discount_amount: cat.discount_amount,
+    delivery_charge: cat.delivery_charge,
+    installation_charge: cat.installation_charge,
+    labour_cost: cat.labour_cost,
+    amount: cat.amount,
+  }));
+
+  // grand totals
+  const totalSummary = productSummary.reduce(
+    (acc, cat) => {
+      acc.total_rooms += cat.rooms;
+      acc.total_quantity += cat.quantity;
+      acc.total_sub_total += cat.sub_total;
+      acc.total_discount_amount += cat.discount_amount;
+      acc.total_delivery_charge += cat.delivery_charge;
+      acc.total_installation_charge += cat.installation_charge;
+      acc.total_labour_cost += cat.labour_cost;
+      acc.total_amount += cat.amount;
+      return acc;
+    },
+    {
+      total_rooms: 0,
+      total_quantity: 0,
+      total_sub_total: 0,
+      total_discount_amount: 0,
+      total_delivery_charge: 0,
+      total_installation_charge: 0,
+      total_labour_cost: 0,
+      total_amount: 0,
+    }
+  );
+
+  res.status(200).json({
+    success: true,
+    data: {
+      productSummary,
+      totalSummary,
+    },
+  });
+});
+

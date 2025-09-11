@@ -102,6 +102,9 @@ export const otherBlindsSchema = new mongoose.Schema(
     discount_amount: {
       type: Number,
     },
+    sub_total: {
+      type: Number,
+    },
     total_amount: {
       type: Number,
     },

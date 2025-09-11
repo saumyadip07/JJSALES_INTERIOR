@@ -6,6 +6,7 @@ import {
   deleteInvoice,
   getAllInvoices,
   getInvoiceOverview,
+  getSidebarInvoice,
   getSingleInvoice,
   updateInvoice,
 } from "../controllers/invoice.controller.js";
@@ -41,5 +42,14 @@ router.delete(
   isAuthenticated,
   isEmployee,
   deleteInvoice
+);
+
+
+//get sidebar invoice
+router.get(
+  "/sidebar/:quotation_id",
+  isAuthenticated,
+  isEmployee,
+  getSidebarInvoice
 );
 export default router;

@@ -1954,15 +1954,17 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           parseFloat(parsedCategoryData.width)) /
         144;
       parsedCategoryData.sqft =
-        parsedCategoryData.sqft * Number(parsedCategoryData.quantity);
+        parseFloat(parsedCategoryData.sqft) * Number(parsedCategoryData.quantity);
       parsedCategoryData.labour_cost =
         parseFloat(parsedCategoryData.sqft) *
         parseFloat(parsedCategoryData.labour_rate);
 
       //channel calculation
-      parsedCategoryData.channel_len = parsedCategoryData.width / 12;
+      parsedCategoryData.channel_len = parseFloat(parsedCategoryData.width) / 12;
+
       parsedCategoryData.channel_len =
         (Math.floor(parsedCategoryData.channel_len * 10) + 1) / 10; //upper Round off
+      
       parsedCategoryData.total_channel_cost =
         parseFloat(parsedCategoryData.channel_len) *
         parseFloat(parsedCategoryData.channel_cost);
@@ -1992,17 +1994,17 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         }
 
         //cloth calculation
-        fabric.parts = parsedCategoryData.width / (fabric.width - 6);
+        fabric.parts = parseFloat(parsedCategoryData.width) / (parseFloat(fabric.width) - 6);
         fabric.parts = (Math.floor(fabric.parts * 10) + 1) / 10;
 
-        fabric.cloth = (parsedCategoryData.height + 12) / 39.5;
+        fabric.cloth = (parseFloat(parsedCategoryData.height) + 12) / 39.5;
         fabric.cloth = (Math.floor(fabric.cloth * 10) + 1) / 10;
 
         fabric.total_cloth = fabric.parts * fabric.cloth;
         fabric.total_cloth_cost = fabric.total_cloth * fabric.cloth_cost;
 
         //astor calculation
-        fabric.astor = (parsedCategoryData.height + 12) / 39.5;
+        fabric.astor = (parseFloat(parsedCategoryData.height) + 12) / 39.5;
         fabric.astor = (Math.floor(fabric.astor * 10) + 1) / 10;
 
         fabric.total_astor = fabric.parts * fabric.astor;
@@ -2066,7 +2068,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         144;
 
       parsedCategoryData.sqft =
-        parsedCategoryData.sqft * parsedCategoryData.quantity;
+        parseFloat(parsedCategoryData.sqft) * Number(parsedCategoryData.quantity);
       parsedCategoryData.labour_cost =
         parseFloat(parsedCategoryData.sqft) *
         parseFloat(parsedCategoryData.labour_rate);
@@ -2157,6 +2159,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         all_catalog_total_amount = all_catalog_total_amount + catalog.rate;
       });
 
+      //misc calculation
       parsedCategoryData.misc_items.forEach((misc_item) => {
         misc_item.total_rate = parseFloat(misc_item.rate) * Number(misc_item.quantity);
       })
@@ -2293,17 +2296,17 @@ export const updateQuotation = asyncHandler(async (req, res) => {
            }
         }
 
-          fabric.cloth = (parsedCategoryData.height + 12) / 39.5;
+          fabric.cloth = (parseFloat(parsedCategoryData.height) + 12) / 39.5;
           fabric.cloth = (Math.floor(fabric.cloth * 10) + 1) / 10;
 
-          fabric.total_cloth = parsedCategoryData.total_parts * fabric.cloth;
+          fabric.total_cloth =parseFloat( parsedCategoryData.total_parts) * fabric.cloth;
           fabric.total_cloth_cost = fabric.total_cloth * fabric.cloth_cost;
 
           //astor calculation
-          fabric.astor = (parsedCategoryData.height + 12) / 39.5;
+          fabric.astor = (parseFloat(parsedCategoryData.height) + 12) / 39.5;
           fabric.astor = (Math.floor(fabric.astor * 10) + 1) / 10;
 
-          fabric.total_astor = parsedCategoryData.total_parts * fabric.astor;
+          fabric.total_astor = parseFloat(parsedCategoryData.total_parts) * fabric.astor;
           fabric.total_astor_cost = fabric.total_astor * fabric.astor_cost;
 
         
@@ -2380,6 +2383,8 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       parsedCategoryData.fabrics.forEach((fabric) => {
         all_fabric_total_amount = all_fabric_total_amount + fabric.total_amount;
       });
+
+      //misc_items calculation
 
       parsedCategoryData.misc_items.forEach((misc_item) => {
         misc_item.total_rate = parseFloat(misc_item.rate) * Number(misc_item.quantity);

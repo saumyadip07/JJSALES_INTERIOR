@@ -20,7 +20,7 @@ export const mattressSchema = new mongoose.Schema(
       type: String,
       default: "Inches",
     },
-  
+
     notes: {
       type: String,
     },
@@ -69,7 +69,7 @@ export const mattressSchema = new mongoose.Schema(
         fabric_total_amount: {
           type: Number,
         },
-        
+
         photo: {
           type: String,
         },
@@ -103,6 +103,9 @@ export const mattressSchema = new mongoose.Schema(
       type: Number,
     },
     discount_amount: {
+      type: Number,
+    },
+    sub_total: {
       type: Number,
     },
     total_amount: {

@@ -8,7 +8,7 @@ export const flooringSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Brand", // Assuming you have a Brand master collection
     },
- 
+
     width: {
       type: Number,
     },
@@ -87,6 +87,9 @@ export const flooringSchema = new mongoose.Schema(
       type: Number,
     },
     discount_amount: {
+      type: Number,
+    },
+    sub_total: {
       type: Number,
     },
     total_amount: {

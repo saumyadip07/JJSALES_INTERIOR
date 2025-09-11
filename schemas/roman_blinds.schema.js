@@ -130,7 +130,7 @@ export const romanBlindsSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-  
+
     include_gst: {
       type: Boolean,
       default: false,
@@ -161,6 +161,9 @@ export const romanBlindsSchema = new mongoose.Schema(
       type: Number,
     },
     discount_amount: {
+      type: Number,
+    },
+    sub_total: {
       type: Number,
     },
     total_amount: {
