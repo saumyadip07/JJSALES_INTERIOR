@@ -18,7 +18,7 @@ dayjs.extend(timezone);
 import filesModel from "../models/file.model.js";
 import { generateQuotationId } from "../helper/randomNumberGenerator.js";
 import ProductModel from "../models/product.model.js";
-import { parse } from "dotenv";
+
 
 /*
 @desc delete each object of category_data or delete the room
@@ -530,6 +530,7 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
           quotationDocId: "$_id",
           quotationId: "$quotationId",
           customer_name: "$customer.full_name",
+          customer_phone:"$customer.phone",
           createdAt: "$createdAt",
           delivery_date: "$delivery_date",
           category: { $ifNull: ["$rooms.category_data.category_type", null] },
@@ -551,6 +552,7 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
           quotationDocId: "$_id.quotationDocId",
           quotationId: "$_id.quotationId",
           customer_name: "$_id.customer_name",
+          customer_phone: "$_id.customer_phone",
           createdAt: "$_id.createdAt",
           delivery_date: "$_id.delivery_date",
         },
@@ -565,6 +567,7 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
         _id: "$_id.quotationDocId", // expose MongoDB _id
         quotationId: "$_id.quotationId",
         full_name: "$_id.customer_name",
+        phone : "$_id.customer_phone",
         date: "$_id.createdAt",
         createdAt: {
           $dateToString: { format: "%Y-%m-%d", date: "$_id.createdAt" },
@@ -669,105 +672,107 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
     },
     { $unwind: { path: "$customer", preserveNullAndEmptyArrays: true } },
 
-    // lookup family members
-    {
-      $lookup: {
-        from: "customers",
-        localField: "customer.family_members.family_member_name",
-        foreignField: "_id",
-        as: "family_members_details",
-      },
-    },
+    // // lookup family members
+    // {
+    //   $lookup: {
+    //     from: "customers",
+    //     localField: "customer.family_members.family_member_name",
+    //     foreignField: "_id",
+    //     as: "family_members_details",
+    //   },
+    // },
 
-    {
-      $lookup: {
-        from: "customers",
-        localField: "reference_name",
-        foreignField: "_id",
-        as: "reference",
-      },
-    },
-    { $unwind: { path: "$reference", preserveNullAndEmptyArrays: true } },
-    {
-      $lookup: {
-        from: "customers",
-        localField: "contact_person_name",
-        foreignField: "_id",
-        as: "contact_person",
-      },
-    },
-    { $unwind: { path: "$contact_person", preserveNullAndEmptyArrays: true } },
+    // {
+    //   $lookup: {
+    //     from: "customers",
+    //     localField: "reference_name",
+    //     foreignField: "_id",
+    //     as: "reference",
+    //   },
+    // },
+    // { $unwind: { path: "$reference", preserveNullAndEmptyArrays: true } },
+    // {
+    //   $lookup: {
+    //     from: "customers",
+    //     localField: "contact_person_name",
+    //     foreignField: "_id",
+    //     as: "contact_person",
+    //   },
+    // },
+    // { $unwind: { path: "$contact_person", preserveNullAndEmptyArrays: true } },
 
-    {
-      $addFields: {
-        customer_details: {
-          _id: "$customer._id",
-          full_name: "$customer.full_name",
-          phone: "$customer.phone",
-          email: "$customer.email",
-          address: "$customer.address",
-          family_members: {
-            $map: {
-              input: "$customer.family_members",
-              as: "fm",
-              in: {
-                _id: "$$fm._id",
-                family_member_name: {
-                  $let: {
-                    vars: {
-                      match: {
-                        $arrayElemAt: [
-                          {
-                            $filter: {
-                              input: "$family_members_details",
-                              as: "fmd",
-                              cond: {
-                                $eq: ["$$fmd._id", "$$fm.family_member_name"],
-                              },
-                            },
-                          },
-                          0,
-                        ],
-                      },
-                    },
-                    in: "$$match.full_name",
-                  },
-                },
-                family_member_phone: {
-                  $let: {
-                    vars: {
-                      match: {
-                        $arrayElemAt: [
-                          {
-                            $filter: {
-                              input: "$family_members_details",
-                              as: "fmd",
-                              cond: {
-                                $eq: ["$$fmd._id", "$$fm.family_member_name"],
-                              },
-                            },
-                          },
-                          0,
-                        ],
-                      },
-                    },
-                    in: "$$match.phone",
-                  },
-                },
-              },
-            },
-          },
-        },
-        reference_name: "$reference.full_name",
-        reference_phone: "$reference.phone",
-        contact_person_name: "$contact_person.full_name",
-        contact_phone: "$contact_person.phone",
-      },
-    },
+    // {
+    //   $addFields: {
+    //     customer_details: {
+    //       _id: "$customer._id",
+    //       full_name: "$customer.full_name",
+    //       phone: "$customer.phone",
+    //       email: "$customer.email",
+    //       address: "$customer.address",
+    //       family_members: {
+    //         $map: {
+    //           input: "$customer.family_members",
+    //           as: "fm",
+    //           in: {
+    //             _id: "$$fm._id",
+    //             family_member_name: {
+    //               $let: {
+    //                 vars: {
+    //                   match: {
+    //                     $arrayElemAt: [
+    //                       {
+    //                         $filter: {
+    //                           input: "$family_members_details",
+    //                           as: "fmd",
+    //                           cond: {
+    //                             $eq: ["$$fmd._id", "$$fm.family_member_name"],
+    //                           },
+    //                         },
+    //                       },
+    //                       0,
+    //                     ],
+    //                   },
+    //                 },
+    //                 in: "$$match.full_name",
+    //               },
+    //             },
+    //             family_member_phone: {
+    //               $let: {
+    //                 vars: {
+    //                   match: {
+    //                     $arrayElemAt: [
+    //                       {
+    //                         $filter: {
+    //                           input: "$family_members_details",
+    //                           as: "fmd",
+    //                           cond: {
+    //                             $eq: ["$$fmd._id", "$$fm.family_member_name"],
+    //                           },
+    //                         },
+    //                       },
+    //                       0,
+    //                     ],
+    //                   },
+    //                 },
+    //                 in: "$$match.phone",
+    //               },
+    //             },
+    //           },
+    //         },
+    //       },
+    //     },
+    //     reference_name: "$reference.full_name",
+    //     reference_phone: "$reference.phone",
+    //     contact_person_name: "$contact_person.full_name",
+    //     contact_phone: "$contact_person.phone",
+    //   },
+    // },
 
     {
       $project: {
-        customer_details: 1,
+        full_name: "$customer.full_name",
+        phone: "$customer.phone",
+        email: "$customer.email",
         rooms: 1,
         reference_name: 1,
         reference_phone: 1,
@@ -1035,76 +1040,76 @@ export const createQuotation = asyncHandler(async (req, res) => {
   );
 
   // if reference person is not registered, create them
-  let reference_id = null;
-  let updated_reference_phone = null;
-  let updated_reference_name = null;
-  if (reference_name && reference_phone) {
-    const existedCustomer = await CustomerModel.findOne({
-      phone: reference_phone.trim(),
-      isDeleted: false,
-    });
+  // let reference_id = null;
+  // let updated_reference_phone = null;
+  // let updated_reference_name = null;
+  // if (reference_name && reference_phone) {
+  //   const existedCustomer = await CustomerModel.findOne({
+  //     phone: reference_phone.trim(),
+  //     isDeleted: false,
+  //   });
 
-    if (
-      existedCustomer &&
-      existedCustomer.full_name.trim().toLowerCase() !==
-        reference_name.trim().toLowerCase()
-    ) {
-      res.status(400);
-      throw new Error(
-        "Reference name does not match the existing customer's name"
-      );
-    }
+  //   if (
+  //     existedCustomer &&
+  //     existedCustomer.full_name.trim().toLowerCase() !==
+  //       reference_name.trim().toLowerCase()
+  //   ) {
+  //     res.status(400);
+  //     throw new Error(
+  //       "Reference name does not match the existing customer's name"
+  //     );
+  //   }
 
-    if (!existedCustomer) {
-      const newCustomer = await CustomerModel.create({
-        full_name: reference_name?.trim(),
-        phone: reference_phone?.trim(),
-      });
-      reference_id = newCustomer._id;
-      updated_reference_phone = newCustomer.phone;
-      updated_reference_name = newCustomer.full_name;
-    } else {
-      reference_id = existedCustomer._id;
-      updated_reference_phone = existedCustomer.phone;
-      updated_reference_name = existedCustomer.full_name;
-    }
-  }
+  //   if (!existedCustomer) {
+  //     const newCustomer = await CustomerModel.create({
+  //       full_name: reference_name?.trim(),
+  //       phone: reference_phone?.trim(),
+  //     });
+  //     reference_id = newCustomer._id;
+  //     updated_reference_phone = newCustomer.phone;
+  //     updated_reference_name = newCustomer.full_name;
+  //   } else {
+  //     reference_id = existedCustomer._id;
+  //     updated_reference_phone = existedCustomer.phone;
+  //     updated_reference_name = existedCustomer.full_name;
+  //   }
+  // }
 
   // if contact person is not registered, create them
-  let contact_person_id = null;
-  let updated_contact_phone = null;
-  let updated_contact_name = null;
-  if (contact_person_name && contact_phone) {
-    const existedCustomer = await CustomerModel.findOne({
-      phone: contact_phone.trim(),
-      isDeleted: false,
-    });
+  // let contact_person_id = null;
+  // let updated_contact_phone = null;
+  // let updated_contact_name = null;
+  // if (contact_person_name && contact_phone) {
+  //   const existedCustomer = await CustomerModel.findOne({
+  //     phone: contact_phone.trim(),
+  //     isDeleted: false,
+  //   });
 
-    if (
-      existedCustomer &&
-      existedCustomer.full_name.trim().toLowerCase() !==
-        contact_person_name.trim().toLowerCase()
-    ) {
-      res.status(400);
-      throw new Error(
-        "Contact name does not match the existing customer's name"
-      );
-    }
+  //   if (
+  //     existedCustomer &&
+  //     existedCustomer.full_name.trim().toLowerCase() !==
+  //       contact_person_name.trim().toLowerCase()
+  //   ) {
+  //     res.status(400);
+  //     throw new Error(
+  //       "Contact name does not match the existing customer's name"
+  //     );
+  //   }
 
-    if (!existedCustomer) {
-      const newCustomer = await CustomerModel.create({
-        full_name: contact_person_name?.trim(),
-        phone: contact_phone?.trim(),
-      });
-      contact_person_id = newCustomer._id;
-      updated_contact_phone = newCustomer.phone;
-      updated_contact_name = newCustomer.full_name;
-    } else {
-      contact_person_id = existedCustomer._id;
-      updated_contact_phone = existedCustomer.phone;
-      updated_contact_name = existedCustomer.full_name;
-    }
-  }
+  //   if (!existedCustomer) {
+  //     const newCustomer = await CustomerModel.create({
+  //       full_name: contact_person_name?.trim(),
+  //       phone: contact_phone?.trim(),
+  //     });
+  //     contact_person_id = newCustomer._id;
+  //     updated_contact_phone = newCustomer.phone;
+  //     updated_contact_name = newCustomer.full_name;
+  //   } else {
+  //     contact_person_id = existedCustomer._id;
+  //     updated_contact_phone = existedCustomer.phone;
+  //     updated_contact_name = existedCustomer.full_name;
+  //   }
+  // }
 
   const quotationId = await generateQuotationId();
 
@@ -1112,11 +1117,13 @@ export const createQuotation = asyncHandler(async (req, res) => {
   let newQuotation = await QuotationModel.create({
     customer_id,
     full_name: customer?.full_name,
-    reference_name: reference_id, // store relation
+    reference_name: reference_name,
+    reference_phone: reference_phone,                            // store relation
     delivery_address,
     delivery_address_option,
     delivery_date,
-    contact_person_name: contact_person_id, // store relation
+    contact_person_name: contact_person_name, // store relation
+    contact_phone: contact_phone, 
     timeZone,
     quotationId,
   });
@@ -1138,8 +1145,8 @@ export const createQuotation = asyncHandler(async (req, res) => {
   // populate reference and contact
   await savedQuotation.populate([
     { path: "customer_id", select: "full_name phone address" },
-    { path: "reference_name", select: "full_name phone" },
-    { path: "contact_person_name", select: "full_name phone" },
+    // { path: "reference_name", select: "full_name phone" },
+    // { path: "contact_person_name", select: "full_name phone" },
   ]);
 
   // send response
@@ -1155,10 +1162,10 @@ export const createQuotation = asyncHandler(async (req, res) => {
         full_name: savedQuotation.customer_id?.full_name,
         phone: savedQuotation.customer_id?.phone,
         address: savedQuotation.customer_id?.address,
-        reference_name: savedQuotation.reference_name?.full_name,
-        reference_phone: savedQuotation.reference_name?.phone,
-        contact_person_name: savedQuotation.contact_person_name?.full_name,
-        contact_phone: savedQuotation.contact_person_name?.phone,
+        reference_name: savedQuotation.reference_name,
+        reference_phone: savedQuotation.reference_phone,
+        contact_person_name: savedQuotation.contact_person_name,
+        contact_phone: savedQuotation.contact_phone,
         delivery_date: savedQuotation.delivery_date,
         delivery_address: savedQuotation.delivery_address,
         delivery_address_option: savedQuotation.delivery_address_option,
@@ -1546,70 +1553,70 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     throw new Error("Missing required field: customer_id in request body.");
   }
 
-  let reference_id = null;
-  let updated_reference_phone = null;
-  if (reference_name && reference_phone) {
-    const customer = await CustomerModel.findOne({
-      phone: reference_phone,
-      isDeleted: false,
-    });
-    if (
-      customer &&
-      customer.full_name.trim().toLowerCase() !==
-        reference_name.trim().toLowerCase()
-    ) {
-      res.status(400);
-      throw new Error(
-        "Reference name does not match the existing customer's name"
-      );
-    }
-    if (!customer) {
-      const newCustomer = await CustomerModel.create({
-        full_name: reference_name,
-        phone: reference_phone,
-      });
-      reference_id = newCustomer._id;
-      updated_reference_phone = newCustomer.phone;
-    } else {
-      reference_id = customer._id;
-      updated_reference_phone = customer.phone;
-    }
-  }
+  // let reference_id = null;
+  // let updated_reference_phone = null;
+  // if (reference_name && reference_phone) {
+  //   const customer = await CustomerModel.findOne({
+  //     phone: reference_phone,
+  //     isDeleted: false,
+  //   });
+  //   if (
+  //     customer &&
+  //     customer.full_name.trim().toLowerCase() !==
+  //       reference_name.trim().toLowerCase()
+  //   ) {
+  //     res.status(400);
+  //     throw new Error(
+  //       "Reference name does not match the existing customer's name"
+  //     );
+  //   }
+  //   if (!customer) {
+  //     const newCustomer = await CustomerModel.create({
+  //       full_name: reference_name,
+  //       phone: reference_phone,
+  //     });
+  //     reference_id = newCustomer._id;
+  //     updated_reference_phone = newCustomer.phone;
+  //   } else {
+  //     reference_id = customer._id;
+  //     updated_reference_phone = customer.phone;
+  //   }
+  // }
 
-  let contact_person_id = null;
-  let updated_contact_phone = null;
-  if (contact_person_name && contact_phone) {
-    const customer = await CustomerModel.findOne({
-      phone: contact_phone,
-      isDeleted: false,
-    });
-    if (
-      customer &&
-      customer.full_name.trim().toLowerCase() !==
-        contact_person_name.trim().toLowerCase()
-    ) {
-      res.status(400);
-      throw new Error(
-        "Contact person name does not match the existing customer's name"
-      );
-    }
-    if (!customer) {
-      const newCustomer = await CustomerModel.create({
-        full_name: contact_person_name,
-        phone: contact_phone,
-      });
-      contact_person_id = newCustomer._id;
-      updated_contact_phone = newCustomer.phone;
-    } else {
-      contact_person_id = customer._id;
-      updated_contact_phone = customer.phone;
-    }
-  }
+  // let contact_person_id = null;
+  // let updated_contact_phone = null;
+  // if (contact_person_name && contact_phone) {
+  //   const customer = await CustomerModel.findOne({
+  //     phone: contact_phone,
+  //     isDeleted: false,
+  //   });
+  //   if (
+  //     customer &&
+  //     customer.full_name.trim().toLowerCase() !==
+  //       contact_person_name.trim().toLowerCase()
+  //   ) {
+  //     res.status(400);
+  //     throw new Error(
+  //       "Contact person name does not match the existing customer's name"
+  //     );
+  //   }
+  //   if (!customer) {
+  //     const newCustomer = await CustomerModel.create({
+  //       full_name: contact_person_name,
+  //       phone: contact_phone,
+  //     });
+  //     contact_person_id = newCustomer._id;
+  //     updated_contact_phone = newCustomer.phone;
+  //   } else {
+  //     contact_person_id = customer._id;
+  //     updated_contact_phone = customer.phone;
+  //   }
+  // }
 
   if (reference_name !== undefined)
-    quotation.set("reference_name", reference_id);
-  // if (reference_phone !== undefined)
-  //   quotation.set("reference_phone", updated_reference_phone);
+    quotation.set("reference_name", reference_name);
+  if (reference_phone !== undefined)
+    quotation.set("reference_phone", reference_phone);
   if (delivery_date !== undefined)
     quotation.set("delivery_date", delivery_date);
   if (delivery_address !== undefined)
@@ -1617,9 +1624,9 @@ export const updateQuotation = asyncHandler(async (req, res) => {
   if (delivery_address_option !== undefined)
     quotation.set("delivery_address_option", delivery_address_option);
   if (contact_person_name !== undefined)
-    quotation.set("contact_person_name", contact_person_id);
-  // if (contact_phone !== undefined)
-  //   quotation.set("contact_phone", updated_contact_phone);
+    quotation.set("contact_person_name", contact_person_name);
+  if (contact_phone !== undefined)
+    quotation.set("contact_phone", contact_phone);
   if (timeZone !== undefined) quotation.set("timeZone", timeZone);
   if (customer_id !== undefined) {
     quotation.set("customer_id", customer_id);
@@ -2383,7 +2390,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     // calculations for sofa
     if (parsedCategoryData.category_type === "Sofa") {
       //sofa rate
-      parsedCategoryData.total_sofa_rate =
+      parsedCategoryData.total_rate =
         parseFloat(parsedCategoryData.rate_per_seater) *
         parseFloat(parsedCategoryData.seater_count);
 
@@ -2427,7 +2434,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       });
 
       parsedCategoryData.total_amount =
-        parsedCategoryData.total_sofa_rate +
+        parsedCategoryData.total_rate +
         all_fabric_total_amount +
         all_misc_total_amount +
         parsedCategoryData.delivery_charges +
@@ -2776,9 +2783,9 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     responseData.category_id = targetCategoryId;
     responseData.category_items = roomItemsOfCategory; // The array of matching items from this room only
     responseData.reference_name = reference_name;
-    responseData.reference_phone = updated_reference_phone;
+    responseData.reference_phone = reference_phone;
     responseData.contact_person_name = contact_person_name;
-    responseData.contact_phone = updated_contact_phone;
+    responseData.contact_phone = contact_phone;
     responseData.delivery_date = delivery_date;
     responseData.delivery_address = delivery_address;
     responseData.delivery_address_option = delivery_address_option;

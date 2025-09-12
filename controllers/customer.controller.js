@@ -324,23 +324,23 @@ export const addCustomer = asyncHandler(async (req, res) => {
   } = req.body;
 
   // ===== 0. Check for duplicate phones inside the request itself =====
-  const requestPhones = [];
-  if (phone) requestPhones.push(String(phone).trim());
-  if (reference_phone) requestPhones.push(String(reference_phone).trim());
-  if (interior_designer_phone)
-    requestPhones.push(String(interior_designer_phone).trim());
-  family_members.forEach((m) => {
-    if (m.family_member_phone)
-      requestPhones.push(String(m.family_member_phone).trim());
-  });
+  // const requestPhones = [];
+  // if (phone) requestPhones.push(String(phone).trim());
+  // if (reference_phone) requestPhones.push(String(reference_phone).trim());
+  // if (interior_designer_phone)
+  //   requestPhones.push(String(interior_designer_phone).trim());
+  // family_members.forEach((m) => {
+  //   if (m.family_member_phone)
+  //     requestPhones.push(String(m.family_member_phone).trim());
+  // });
 
-  const uniquePhones = new Set(requestPhones);
-  if (uniquePhones.size !== requestPhones.length) {
-    res.status(400);
-    throw new Error(
-      "Duplicate phone numbers found in request (customer, reference, interior designer, or family members must all be unique)."
-    );
-  }
+  // const uniquePhones = new Set(requestPhones);
+  // if (uniquePhones.size !== requestPhones.length) {
+  //   res.status(400);
+  //   throw new Error(
+  //     "Duplicate phone numbers found in request (customer, reference, interior designer, or family members must all be unique)."
+  //   );
+  // }
 
   // ===== 1. Validate Main Customer's Phone and Email (No change in this part) =====
   if (email?.trim()) {
@@ -367,203 +367,211 @@ export const addCustomer = asyncHandler(async (req, res) => {
 
   //check reference phone in db
 
-  if (reference_phone?.trim()) {
-    const existingReference = await CustomerModel.findOne({
-      phone: String(reference_phone).trim(),
-      isDeleted: false,
-    });
+  // if (reference_phone?.trim()) {
+  //   const existingReference = await CustomerModel.findOne({
+  //     phone: String(reference_phone).trim(),
+  //     isDeleted: false,
+  //   });
 
-    if (existingReference &&
-      existingReference.full_name.trim().toLowerCase() !== reference_name.trim().toLowerCase()
-    ) {
-      res.status(400);
-      throw new Error(
-        "In Reference already a customer with this phone number exists . So you can't add this reference."
-      );
-    }
-    let id = existingReference?._id;
+  //   if (existingReference &&
+  //     existingReference.full_name.trim().toLowerCase() !== reference_name.trim().toLowerCase()
+  //   ) {
+  //     res.status(400);
+  //     throw new Error(
+  //       "In Reference already a customer with this phone number exists . So you can't add this reference."
+  //     );
+  //   }
+  //   let id = existingReference?._id;
 
-    const newExistingReference = await CustomerModel.findOne({
-      phone: String(reference_phone).trim(),
-      isDeleted: false,
-      _id: { $ne: id },
-    });
-    if (newExistingReference) {
-      res.status(400);
-      throw new Error(
-        "In Reference already a customer with this phone number exists . So you can't add this reference."
-      );
-    }
-  }
+  //   const newExistingReference = await CustomerModel.findOne({
+  //     phone: String(reference_phone).trim(),
+  //     isDeleted: false,
+  //     _id: { $ne: id },
+  //   });
+  //   if (newExistingReference) {
+  //     res.status(400);
+  //     throw new Error(
+  //       "In Reference already a customer with this phone number exists . So you can't add this reference."
+  //     );
+  //   }
+  // }
 
-  //check interior designer phone in db
-  if (interior_designer_phone?.trim()) {
-    const existingInteriorDesigner = await CustomerModel.findOne({
-      phone: String(interior_designer_phone).trim(),
-      isDeleted: false,
-    });
-   
-    if (existingInteriorDesigner &&
-      existingInteriorDesigner.full_name.trim().toLowerCase() !==
-      interior_designer_name.trim().toLowerCase()
-    ) {
-      res.status(400);
-      throw new Error(
-        "In Interior Designer already a customer with this phone number exists . So you can't add this interior designer."
-      );
-    }
-    let id = existingInteriorDesigner?._id;
-    const newExistingInteriorDesigner = await CustomerModel.findOne({
-      phone: String(interior_designer_phone).trim(),
-      isDeleted: false,
-      _id: { $ne: id },
-    });
-    if (newExistingInteriorDesigner) {
-      res.status(400);
-      throw new Error(
-        "In Interior Designer already a customer with this phone number exists . So you can't add this interior designer."
-      );
-    }
-  }
+  // //check interior designer phone in db
+  // if (interior_designer_phone?.trim()) {
+  //   const existingInteriorDesigner = await CustomerModel.findOne({
+  //     phone: String(interior_designer_phone).trim(),
+  //     isDeleted: false,
+  //   });
 
-  //check family member phone in db
+  //   if (existingInteriorDesigner &&
+  //     existingInteriorDesigner.full_name.trim().toLowerCase() !==
+  //     interior_designer_name.trim().toLowerCase()
+  //   ) {
+  //     res.status(400);
+  //     throw new Error(
+  //       "In Interior Designer already a customer with this phone number exists . So you can't add this interior designer."
+  //     );
+  //   }
+  //   let id = existingInteriorDesigner?._id;
+  //   const newExistingInteriorDesigner = await CustomerModel.findOne({
+  //     phone: String(interior_designer_phone).trim(),
+  //     isDeleted: false,
+  //     _id: { $ne: id },
+  //   });
+  //   if (newExistingInteriorDesigner) {
+  //     res.status(400);
+  //     throw new Error(
+  //       "In Interior Designer already a customer with this phone number exists . So you can't add this interior designer."
+  //     );
+  //   }
+  // }
 
-  for (const member of family_members) {
-    if (member.family_member_phone?.trim()) {
-      const existingFamilyMember = await CustomerModel.findOne({
-        phone: String(member.family_member_phone).trim(),
-        isDeleted: false,
-      });
-      if (existingFamilyMember &&
-        existingFamilyMember.full_name.trim().toLowerCase() !==
-        member.family_member_name.trim().toLowerCase()
-      ) {
-        res.status(400);
-        throw new Error(
-          "In Family Member already a customer with this phone number exists . So you can't add this family member."
-        );
-      }
-      let id = existingFamilyMember?._id;
-      const newExistingFamilyMember = await CustomerModel.findOne({
-        phone: String(member.family_member_phone).trim(),
-        isDeleted: false,
-        _id: { $ne: id },
-      });
-      if (newExistingFamilyMember) {
-        res.status(400);
-        throw new Error(
-          "In Family Member already a customer with this phone number exists . So you can't add this family member."
-        );
-      }
-    }
-  }
+  // //check family member phone in db
+
+  // for (const member of family_members) {
+  //   if (member.family_member_phone?.trim()) {
+  //     const existingFamilyMember = await CustomerModel.findOne({
+  //       phone: String(member.family_member_phone).trim(),
+  //       isDeleted: false,
+  //     });
+  //     if (existingFamilyMember &&
+  //       existingFamilyMember.full_name.trim().toLowerCase() !==
+  //       member.family_member_name.trim().toLowerCase()
+  //     ) {
+  //       res.status(400);
+  //       throw new Error(
+  //         "In Family Member already a customer with this phone number exists . So you can't add this family member."
+  //       );
+  //     }
+  //     let id = existingFamilyMember?._id;
+  //     const newExistingFamilyMember = await CustomerModel.findOne({
+  //       phone: String(member.family_member_phone).trim(),
+  //       isDeleted: false,
+  //       _id: { $ne: id },
+  //     });
+  //     if (newExistingFamilyMember) {
+  //       res.status(400);
+  //       throw new Error(
+  //         "In Family Member already a customer with this phone number exists . So you can't add this family member."
+  //       );
+  //     }
+  //   }
+  // }
 
   // ===== 2. Process and Consolidate Related Contacts =====
-  const existingCustomersByPhone = new Map();
-  const allRelatedPhones = new Set();
-  if (reference_phone) allRelatedPhones.add(String(reference_phone).trim());
-  if (interior_designer_phone)
-    allRelatedPhones.add(String(interior_designer_phone).trim());
+  // const existingCustomersByPhone = new Map();
+  // const allRelatedPhones = new Set();
+  // if (reference_phone) allRelatedPhones.add(String(reference_phone).trim());
+  // if (interior_designer_phone)
+  //   allRelatedPhones.add(String(interior_designer_phone).trim());
 
-  const validFamilyMembers = family_members.filter(
-    (member) =>
-      member.family_member_name?.trim() && member.family_member_phone?.trim()
-  );
-  validFamilyMembers.forEach((member) =>
-    allRelatedPhones.add(String(member.family_member_phone).trim())
-  );
+  // const validFamilyMembers = family_members.filter(
+  //   (member) =>
+  //     member.family_member_name?.trim() && member.family_member_phone?.trim()
+  // );
+  // validFamilyMembers.forEach((member) =>
+  //   allRelatedPhones.add(String(member.family_member_phone).trim())
+  // );
 
-  if (allRelatedPhones.size > 0) {
-    const foundCustomers = await CustomerModel.find({
-      phone: { $in: Array.from(allRelatedPhones) },
-      isDeleted: false,
-    });
-    foundCustomers.forEach((customer) =>
-      existingCustomersByPhone.set(customer.phone, customer)
-    );
-  }
+  // if (allRelatedPhones.size > 0) {
+  //   const foundCustomers = await CustomerModel.find({
+  //     phone: { $in: Array.from(allRelatedPhones) },
+  //     isDeleted: false,
+  //   });
+  //   foundCustomers.forEach((customer) =>
+  //     existingCustomersByPhone.set(customer.phone, customer)
+  //   );
+  // }
 
-  // ===== 3. LOGIC FOR REFERENCE =====
-  // This variable will hold the final ObjectId for the reference.
-  let referenceId = null;
-  if (reference_name && reference_phone) {
-    const phoneStr = String(reference_phone).trim();
-    // Step 3a: Check if a customer exists with this phone number.
-    let referenceCustomer = existingCustomersByPhone.get(phoneStr);
+  // // ===== 3. LOGIC FOR REFERENCE =====
+  // // This variable will hold the final ObjectId for the reference.
+  // let referenceId = null;
+  // if (reference_name && reference_phone) {
+  //   const phoneStr = String(reference_phone).trim();
+  //   // Step 3a: Check if a customer exists with this phone number.
+  //   let referenceCustomer = existingCustomersByPhone.get(phoneStr);
 
-    // Step 3b: If the customer does NOT exist, create one.
-    if (!referenceCustomer) {
-      referenceCustomer = await CustomerModel.create({
-        full_name: reference_name.trim(), // Use the string name from the request
-        phone: phoneStr,
-        type: ["Customer"],
-        created_by: created_by_id,
-      });
-    }
-    // Step 3c: Store the ObjectId (either from the existing or new customer).
-    referenceId = referenceCustomer._id;
-  }
+  //   // Step 3b: If the customer does NOT exist, create one.
+  //   if (!referenceCustomer) {
+  //     referenceCustomer = await CustomerModel.create({
+  //       full_name: reference_name.trim(), // Use the string name from the request
+  //       phone: phoneStr,
+  //       type: ["Customer"],
+  //       created_by: created_by_id,
+  //     });
+  //   }
+  //   // Step 3c: Store the ObjectId (either from the existing or new customer).
+  //   referenceId = referenceCustomer._id;
+  // }
 
-  // ===== 4. LOGIC FOR INTERIOR DESIGNER =====
-  // This variable will hold the final ObjectId for the designer.
-  let interiorDesignerId = null;
-  if (interior_designer_name && interior_designer_phone) {
-    const phoneStr = String(interior_designer_phone).trim();
-    // Step 4a: Check if a customer exists with this phone number.
-    let designerCustomer = existingCustomersByPhone.get(phoneStr);
+  // // ===== 4. LOGIC FOR INTERIOR DESIGNER =====
+  // // This variable will hold the final ObjectId for the designer.
+  // let interiorDesignerId = null;
+  // if (interior_designer_name && interior_designer_phone) {
+  //   const phoneStr = String(interior_designer_phone).trim();
+  //   // Step 4a: Check if a customer exists with this phone number.
+  //   let designerCustomer = existingCustomersByPhone.get(phoneStr);
 
-    if (designerCustomer) {
-      if (!designerCustomer.type.includes("Interior Designer")) {
-        designerCustomer.type.push("Interior Designer");
-        await designerCustomer.save();
-      }
-    } else {
-      // Step 4b: If the customer does NOT exist, create one.
-      designerCustomer = await CustomerModel.create({
-        full_name: interior_designer_name.trim(), // Use the string name from the request
-        phone: phoneStr,
-        type: ["Interior Designer"],
-        created_by: created_by_id,
-      });
-    }
-    // Step 4c: Store the ObjectId.
-    interiorDesignerId = designerCustomer._id;
-  }
+  //   if (designerCustomer) {
+  //     if (!designerCustomer.type.includes("Interior Designer")) {
+  //       designerCustomer.type.push("Interior Designer");
+  //       await designerCustomer.save();
+  //     }
+  //   } else {
+  //     // Step 4b: If the customer does NOT exist, create one.
+  //     designerCustomer = await CustomerModel.create({
+  //       full_name: interior_designer_name.trim(), // Use the string name from the request
+  //       phone: phoneStr,
+  //       type: ["Interior Designer"],
+  //       created_by: created_by_id,
+  //     });
+  //   }
+  //   // Step 4c: Store the ObjectId.
+  //   interiorDesignerId = designerCustomer._id;
+  // }
 
-  // ===== 5. LOGIC FOR FAMILY MEMBERS =====
-  const newFamilyMembersToCreate = validFamilyMembers
-    .filter(
-      (member) =>
-        !existingCustomersByPhone.has(String(member.family_member_phone).trim())
-    )
-    .map((member) => ({
-      full_name: member.family_member_name.trim(),
-      phone: String(member.family_member_phone).trim(),
-      type: ["Customer"],
-      created_by: created_by_id,
-    }));
+  // // ===== 5. LOGIC FOR FAMILY MEMBERS =====
+  // const newFamilyMembersToCreate = validFamilyMembers
+  //   .filter(
+  //     (member) =>
+  //       !existingCustomersByPhone.has(String(member.family_member_phone).trim())
+  //   )
+  //   .map((member) => ({
+  //     full_name: member.family_member_name.trim(),
+  //     phone: String(member.family_member_phone).trim(),
+  //     type: ["Customer"],
+  //     created_by: created_by_id,
+  //   }));
 
-  if (newFamilyMembersToCreate.length > 0) {
-    const createdMembers = await CustomerModel.insertMany(
-      newFamilyMembersToCreate
-    );
-    createdMembers.forEach((user) =>
-      existingCustomersByPhone.set(user.phone, user)
-    );
-  }
+  // if (newFamilyMembersToCreate.length > 0) {
+  //   const createdMembers = await CustomerModel.insertMany(
+  //     newFamilyMembersToCreate
+  //   );
+  //   createdMembers.forEach((user) =>
+  //     existingCustomersByPhone.set(user.phone, user)
+  //   );
+  // }
 
-  // Create the final array with ObjectIds to be stored in the database.
-  const familyMembersForDB = validFamilyMembers
-    .map((member) => {
-      const customerDoc = existingCustomersByPhone.get(
-        String(member.family_member_phone).trim()
+  // // Create the final array with ObjectIds to be stored in the database.
+  // const familyMembersForDB = validFamilyMembers
+  //   .map((member) => {
+  //     const customerDoc = existingCustomersByPhone.get(
+  //       String(member.family_member_phone).trim()
+  //     );
+  //     return {
+  //       family_member_name: customerDoc ? customerDoc._id : null, // Store the ObjectId
+  //       // family_member_phone: String(member.family_member_phone).trim(),
+  //     };
+  //   })
+  //   .filter((member) => member.family_member_name);
+
+  //   // ===== Filter family members with at least one field filled =====
+    if (family_members) {
+      family_members = family_members.filter(
+        (member) =>
+          member.family_member_name?.trim() && member.family_member_phone?.trim()
       );
-      return {
-        family_member_name: customerDoc ? customerDoc._id : null, // Store the ObjectId
-        // family_member_phone: String(member.family_member_phone).trim(),
-      };
-    })
-    .filter((member) => member.family_member_name);
+    }
 
   // ===== 6. Create the Main Customer Document =====
   const hashedPassword = await hashPassword(password || "123456");
@@ -589,11 +597,11 @@ export const addCustomer = asyncHandler(async (req, res) => {
     created_by: created_by_id,
 
     // ** Here we use the ObjectIds we prepared earlier **
-    reference_name: referenceId, // Storing the ID, not the string name
-    // reference_phone: reference_phone?String(reference_phone).trim() : null,
-    interior_designer_name: interiorDesignerId, // Storing the ID, not the string name
-    // interior_designer_phone: interior_designer_phone?String(interior_designer_phone).trim() : null,
-    family_members: familyMembersForDB, // Storing the array with IDs
+    reference_name: reference_name, // Storing the ID, not the string name
+    reference_phone: reference_phone,
+    interior_designer_name: interior_designer_name, // Storing the ID, not the string name
+    interior_designer_phone: interior_designer_phone,
+    family_members: family_members, // Storing the array with IDs
   });
 
   if (!newCustomer) {
@@ -615,13 +623,12 @@ export const addCustomer = asyncHandler(async (req, res) => {
   const formattedCustomer = {
     ...customerData,
     reference_name: customerData.reference_name?.full_name || null,
-    reference_phone: customerData.reference_name?.phone || null,
-    interior_designer_name:
-      customerData.interior_designer_name?.full_name || null,
-    interior_designer_phone: customerData.interior_designer_name?.phone || null,
-    family_members: (customerData.family_members || []).map((fm) => ({
-      family_member_name: fm.family_member_name?.full_name || null,
-      family_member_phone: fm.family_member_name?.phone || null,
+    reference_phone: customerData.reference_phone || null,
+    interior_designer_name: customerData.interior_designer_name || null,
+    interior_designer_phone: customerData.interior_designer_phone || null,
+    family_members: customerData.family_members.map((fm) => ({
+      family_member_name: fm?.family_member_name,
+      family_member_phone: fm?.family_member_phone,
     })),
   };
 
@@ -731,20 +738,20 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
   const customersPipeline = [
     ...commonStages,
 
-    {
-      $lookup: {
-        from: "customers",
-        localField: "reference_name", // field in customer
-        foreignField: "_id", // target in customers
-        as: "reference",
-      },
-    },
-    {
-      $unwind: {
-        path: "$reference",
-        preserveNullAndEmptyArrays: true, // keep even if no reference exists
-      },
-    },
+    // {
+    //   $lookup: {
+    //     from: "customers",
+    //     localField: "reference_name", // field in customer
+    //     foreignField: "_id", // target in customers
+    //     as: "reference",
+    //   },
+    // },
+    // {
+    //   $unwind: {
+    //     path: "$reference",
+    //     preserveNullAndEmptyArrays: true, // keep even if no reference exists
+    //   },
+    // },
     {
       $project: {
         _id: 1,
@@ -754,7 +761,8 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
         phone: 1,
         age: 1,
         alternate_phone: 1,
-        reference_name: "$reference.full_name",
+        reference_name: 1,
+        reference_phone: 1,
         createdAt: 1,
         openQuotation: 1,
         closedQuotation: 1,
@@ -870,110 +878,110 @@ export const getCustomerBySearch = asyncHandler(async (req, res) => {
     },
 
     // Lookup reference_name
-    {
-      $lookup: {
-        from: "customers", // assuming reference_name points to Customer
-        localField: "reference_name",
-        foreignField: "_id",
-        as: "reference",
-      },
-    },
-    {
-      $unwind: {
-        path: "$reference",
-        preserveNullAndEmptyArrays: true,
-      },
-    },
+    // {
+    //   $lookup: {
+    //     from: "customers", // assuming reference_name points to Customer
+    //     localField: "reference_name",
+    //     foreignField: "_id",
+    //     as: "reference",
+    //   },
+    // },
+    // {
+    //   $unwind: {
+    //     path: "$reference",
+    //     preserveNullAndEmptyArrays: true,
+    //   },
+    // },
 
     // Lookup interior_designer_name
-    {
-      $lookup: {
-        from: "customers", // assuming interior_designer_name also points to Customer
-        localField: "interior_designer_name",
-        foreignField: "_id",
-        as: "interior_designer",
-      },
-    },
-    {
-      $unwind: {
-        path: "$interior_designer",
-        preserveNullAndEmptyArrays: true,
-      },
-    },
+    // {
+    //   $lookup: {
+    //     from: "customers", // assuming interior_designer_name also points to Customer
+    //     localField: "interior_designer_name",
+    //     foreignField: "_id",
+    //     as: "interior_designer",
+    //   },
+    // },
+    // {
+    //   $unwind: {
+    //     path: "$interior_designer",
+    //     preserveNullAndEmptyArrays: true,
+    //   },
+    // },
 
     // Lookup family members (array of objects -> family_member_name is ObjectId)
-    {
-      $lookup: {
-        from: "customers",
-        localField: "family_members.family_member_name",
-        foreignField: "_id",
-        as: "family_members_details",
-      },
-    },
+    // {
+    //   $lookup: {
+    //     from: "customers",
+    //     localField: "family_members.family_member_name",
+    //     foreignField: "_id",
+    //     as: "family_members_details",
+    //   },
+    // },
     // Merge family_members with details
-    {
-      $addFields: {
-        family_members: {
-          $map: {
-            input: "$family_members",
-            as: "fm",
-            in: {
-              _id: "$$fm._id",
-              relation: "$$fm.relation",
-              family_member_name: {
-                $let: {
-                  vars: {
-                    match: {
-                      $arrayElemAt: [
-                        {
-                          $filter: {
-                            input: "$family_members_details",
-                            cond: {
-                              $eq: ["$$this._id", "$$fm.family_member_name"],
-                            },
-                          },
-                        },
-                        0,
-                      ],
-                    },
-                  },
-                  in: "$$match.full_name",
-                },
-              },
-              family_member_phone: {
-                $let: {
-                  vars: {
-                    match: {
-                      $arrayElemAt: [
-                        {
-                          $filter: {
-                            input: "$family_members_details",
-                            cond: {
-                              $eq: ["$$this._id", "$$fm.family_member_name"],
-                            },
-                          },
-                        },
-                        0,
-                      ],
-                    },
-                  },
-                  in: "$$match.phone",
-                },
-              },
-            },
-          },
-        },
-      },
-    },
+    // {
+    //   $addFields: {
+    //     family_members: {
+    //       $map: {
+    //         input: "$family_members",
+    //         as: "fm",
+    //         in: {
+    //           _id: "$$fm._id",
+    //           relation: "$$fm.relation",
+    //           family_member_name: {
+    //             $let: {
+    //               vars: {
+    //                 match: {
+    //                   $arrayElemAt: [
+    //                     {
+    //                       $filter: {
+    //                         input: "$family_members_details",
+    //                         cond: {
+    //                           $eq: ["$$this._id", "$$fm.family_member_name"],
+    //                         },
+    //                       },
+    //                     },
+    //                     0,
+    //                   ],
+    //                 },
+    //               },
+    //               in: "$$match.full_name",
+    //             },
+    //           },
+    //           family_member_phone: {
+    //             $let: {
+    //               vars: {
+    //                 match: {
+    //                   $arrayElemAt: [
+    //                     {
+    //                       $filter: {
+    //                         input: "$family_members_details",
+    //                         cond: {
+    //                           $eq: ["$$this._id", "$$fm.family_member_name"],
+    //                         },
+    //                       },
+    //                     },
+    //                     0,
+    //                   ],
+    //                 },
+    //               },
+    //               in: "$$match.phone",
+    //             },
+    //           },
+    //         },
+    //       },
+    //     },
+    //   },
+    // },
 
     // Add fields
     {
       $addFields: {
         openQuotation: { $size: "$quotation" },
-        reference_name: "$reference.full_name",
-        reference_phone: "$reference.phone",
-        interior_designer_name: "$interior_designer.full_name",
-        interior_designer_phone: "$interior_designer.phone",
+        // reference_name: "$reference.full_name",
+        // reference_phone: "$reference.phone",
+        // interior_designer_name: "$interior_designer.full_name",
+        // interior_designer_phone: "$interior_designer.phone",
       },
     },
 
@@ -1023,104 +1031,104 @@ export const getSingleCustomer = asyncHandler(async (req, res) => {
     {
       $match: { _id: new mongoose.Types.ObjectId(id), isDeleted: false },
     },
-    {
-      $lookup: {
-        from: "customers", // assuming reference_name points to Customer
-        localField: "reference_name",
-        foreignField: "_id",
-        as: "reference",
-      },
-    },
-    {
-      $unwind: {
-        path: "$reference",
-        preserveNullAndEmptyArrays: true,
-      },
-    },
-    {
-      $lookup: {
-        from: "customers", // assuming interior_designer_name also points to Customer
-        localField: "interior_designer_name",
-        foreignField: "_id",
-        as: "interior_designer",
-      },
-    },
-    {
-      $unwind: {
-        path: "$interior_designer",
-        preserveNullAndEmptyArrays: true,
-      },
-    },
-    {
-      $lookup: {
-        from: "customers",
-        localField: "family_members.family_member_name",
-        foreignField: "_id",
-        as: "family_members_details",
-      },
-    },
-    {
-      $addFields: {
-        family_members: {
-          $map: {
-            input: "$family_members",
-            as: "fm",
-            in: {
-              _id: "$$fm._id",
-              relation: "$$fm.relation",
-              family_member_name: {
-                $let: {
-                  vars: {
-                    match: {
-                      $arrayElemAt: [
-                        {
-                          $filter: {
-                            input: "$family_members_details",
-                            cond: {
-                              $eq: ["$$this._id", "$$fm.family_member_name"],
-                            },
-                          },
-                        },
-                        0,
-                      ],
-                    },
-                  },
-                  in: "$$match.full_name",
-                },
-              },
-              family_member_phone: {
-                $let: {
-                  vars: {
-                    match: {
-                      $arrayElemAt: [
-                        {
-                          $filter: {
-                            input: "$family_members_details",
-                            cond: {
-                              $eq: ["$$this._id", "$$fm.family_member_name"],
-                            },
-                          },
-                        },
-                        0,
-                      ],
-                    },
-                  },
-                  in: "$$match.phone",
-                },
-              },
-            },
-          },
-        },
-      },
-    },
-    {
-      $addFields: {
-        reference_name: "$reference.full_name",
-        reference_phone: "$reference.phone",
-        interior_designer_name: "$interior_designer.full_name",
-        interior_designer_phone: "$interior_designer.phone",
-      },
-    },
+    // {
+    //   $lookup: {
+    //     from: "customers", // assuming reference_name points to Customer
+    //     localField: "reference_name",
+    //     foreignField: "_id",
+    //     as: "reference",
+    //   },
+    // },
+    // {
+    //   $unwind: {
+    //     path: "$reference",
+    //     preserveNullAndEmptyArrays: true,
+    //   },
+    // },
+    // {
+    //   $lookup: {
+    //     from: "customers", // assuming interior_designer_name also points to Customer
+    //     localField: "interior_designer_name",
+    //     foreignField: "_id",
+    //     as: "interior_designer",
+    //   },
+    // },
+    // {
+    //   $unwind: {
+    //     path: "$interior_designer",
+    //     preserveNullAndEmptyArrays: true,
+    //   },
+    // },
+    // {
+    //   $lookup: {
+    //     from: "customers",
+    //     localField: "family_members.family_member_name",
+    //     foreignField: "_id",
+    //     as: "family_members_details",
+    //   },
+    // },
+    // {
+    //   $addFields: {
+    //     family_members: {
+    //       $map: {
+    //         input: "$family_members",
+    //         as: "fm",
+    //         in: {
+    //           _id: "$$fm._id",
+    //           relation: "$$fm.relation",
+    //           family_member_name: {
+    //             $let: {
+    //               vars: {
+    //                 match: {
+    //                   $arrayElemAt: [
+    //                     {
+    //                       $filter: {
+    //                         input: "$family_members_details",
+    //                         cond: {
+    //                           $eq: ["$$this._id", "$$fm.family_member_name"],
+    //                         },
+    //                       },
+    //                     },
+    //                     0,
+    //                   ],
+    //                 },
+    //               },
+    //               in: "$$match.full_name",
+    //             },
+    //           },
+    //           family_member_phone: {
+    //             $let: {
+    //               vars: {
+    //                 match: {
+    //                   $arrayElemAt: [
+    //                     {
+    //                       $filter: {
+    //                         input: "$family_members_details",
+    //                         cond: {
+    //                           $eq: ["$$this._id", "$$fm.family_member_name"],
+    //                         },
+    //                       },
+    //                     },
+    //                     0,
+    //                   ],
+    //                 },
+    //               },
+    //               in: "$$match.phone",
+    //             },
+    //           },
+    //         },
+    //       },
+    //     },
+    //   },
+    // },
+    // {
+    //   $addFields: {
+    //     reference_name: "$reference.full_name",
+    //     reference_phone: "$reference.phone",
+    //     interior_designer_name: "$interior_designer.full_name",
+    //     interior_designer_phone: "$interior_designer.phone",
+    //   },
+    // },
     {
       $project: {
         _id: 1,
@@ -1456,26 +1464,26 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     family_members,
   } = req.body;
 
-  // ===== 0. Check for duplicate phones inside the request itself =====
-  const requestPhones = [];
-  if (phone) requestPhones.push(phone.trim());
-  if (reference_phone) requestPhones.push(reference_phone.trim());
-  if (interior_designer_phone)
-    requestPhones.push(interior_designer_phone.trim());
-  if (Array.isArray(family_members)) {
-    family_members.forEach((m) => {
-      if (m.family_member_phone)
-        requestPhones.push(m.family_member_phone.trim());
-    });
-  }
+  // // ===== 0. Check for duplicate phones inside the request itself =====
+  // const requestPhones = [];
+  // if (phone) requestPhones.push(phone.trim());
+  // if (reference_phone) requestPhones.push(reference_phone.trim());
+  // if (interior_designer_phone)
+  //   requestPhones.push(interior_designer_phone.trim());
+  // if (Array.isArray(family_members)) {
+  //   family_members.forEach((m) => {
+  //     if (m.family_member_phone)
+  //       requestPhones.push(m.family_member_phone.trim());
+  //   });
+  // }
 
-  const uniquePhones = new Set(requestPhones);
-  if (uniquePhones.size !== requestPhones.length) {
-    res.status(400);
-    throw new Error(
-      "Duplicate phone numbers found in request (customer, reference, interior designer, or family members must all be unique)."
-    );
-  }
+  // const uniquePhones = new Set(requestPhones);
+  // if (uniquePhones.size !== requestPhones.length) {
+  //   res.status(400);
+  //   throw new Error(
+  //     "Duplicate phone numbers found in request (customer, reference, interior designer, or family members must all be unique)."
+  //   );
+  // }
 
   // ===== 1. Find the customer to update =====
   const customer = await CustomerModel.findOne({ _id: id, isDeleted: false });
@@ -1511,140 +1519,9 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     }
   }
 
-  // Check reference phone in db
-  if (reference_phone) {
-    const existingReference = await CustomerModel.findOne({
-      phone: reference_phone.trim(),
-      isDeleted: false,
-    });
-
-    if (
-      existingReference && existingReference.full_name.trim().toLowerCase() !==
-      String(reference_name).trim().toLowerCase()
-    ) {
-      res.status(400);
-      throw new Error(
-        "Reference name does not match the existing customer's name with this phone number."
-      );
-    }
-
-    let id = existingReference?._id;
-    if (id) {
-      const existingRef = await CustomerModel.findOne({
-        phone: reference_phone.trim(),
-        isDeleted: false,
-        _id: { $ne: id },
-      });
-      if (existingRef) {
-        res.status(400);
-        throw new Error(
-          "Another customer already exists with this reference phone number."
-        );
-      }
-    }
-  }
-
-  // Check interior designer phone in db
-  if (interior_designer_phone) {
-    const existingInteriorDesigner = await CustomerModel.findOne({
-      phone: interior_designer_phone.trim(),
-      isDeleted: false,
-    });
-
-    if (
-      existingInteriorDesigner && existingInteriorDesigner.full_name
-        .trim()
-        .toLowerCase() !== String(interior_designer_name).trim().toLowerCase()
-    ) {
-      res.status(400);
-      throw new Error(
-        "Interior designer name does not match the existing customer's name with this phone number."
-      );
-    }
-    let id = existingInteriorDesigner?._id;
-    if (id) {
-      const existingDesigner = await CustomerModel.findOne({
-        phone: interior_designer_phone.trim(),
-        isDeleted: false,
-        _id: { $ne: id },
-      });
-      if (existingDesigner) {
-        res.status(400);
-        throw new Error(
-          "Another customer already exists with this interior designer phone number."
-        );
-      }
-    }
-  }
-
-  // Check family member phones in db
-  if (Array.isArray(family_members)) {
-    for (const member of family_members) {
-      if (member.family_member_phone) {
-        const existingFamilyMember = await CustomerModel.findOne({
-          phone: member.family_member_phone.trim(),
-          isDeleted: false,
-        });
-        if (
-          existingFamilyMember && existingFamilyMember.full_name
-            .trim()
-            .toLowerCase() !==
-          String(member.family_member_name).trim().toLowerCase()
-        ) {
-          res.status(400);
-          throw new Error(
-            "Family member name does not match the existing customer's name with this phone number."
-          );
-        }
-        let id = existingFamilyMember?._id;
-        if (id) {
-          const existingMember = await CustomerModel.findOne({
-            phone: member.family_member_phone.trim(),
-            isDeleted: false,
-            _id: { $ne: id },
-          });
-          if (existingMember) {
-            res.status(400);
-            throw new Error(
-              "Another customer already exists with this family member phone number."
-            );
-          }
-        }
-      }
-    }
-  }
-
-  // ===== 3. Process All Related Contacts (Reference, Designer, Family) =====
-  const existingCustomersByPhone = new Map();
-  const allRelatedPhones = new Set();
-
-  if (reference_phone) allRelatedPhones.add(String(reference_phone).trim());
-  if (interior_designer_phone)
-    allRelatedPhones.add(String(interior_designer_phone).trim());
-
-  const validFamilyMembers = family_members
-    ? family_members.filter(
-        (member) =>
-          member.family_member_name?.trim() &&
-          member.family_member_phone?.trim()
-      )
-    : [];
-  validFamilyMembers.forEach((member) =>
-    allRelatedPhones.add(member.family_member_phone.trim())
-  );
-
-  if (allRelatedPhones.size > 0) {
-    const foundCustomers = await CustomerModel.find({
-      phone: { $in: Array.from(allRelatedPhones) },
-      isDeleted: false,
-    });
-    foundCustomers.forEach((c) => existingCustomersByPhone.set(c.phone, c));
-  }
-
-  // ===== 4. Build the Update Payload =====
+  // ===== 3. Build the Update Payload =====
   const updateData = {};
 
-  // Conditionally add fields to the payload if they exist in the request
   if (full_name !== undefined) updateData.full_name = full_name?.trim();
   if (email !== undefined)
     updateData.email = email?.trim().toLowerCase() || null;
@@ -1653,6 +1530,17 @@ export const updateCustomer = asyncHandler(async (req, res) => {
   if (alternate_phone !== undefined)
     updateData.alternate_phone = alternate_phone || null;
   if (isSameAddress !== undefined) updateData.isSameAddress = isSameAddress;
+
+  if (reference_name !== undefined)
+    updateData.reference_name = reference_name?.trim() || null;
+  if (reference_phone !== undefined)
+    updateData.reference_phone = reference_phone?.trim() || null;
+
+  if (interior_designer_name !== undefined)
+    updateData.interior_designer_name = interior_designer_name?.trim() || null;
+  if (interior_designer_phone !== undefined)
+    updateData.interior_designer_phone =
+      interior_designer_phone?.trim() || null;
 
   if (address !== undefined) {
     let validAddress = [];
@@ -1667,99 +1555,25 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     updateData.address = validAddress;
   }
 
-  // ===== 5. Find/Create Reference and prepare its ObjectId =====
-  if (reference_name !== undefined || reference_phone !== undefined) {
-    let referenceId = null;
-    if (reference_name && reference_phone) {
-      const phoneStr = String(reference_phone).trim();
-      let referenceCustomer = existingCustomersByPhone.get(phoneStr);
-      // console.log("first",referenceCustomer);
-      if (!referenceCustomer) {
-        referenceCustomer = await CustomerModel.create({
-          full_name: reference_name.trim(),
-          phone: phoneStr,
-          type: ["Customer"],
-          created_by: customer.created_by,
-        });
-        existingCustomersByPhone.set(phoneStr, referenceCustomer);
-        // console.log("second",referenceCustomer);
-      }
-      // console.log("third",referenceCustomer);
-      referenceId = referenceCustomer?._id;
-    }
-    // console.log("referenceId",referenceId);
-    updateData.reference_name = referenceId;
-    // updateData.reference_phone = reference_phone || null;
-  }
-
-  // ===== 6. Find/Create Designer and prepare its ObjectId =====
-  if (
-    interior_designer_name !== undefined ||
-    interior_designer_phone !== undefined
-  ) {
-    let interiorDesignerId = null;
-    if (interior_designer_name && interior_designer_phone) {
-      const phoneStr = String(interior_designer_phone).trim();
-      let designerCustomer = existingCustomersByPhone.get(phoneStr);
-      if (designerCustomer) {
-        if (!designerCustomer.type.includes("Interior Designer")) {
-          designerCustomer.type.push("Interior Designer");
-          await designerCustomer.save();
-        }
-      } else {
-        designerCustomer = await CustomerModel.create({
-          full_name: interior_designer_name.trim(),
-          phone: phoneStr,
-          type: ["Interior Designer"],
-          created_by: customer.created_by,
-        });
-        existingCustomersByPhone.set(phoneStr, designerCustomer);
-      }
-      interiorDesignerId = designerCustomer._id;
-    }
-    updateData.interior_designer_name = interiorDesignerId;
-    // updateData.interior_designer_phone = interior_designer_phone || null;
-  }
-
-  // ===== 7. Find/Create Family Members and prepare their ObjectIds =====
   if (family_members !== undefined) {
-    const newFamilyMembersToCreate = validFamilyMembers
-      .filter(
+    let validFamily = [];
+    if (Array.isArray(family_members)) {
+      validFamily = family_members.filter(
         (member) =>
-          !existingCustomersByPhone.has(member.family_member_phone.trim())
-      )
-      .map((member) => ({
-        full_name: member.family_member_name.trim(),
-        phone: member.family_member_phone.trim(),
-        type: ["Customer"],
-        created_by: customer.created_by,
+          member.family_member_name?.trim() ||
+          member.family_member_phone?.trim()
+      );
+      // trim values
+      validFamily = validFamily.map((m) => ({
+        family_member_name: m.family_member_name?.trim(),
+        family_member_phone: m.family_member_phone?.trim(),
+        relation: m.relation?.trim() || null,
       }));
-
-    if (newFamilyMembersToCreate.length > 0) {
-      const createdMembers = await CustomerModel.insertMany(
-        newFamilyMembersToCreate
-      );
-      createdMembers.forEach((user) =>
-        existingCustomersByPhone.set(user.phone, user)
-      );
     }
-
-    const familyMembersForDB = validFamilyMembers
-      .map((member) => {
-        const customerDoc = existingCustomersByPhone.get(
-          member.family_member_phone.trim()
-        );
-        return {
-          family_member_name: customerDoc ? customerDoc._id : null,
-          // family_member_phone: member.family_member_phone.trim(),
-        };
-      })
-      .filter((member) => member.family_member_name);
-
-    updateData.family_members = familyMembersForDB;
+    updateData.family_members = validFamily;
   }
 
-  // ===== 8. Execute the Update =====
+  // ===== 4. Execute the Update =====
   const updatedCustomer = await CustomerModel.findByIdAndUpdate(
     id,
     { $set: updateData },
@@ -1777,6 +1591,7 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     data: updatedCustomer,
   });
 });
+
 
 /**
  * @desc delete customer
@@ -1803,20 +1618,20 @@ export const deleteCustomer = asyncHandler(async (req, res) => {
     throw new Error("Cannot delete customer with existing linked quotations.");
   }
   //check if customer is referenced as reference_name or interior_designer_name or family member in other customers
-  const referencingCustomers = await CustomerModel.find({
-    isDeleted: false,
-    $or: [
-      { reference_name: id },
-      { interior_designer_name: id },
-      { "family_members.family_member_name": id },
-    ],
-  });
-  if (referencingCustomers.length > 0) {
-    res.status(400);
-    throw new Error(
-      "Cannot delete customer who is referenced in other customers (as reference, interior designer, or family member)."
-    );
-  }
+  // const referencingCustomers = await CustomerModel.find({
+  //   isDeleted: false,
+  //   $or: [
+  //     { reference_name: id },
+  //     { interior_designer_name: id },
+  //     { "family_members.family_member_name": id },
+  //   ],
+  // });
+  // if (referencingCustomers.length > 0) {
+  //   res.status(400);
+  //   throw new Error(
+  //     "Cannot delete customer who is referenced in other customers (as reference, interior designer, or family member)."
+  //   );
+  // }
 
   const updatedCustomer = await CustomerModel.findByIdAndUpdate(
     id,

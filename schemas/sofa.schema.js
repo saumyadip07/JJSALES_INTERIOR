@@ -25,7 +25,7 @@ export const sofaSchema = new mongoose.Schema(
     rate_per_seater: {
       type: Number,
     },
-    total_sofa_rate: {
+    total_rate: {
       type: Number,
     },
     notes: {

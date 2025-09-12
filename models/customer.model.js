@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import crypto from "crypto";
+import { type } from "os";
 
 const customerSchema = new mongoose.Schema(
   {
@@ -61,21 +62,19 @@ const customerSchema = new mongoose.Schema(
       default: null,
     },
     reference_name: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Customer",
+     type:String
     },
-    // reference_phone: {
-    //   type: String,
-    //   default: null,
-    // },
+    reference_phone: {
+      type: String,
+      default: null,
+    },
     interior_designer_name: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Customer",
+      type:String
     },
-    // interior_designer_phone: {
-    //   type: String,
-    //   default: null,
-    // },
+    interior_designer_phone: {
+      type: String,
+      default: null,
+    },
     alternate_phone: {
       type: String,
       default: null,
@@ -83,12 +82,11 @@ const customerSchema = new mongoose.Schema(
     family_members: [
       {
         family_member_name: {
-          type: mongoose.Schema.Types.ObjectId,
-          ref: "Customer",
+           type:String
         },
-        // family_member_phone: {
-        //   type: String,
-        // },
+        family_member_phone: {
+          type: String,
+        },
       },
     ],
     created_by: {
