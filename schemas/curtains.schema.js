@@ -101,6 +101,10 @@ export const curtainsSchema = new mongoose.Schema(
     delivery_charges: {
       type: Number,
     },
+    isOverallDiscount: {
+      type: Boolean,
+      default: false,
+    },
     labour_rate: {
       type: Number,
     },

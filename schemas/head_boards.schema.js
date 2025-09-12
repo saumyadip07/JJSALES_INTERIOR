@@ -96,6 +96,10 @@ export const headBoardSchema = new mongoose.Schema(
     delivery_charges: {
       type: Number,
     },
+    isOverallDiscount: {
+      type: Boolean,
+      default: false,
+    },
     other_charges: {
       type: Number,
     },

@@ -27,7 +27,6 @@ export const chairSchema = new mongoose.Schema(
       type: String,
     },
     pharma: {
-    
       photo: {
         type: String,
       },
@@ -82,6 +81,10 @@ export const chairSchema = new mongoose.Schema(
 
     delivery_charges: {
       type: Number,
+    },
+    isOverallDiscount: {
+      type: Boolean,
+      default: false,
     },
     other_charges: {
       type: Number,

@@ -103,6 +103,10 @@ export const panelsSchema = new mongoose.Schema(
     delivery_charges: {
       type: Number,
     },
+    isOverallDiscount: {
+      type: Boolean,
+      default: false,
+    },
     installation_charges: {
       type: Number,
     },

@@ -95,6 +95,10 @@ export const sofaSchema = new mongoose.Schema(
     delivery_charges: {
       type: Number,
     },
+    isOverallDiscount: {
+      type: Boolean,
+      default: false,
+    },
     labour_charges: {
       type: Number,
     },

@@ -1538,15 +1538,15 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     throw new Error("Quotation not found.");
   }
 
-  if (!quotation.isOpen) {
-    res.status(400);
-    throw new Error("Quotation is closed and cannot be modified.");
-  }
+  // if (!quotation.isOpen) {
+  //   res.status(400);
+  //   throw new Error("Quotation is closed and cannot be modified.");
+  // }
 
-  if (quotation.isInvoiced) {
-    res.status(400);
-    throw new Error("Quotation is already Invoiced and cannot be modified.");
-  }
+  // if (quotation.isInvoiced) {
+  //   res.status(400);
+  //   throw new Error("Quotation is already Invoiced and cannot be modified.");
+  // }
 
   if (!customer_id) {
     res.status(400);

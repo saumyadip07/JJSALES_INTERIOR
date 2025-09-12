@@ -76,6 +76,11 @@ export const wallpaperSchema = new mongoose.Schema(
       type: Number,
     },
 
+    isOverallDiscount: {
+      type: Boolean,
+      default: false,
+    },
+
     installation_rate_per_roll: {
       type: Number,
     },
