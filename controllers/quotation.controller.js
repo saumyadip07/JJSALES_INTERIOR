@@ -2271,7 +2271,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       });
 
       parsedCategoryData.installation_charges =
-        parseFloat(parsedCategoryData.installation_rate) * all_number_of_rolls;
+        parseFloat(parsedCategoryData.installation_rate_per_roll) * all_number_of_rolls;
       parsedCategoryData.total_amount =
         all_product_total_rate +
         parseFloat(parsedCategoryData.delivery_charges) +
