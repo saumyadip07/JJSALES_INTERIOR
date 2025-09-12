@@ -1787,13 +1787,12 @@ export const updateQuotation = asyncHandler(async (req, res) => {
             // name: fabric.name,
           });
 
-          //sending error for same code but different name
+          
           if (product) {
-            if (product && product.name !== fabric.name) {
-              res.status(400);
-              throw new Error(
-                `Fabric with code '${fabric.code}' already exists with a different name.`
-              );
+            if (product && product.name) {
+              product.name = fabric.name;
+              product.color = fabric.color;
+              await product.save();
             }
           } else {
             const newProduct = await ProductModel.create({
@@ -1848,11 +1847,9 @@ export const updateQuotation = asyncHandler(async (req, res) => {
 
           // sending error for same code but different name
           if (productData) {
-            if (productData && productData.name !== product.name) {
-              res.status(400);
-              throw new Error(
-                `Product with code '${product.code}' already exists with a different name.`
-              );
+            if (productData && productData.name) {
+              productData.name = product.name;
+              await productData.save();
             }
           }
           if (!productData) {
@@ -1883,11 +1880,9 @@ export const updateQuotation = asyncHandler(async (req, res) => {
 
           // sending error for same code but different name
           if (productData) {
-            if (productData && productData.name !== catalog.catalog) {
-              res.status(400);
-              throw new Error(
-                `Catalog with code '${catalog.code}' already exists with a different name.`
-              );
+            if (productData && productData.name ) {
+              productData.name = catalog.catalog;
+              await productData.save();
             }
           }
           if (!productData) {
@@ -2261,6 +2256,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       // upper round off all_number_of_rolls
       all_number_of_rolls = (Math.floor(all_number_of_rolls * 10) + 1) / 10;
 
+      //product calculation
       parsedCategoryData.products.forEach((product) => {
         product.total_rate = parseFloat(product.rate) * Number(product.roll);
       });
@@ -2272,6 +2268,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
 
       parsedCategoryData.installation_charges =
         parseFloat(parsedCategoryData.installation_rate_per_roll) * all_number_of_rolls;
+      
       parsedCategoryData.total_amount =
         all_product_total_rate +
         parseFloat(parsedCategoryData.delivery_charges) +
@@ -2307,6 +2304,8 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         }
       }
     }
+
+
     // calculation for curtains
 
     if (parsedCategoryData.category_type === "Curtains") {
