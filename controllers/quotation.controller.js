@@ -19,7 +19,6 @@ import filesModel from "../models/file.model.js";
 import { generateQuotationId } from "../helper/randomNumberGenerator.js";
 import ProductModel from "../models/product.model.js";
 
-
 /*
 @desc delete each object of category_data or delete the room
 @route delete /quotation/delete/:quotationid
@@ -530,7 +529,7 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
           quotationDocId: "$_id",
           quotationId: "$quotationId",
           customer_name: "$customer.full_name",
-          customer_phone:"$customer.phone",
+          customer_phone: "$customer.phone",
           createdAt: "$createdAt",
           delivery_date: "$delivery_date",
           category: { $ifNull: ["$rooms.category_data.category_type", null] },
@@ -567,7 +566,7 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
         _id: "$_id.quotationDocId", // expose MongoDB _id
         quotationId: "$_id.quotationId",
         full_name: "$_id.customer_name",
-        phone : "$_id.customer_phone",
+        phone: "$_id.customer_phone",
         date: "$_id.createdAt",
         createdAt: {
           $dateToString: { format: "%Y-%m-%d", date: "$_id.createdAt" },
@@ -769,10 +768,32 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
     // },
 
     {
+      $addFields: {
+        customer_details: {
+          _id: "$customer._id",
+          full_name: "$customer.full_name",
+          phone: "$customer.phone",
+          email: "$customer.email",
+          address: "$customer.address",
+          family_members: {
+            $map: {
+              input: "$customer.family_members",
+              as: "fm",
+              in: {
+                _id: "$$fm._id",
+                family_member_name: "$$fm.family_member_name",
+                family_member_phone: "$$fm.family_member_phone",
+              },
+            },
+          },
+        }
+      }
+    },
+
+
+    {
       $project: {
-        full_name: "$customer.full_name",
-        phone: "$customer.phone",
-        email: "$customer.email",
+        customer_details: 1,
         rooms: 1,
         reference_name: 1,
         reference_phone: 1,
@@ -1118,12 +1139,12 @@ export const createQuotation = asyncHandler(async (req, res) => {
     customer_id,
     full_name: customer?.full_name,
     reference_name: reference_name,
-    reference_phone: reference_phone,                            // store relation
+    reference_phone: reference_phone, // store relation
     delivery_address,
     delivery_address_option,
     delivery_date,
     contact_person_name: contact_person_name, // store relation
-    contact_phone: contact_phone, 
+    contact_phone: contact_phone,
     timeZone,
     quotationId,
   });
@@ -2556,30 +2577,38 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       }
     }
 
-    //calculations for chair
+    // //calculations for chair
     if (parsedCategoryData.category_type === "Chair") {
       parsedCategoryData.total_rate =
         parseFloat(parsedCategoryData.rate) *
         Number(parsedCategoryData.quantity);
-
       parsedCategoryData.fabrics.forEach((fabric) => {
-        fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
-
+        // Default to 0 if missing
+        fabric.total_rate =
+          parseFloat(fabric.rate) * Number(fabric.quantity);
         if (!fabric.isDiscount) {
-          fabric.total_amount = fabric.total_rate;
+          fabric.total_amount = fabric.total_rate || 0;
         } else {
           if (fabric.fabric_discount_type === "flat") {
+            console.log("flat")
             fabric.fabric_discount_amount = parseFloat(
-              fabric.fabric_discount_on_product
+              fabric.fabric_discount_on_product || 0
             );
             fabric.total_amount =
-              fabric.total_rate - fabric.fabric_discount_amount;
+              (fabric.total_rate || 0) - (fabric.fabric_discount_amount || 0);
           } else if (fabric.fabric_discount_type === "percentage") {
             fabric.fabric_discount_amount =
-              (fabric.total_rate * fabric.fabric_discount_on_product) / 100;
+              ((fabric.total_rate || 0) *
+                (fabric.fabric_discount_on_product || 0)) /
+              100;
             fabric.total_amount =
-              fabric.total_rate - fabric.fabric_discount_amount;
+              (fabric.total_rate || 0) - (fabric.fabric_discount_amount || 0);
           }
+        }
+
+        // Ensure no NaN sneaks in
+        if (isNaN(fabric.total_amount)) {
+          fabric.total_amount = 0;
         }
       });
 
@@ -2587,13 +2616,17 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       parsedCategoryData.fabrics.forEach((fabric) => {
         all_fabric_total_amount = all_fabric_total_amount + fabric.total_amount;
       });
-
+      console.log("parsedCategory.total_rate", parsedCategoryData.total_rate);
+      console.log("all_fabric_total_amount", all_fabric_total_amount);
+      console.log("parsedCategoryData.delivery_charges", parsedCategoryData.delivery_charges);
+      // console.log("parsedCategoryData.installation_charges", parsedCategoryData.installation_charges);
+      
       parsedCategoryData.total_amount =
         parsedCategoryData.total_rate +
         all_fabric_total_amount +
         parsedCategoryData.delivery_charges +
-        parsedCategoryData.installation_charges;
-
+        parsedCategoryData.other_charges;
+ 
       if (parsedCategoryData.include_gst) {
         parsedCategoryData.tax_amount =
           parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
@@ -2602,28 +2635,29 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       }
 
       parsedCategoryData.total_amount =
-        parseFloat(parsedCategoryData.total_amount) +
-        parseFloat(parsedCategoryData.tax_amount);
+        parseFloat(parsedCategoryData.total_amount || 0) +
+        parseFloat(parsedCategoryData.tax_amount || 0);
 
       if (parsedCategoryData.isOverallDiscount) {
         if (parsedCategoryData.discount_type === "flat") {
           parsedCategoryData.discount_amount = parseFloat(
-            parsedCategoryData.discount_on_product
+            parsedCategoryData.discount_on_product || 0
           );
           parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount) -
-            parseFloat(parsedCategoryData.discount_amount);
+            parseFloat(parsedCategoryData.total_amount || 0) -
+            parseFloat(parsedCategoryData.discount_amount || 0);
         } else if (parsedCategoryData.discount_type === "percentage") {
           parsedCategoryData.discount_amount =
-            (parseFloat(parsedCategoryData.total_amount) *
-              parseFloat(parsedCategoryData.discount_on_product)) /
+            (parseFloat(parsedCategoryData.total_amount || 0) *
+              parseFloat(parsedCategoryData.discount_on_product || 0)) /
             100;
           parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount) -
-            parseFloat(parsedCategoryData.discount_amount);
+            parseFloat(parsedCategoryData.total_amount || 0) -
+            parseFloat(parsedCategoryData.discount_amount || 0);
         }
       }
     }
+    // console.log("parsedCategoryData", parsedCategoryData);
 
     //calculation for panels
     if (parsedCategoryData.category_type === "Panels") {
@@ -2694,7 +2728,6 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       }
     }
 
-    console.log("parsedCategoryData", parsedCategoryData);
     // Determine the correct discriminator schema for the category type
     // This is crucial for Mongoose to understand the structure of the subdocument
     const categoryDataPath = QuotationModel.schema
@@ -3281,36 +3314,36 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
   });
 
   // Convert groupedData object → array
-const formattedData = Object.keys(groupedData).map((category) => {
-  const rooms = groupedData[category];
+  const formattedData = Object.keys(groupedData).map((category) => {
+    const rooms = groupedData[category];
 
-  // calculate category totals
-  const categoryTotals = rooms.reduce(
-    (acc, room) => {
-      acc.sub_total += room.sub_total;
-      acc.discount_amount += room.discount_amount;
-      acc.delivery_charges += room.delivery_charges;
-      acc.installation_charges += room.installation_charges;
-      acc.labour_cost += room.labour_cost;
-      acc.total_amount += room.total_amount;
-      return acc;
-    },
-    {
-      sub_total: 0,
-      discount_amount: 0,
-      delivery_charges: 0,
-      installation_charges: 0,
-      labour_cost: 0,
-      total_amount: 0,
-    }
-  );
+    // calculate category totals
+    const categoryTotals = rooms.reduce(
+      (acc, room) => {
+        acc.sub_total += room.sub_total;
+        acc.discount_amount += room.discount_amount;
+        acc.delivery_charges += room.delivery_charges;
+        acc.installation_charges += room.installation_charges;
+        acc.labour_cost += room.labour_cost;
+        acc.total_amount += room.total_amount;
+        return acc;
+      },
+      {
+        sub_total: 0,
+        discount_amount: 0,
+        delivery_charges: 0,
+        installation_charges: 0,
+        labour_cost: 0,
+        total_amount: 0,
+      }
+    );
 
-  return {
-    category,
-    ...categoryTotals,
-    rooms,
-  };
-});
+    return {
+      category,
+      ...categoryTotals,
+      rooms,
+    };
+  });
 
   const details = await QuotationModel.aggregate([
     {
