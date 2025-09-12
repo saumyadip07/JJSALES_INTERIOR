@@ -331,7 +331,7 @@ export const getAllInvoices = asyncHandler(async (req, res) => {
   }
 
   if (startDate && endDate) {
-    initialMatch.invoice_date = {
+    initialMatch.createdAt = {
       $gte: dayjs.tz(startDate, timeZone).startOf("day").toDate(),
       $lte: dayjs.tz(endDate, timeZone).endOf("day").toDate(),
     };
