@@ -1789,7 +1789,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
 
           
           if (product) {
-            if (product && product.name) {
+            if (product && product.name !== fabric.name) {
               product.name = fabric.name;
               product.color = fabric.color;
               await product.save();
@@ -1847,7 +1847,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
 
           // sending error for same code but different name
           if (productData) {
-            if (productData && productData.name) {
+            if (productData && productData.name !== product.name) {
               productData.name = product.name;
               await productData.save();
             }
@@ -1880,7 +1880,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
 
           // sending error for same code but different name
           if (productData) {
-            if (productData && productData.name ) {
+            if (productData && productData.name !== catalog.catalog) {
               productData.name = catalog.catalog;
               await productData.save();
             }
@@ -2791,6 +2791,12 @@ export const updateQuotation = asyncHandler(async (req, res) => {
   // 4. Save the quotation document (this will save all remaining changes)
   await quotation.save();
 
+  //if invoice created of the quotation then update the invoice
+  // if (quotation.isInvoiced) {
+    
+
+
+  // }
   const responseData = {
     success: true,
     message: "Quotation updated successfully.", // Default message
