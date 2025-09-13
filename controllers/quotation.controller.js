@@ -2811,6 +2811,11 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       isDeleted: false,
     });
     if (invoice) {
+      invoice.payment_history.push({
+        date: Date.now(),
+        subject: "Quotation Updated",
+        amount: total>invoice.total_amount ? total-invoice.total_amount : invoice.total_amount-total
+      })
       invoice.total_amount = total;
       await invoice.save();
     }
