@@ -786,10 +786,9 @@ export const getSingleQuotation = asyncHandler(async (req, res) => {
               },
             },
           },
-        }
-      }
+        },
+      },
     },
-
 
     {
       $project: {
@@ -1787,7 +1786,6 @@ export const updateQuotation = asyncHandler(async (req, res) => {
             // name: fabric.name,
           });
 
-          
           if (product) {
             if (product && product.name !== fabric.name) {
               product.name = fabric.name;
@@ -2267,8 +2265,9 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       });
 
       parsedCategoryData.installation_charges =
-        parseFloat(parsedCategoryData.installation_rate_per_roll) * all_number_of_rolls;
-      
+        parseFloat(parsedCategoryData.installation_rate_per_roll) *
+        all_number_of_rolls;
+
       parsedCategoryData.total_amount =
         all_product_total_rate +
         parseFloat(parsedCategoryData.delivery_charges) +
@@ -2304,7 +2303,6 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         }
       }
     }
-
 
     // calculation for curtains
 
@@ -2583,13 +2581,12 @@ export const updateQuotation = asyncHandler(async (req, res) => {
         Number(parsedCategoryData.quantity);
       parsedCategoryData.fabrics.forEach((fabric) => {
         // Default to 0 if missing
-        fabric.total_rate =
-          parseFloat(fabric.rate) * Number(fabric.quantity);
+        fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
         if (!fabric.isDiscount) {
           fabric.total_amount = fabric.total_rate || 0;
         } else {
           if (fabric.fabric_discount_type === "flat") {
-            console.log("flat")
+            console.log("flat");
             fabric.fabric_discount_amount = parseFloat(
               fabric.fabric_discount_on_product || 0
             );
@@ -2617,15 +2614,18 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       });
       console.log("parsedCategory.total_rate", parsedCategoryData.total_rate);
       console.log("all_fabric_total_amount", all_fabric_total_amount);
-      console.log("parsedCategoryData.delivery_charges", parsedCategoryData.delivery_charges);
+      console.log(
+        "parsedCategoryData.delivery_charges",
+        parsedCategoryData.delivery_charges
+      );
       // console.log("parsedCategoryData.installation_charges", parsedCategoryData.installation_charges);
-      
+
       parsedCategoryData.total_amount =
         parsedCategoryData.total_rate +
         all_fabric_total_amount +
         parsedCategoryData.delivery_charges +
         parsedCategoryData.other_charges;
- 
+
       if (parsedCategoryData.include_gst) {
         parsedCategoryData.tax_amount =
           parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
@@ -2792,11 +2792,29 @@ export const updateQuotation = asyncHandler(async (req, res) => {
   await quotation.save();
 
   //if invoice created of the quotation then update the invoice
-  // if (quotation.isInvoiced) {
-    
+  if (quotation.isInvoiced) {
+    let total = quotation.rooms.reduce((acc, room) => {
+      return (
+        acc +
+        room.category_data.reduce(
+          (catAcc, category) => catAcc + (category.total_amount || 0),
+          0
+        )
+      );
+    }, 0);
 
+    quotation.final_total_amount = total;
+    await quotation.save();
 
-  // }
+    const invoice = await InvoiceModel.findOne({
+      quotation_id: quotation._id,
+      isDeleted: false,
+    });
+    if (invoice) {
+      invoice.total_amount = total;
+      await invoice.save();
+    }
+  }
   const responseData = {
     success: true,
     message: "Quotation updated successfully.", // Default message
