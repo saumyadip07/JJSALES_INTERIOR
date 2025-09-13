@@ -3302,6 +3302,9 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
           installation_charges: 0,
           labour_cost: 0,
           total_amount: 0,
+          tax_amount: 0,
+         
+        
         };
         groupedData[category].push(roomGroup);
       }
@@ -3333,6 +3336,8 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
       roomGroup.installation_charges += restCat.installation_charges ?? 0;
       roomGroup.labour_cost += labour_cost;
       roomGroup.total_amount += restCat.total_amount ?? 0;
+      roomGroup.tax_amount += restCat.tax_amount ?? 0;
+  
     });
   });
 
@@ -3349,6 +3354,8 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
         acc.installation_charges += room.installation_charges;
         acc.labour_cost += room.labour_cost;
         acc.total_amount += room.total_amount;
+        acc.tax_amount += room.tax_amount;
+        acc.category_count += room.items.length;
         return acc;
       },
       {
@@ -3358,11 +3365,15 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
         installation_charges: 0,
         labour_cost: 0,
         total_amount: 0,
+        tax_amount: 0,
+        category_count: 0,
       }
     );
 
     return {
       category,
+      category_count: categoryTotals.category_count,
+      tax_amount: categoryTotals.tax_amount,
       ...categoryTotals,
       rooms,
     };
@@ -3406,7 +3417,7 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
         },
         contact_person: {
           name: "$contact_person_name",
-          phone: "$contact_person_phone",
+          phone: "$contact_phone",
         },
       },
     },
