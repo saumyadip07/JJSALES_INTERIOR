@@ -544,6 +544,7 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
             ],
           },
         },
+        categoryAmount: { $sum: "$rooms.category_data.total_amount" }, // 👈 add this
       },
     },
     {
@@ -559,9 +560,10 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
         categories: {
           $push: { k: { $ifNull: ["$_id.category", "Unknown"] }, v: "$count" },
         },
+        total_amount: { $sum: "$categoryAmount" }, // 👈 sum all category amounts
       },
     },
-    { $addFields: { total_amount: 0 } },
+ 
     {
       $project: {
         _id: "$_id.quotationDocId", // expose MongoDB _id
