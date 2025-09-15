@@ -962,6 +962,7 @@ export const getSidebarInvoice = asyncHandler(async (req, res) => {
           delivery_charge: 0,
           installation_charge: 0,
           labour_cost: 0,
+          tax_amount: 0,
           amount: 0,
         };
       }
@@ -974,6 +975,7 @@ export const getSidebarInvoice = asyncHandler(async (req, res) => {
       summary.delivery_charge += cat.delivery_charges || 0;
       summary.installation_charge += cat.installation_charges || 0;
       summary.labour_cost += cat.labour_cost || cat.labour_charges || 0;
+      summary.tax_amount += cat.tax_amount || 0;
       summary.amount += cat.total_amount || 0;
     });
   });
@@ -988,6 +990,7 @@ export const getSidebarInvoice = asyncHandler(async (req, res) => {
     delivery_charge: cat.delivery_charge,
     installation_charge: cat.installation_charge,
     labour_cost: cat.labour_cost,
+    tax_amount: cat.tax_amount,
     amount: cat.amount,
   }));
 
@@ -1001,6 +1004,7 @@ export const getSidebarInvoice = asyncHandler(async (req, res) => {
       acc.total_delivery_charge += cat.delivery_charge;
       acc.total_installation_charge += cat.installation_charge;
       acc.total_labour_cost += cat.labour_cost;
+      acc.total_tax_amount += cat.tax_amount;
       acc.total_amount += cat.amount;
       return acc;
     },
@@ -1012,6 +1016,7 @@ export const getSidebarInvoice = asyncHandler(async (req, res) => {
       total_delivery_charge: 0,
       total_installation_charge: 0,
       total_labour_cost: 0,
+      total_tax_amount: 0,
       total_amount: 0,
     }
   );
