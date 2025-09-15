@@ -18,6 +18,7 @@ dayjs.extend(timezone);
 import filesModel from "../models/file.model.js";
 import { generateQuotationId } from "../helper/randomNumberGenerator.js";
 import ProductModel from "../models/product.model.js";
+import InvoiceModel from "../models/invoice.model.js";
 
 /*
 @desc delete each object of category_data or delete the room
