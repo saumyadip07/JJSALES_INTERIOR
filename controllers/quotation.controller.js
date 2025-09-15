@@ -1900,832 +1900,832 @@ export const updateQuotation = asyncHandler(async (req, res) => {
 
     // ------------------------------calculations -------------------------------------------------------------------
     // if category is mattress , its calcutation is below
-    if (parsedCategoryData.category_type === "Mattress") {
-      parsedCategoryData.fabrics.forEach((fabric) => {
-        fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
+    // if (parsedCategoryData.category_type === "Mattress") {
+    //   parsedCategoryData.fabrics.forEach((fabric) => {
+    //     fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
 
-        if (!fabric.isDiscount) {
-          fabric.fabric_total_amount = fabric.total_rate;
-        } else {
-          if (fabric.fabric_discount_type === "flat") {
-            fabric.fabric_discount_amount = parseFloat(
-              fabric.fabric_discount_on_product
-            );
-            fabric.fabric_total_amount =
-              fabric.total_rate - fabric.fabric_discount_amount;
-          } else if (fabric.fabric_discount_type === "percentage") {
-            fabric.fabric_discount_amount =
-              (parseFloat(fabric.total_rate) *
-                parseFloat(fabric.fabric_discount_on_product)) /
-              100;
-            fabric.fabric_total_amount =
-              fabric.total_rate - fabric.fabric_discount_amount;
-          }
-        }
-      });
+    //     if (!fabric.isDiscount) {
+    //       fabric.fabric_total_amount = fabric.total_rate;
+    //     } else {
+    //       if (fabric.fabric_discount_type === "flat") {
+    //         fabric.fabric_discount_amount = parseFloat(
+    //           fabric.fabric_discount_on_product
+    //         );
+    //         fabric.fabric_total_amount =
+    //           fabric.total_rate - fabric.fabric_discount_amount;
+    //       } else if (fabric.fabric_discount_type === "percentage") {
+    //         fabric.fabric_discount_amount =
+    //           (parseFloat(fabric.total_rate) *
+    //             parseFloat(fabric.fabric_discount_on_product)) /
+    //           100;
+    //         fabric.fabric_total_amount =
+    //           fabric.total_rate - fabric.fabric_discount_amount;
+    //       }
+    //     }
+    //   });
 
-      let all_fabric_total_amount = 0;
+    //   let all_fabric_total_amount = 0;
 
-      parsedCategoryData.fabrics.forEach((fabric) => {
-        all_fabric_total_amount =
-          all_fabric_total_amount + fabric.fabric_total_amount;
-      });
+    //   parsedCategoryData.fabrics.forEach((fabric) => {
+    //     all_fabric_total_amount =
+    //       all_fabric_total_amount + fabric.fabric_total_amount;
+    //   });
 
-      parsedCategoryData.total_amount =
-        all_fabric_total_amount +
-        parseFloat(parsedCategoryData.delivery_charges);
+    //   parsedCategoryData.total_amount =
+    //     all_fabric_total_amount +
+    //     parseFloat(parsedCategoryData.delivery_charges);
 
-      if (parsedCategoryData.include_gst) {
-        parsedCategoryData.tax_amount =
-          parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
-      } else {
-        parsedCategoryData.tax_amount = 0;
-      }
+    //   if (parsedCategoryData.include_gst) {
+    //     parsedCategoryData.tax_amount =
+    //       parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
+    //   } else {
+    //     parsedCategoryData.tax_amount = 0;
+    //   }
 
-      parsedCategoryData.total_amount =
-        parseFloat(parsedCategoryData.total_amount) +
-        parseFloat(parsedCategoryData.tax_amount);
+    //   parsedCategoryData.total_amount =
+    //     parseFloat(parsedCategoryData.total_amount) +
+    //     parseFloat(parsedCategoryData.tax_amount);
 
-      if (parsedCategoryData.isOverallDiscount) {
-        if (parsedCategoryData.discount_type === "flat") {
-          parsedCategoryData.discount_amount = parseFloat(
-            parsedCategoryData.discount_on_product
-          );
-          parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount) -
-            parseFloat(parsedCategoryData.discount_amount);
-        } else if (parsedCategoryData.discount_type === "percentage") {
-          parsedCategoryData.discount_amount =
-            (parseFloat(parsedCategoryData.total_amount) *
-              parseFloat(parsedCategoryData.discount_on_product)) /
-            100;
-          parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount) -
-            parseFloat(parsedCategoryData.discount_amount);
-        }
-      }
-    }
+    //   if (parsedCategoryData.isOverallDiscount) {
+    //     if (parsedCategoryData.discount_type === "flat") {
+    //       parsedCategoryData.discount_amount = parseFloat(
+    //         parsedCategoryData.discount_on_product
+    //       );
+    //       parsedCategoryData.total_amount =
+    //         parseFloat(parsedCategoryData.total_amount) -
+    //         parseFloat(parsedCategoryData.discount_amount);
+    //     } else if (parsedCategoryData.discount_type === "percentage") {
+    //       parsedCategoryData.discount_amount =
+    //         (parseFloat(parsedCategoryData.total_amount) *
+    //           parseFloat(parsedCategoryData.discount_on_product)) /
+    //         100;
+    //       parsedCategoryData.total_amount =
+    //         parseFloat(parsedCategoryData.total_amount) -
+    //         parseFloat(parsedCategoryData.discount_amount);
+    //     }
+    //   }
+    // }
 
     // calculation for roman_blinds
 
-    if (parsedCategoryData.category_type === "Roman Blinds") {
-      //labour cost calculation
-      parsedCategoryData.sqft =
-        (parseFloat(parsedCategoryData.height) *
-          parseFloat(parsedCategoryData.width)) /
-        144;
-      parsedCategoryData.sqft =
-        parseFloat(parsedCategoryData.sqft) *
-        Number(parsedCategoryData.quantity);
-      parsedCategoryData.labour_cost =
-        parseFloat(parsedCategoryData.sqft) *
-        parseFloat(parsedCategoryData.labour_rate);
+    // if (parsedCategoryData.category_type === "Roman Blinds") {
+    //   //labour cost calculation
+    //   parsedCategoryData.sqft =
+    //     (parseFloat(parsedCategoryData.height) *
+    //       parseFloat(parsedCategoryData.width)) /
+    //     144;
+    //   parsedCategoryData.sqft =
+    //     parseFloat(parsedCategoryData.sqft) *
+    //     Number(parsedCategoryData.quantity);
+    //   parsedCategoryData.labour_cost =
+    //     parseFloat(parsedCategoryData.sqft) *
+    //     parseFloat(parsedCategoryData.labour_rate);
 
-      //channel calculation
-      parsedCategoryData.channel_len =
-        parseFloat(parsedCategoryData.width) / 12;
+    //   //channel calculation
+    //   parsedCategoryData.channel_len =
+    //     parseFloat(parsedCategoryData.width) / 12;
 
-      parsedCategoryData.channel_len =
-        (Math.floor(parsedCategoryData.channel_len * 10) + 1) / 10; //upper Round off
+    //   parsedCategoryData.channel_len =
+    //     (Math.floor(parsedCategoryData.channel_len * 10) + 1) / 10; //upper Round off
 
-      parsedCategoryData.total_channel_cost =
-        parseFloat(parsedCategoryData.channel_len) *
-        parseFloat(parsedCategoryData.channel_cost);
+    //   parsedCategoryData.total_channel_cost =
+    //     parseFloat(parsedCategoryData.channel_len) *
+    //     parseFloat(parsedCategoryData.channel_cost);
 
-      // fabric ,cloth,astor calculation
-      parsedCategoryData.fabrics.forEach((fabric) => {
-        //fabric calculation
-        fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
+    //   // fabric ,cloth,astor calculation
+    //   parsedCategoryData.fabrics.forEach((fabric) => {
+    //     //fabric calculation
+    //     fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
 
-        if (!fabric.isDiscount) {
-          fabric.fabric_total_amount = fabric.total_rate;
-        } else {
-          if (fabric.fabric_discount_type === "flat") {
-            fabric.fabric_discount_amount = parseFloat(
-              fabric.fabric_discount_on_product
-            );
-            fabric.fabric_total_amount =
-              fabric.total_rate - fabric.fabric_discount_amount;
-          } else if (fabric.fabric_discount_type === "percentage") {
-            fabric.fabric_discount_amount =
-              (parseFloat(fabric.total_rate) *
-                parseFloat(fabric.fabric_discount_on_product)) /
-              100;
-            fabric.fabric_total_amount =
-              fabric.total_rate - fabric.fabric_discount_amount;
-          }
-        }
+    //     if (!fabric.isDiscount) {
+    //       fabric.fabric_total_amount = fabric.total_rate;
+    //     } else {
+    //       if (fabric.fabric_discount_type === "flat") {
+    //         fabric.fabric_discount_amount = parseFloat(
+    //           fabric.fabric_discount_on_product
+    //         );
+    //         fabric.fabric_total_amount =
+    //           fabric.total_rate - fabric.fabric_discount_amount;
+    //       } else if (fabric.fabric_discount_type === "percentage") {
+    //         fabric.fabric_discount_amount =
+    //           (parseFloat(fabric.total_rate) *
+    //             parseFloat(fabric.fabric_discount_on_product)) /
+    //           100;
+    //         fabric.fabric_total_amount =
+    //           fabric.total_rate - fabric.fabric_discount_amount;
+    //       }
+    //     }
 
-        //cloth calculation
-        fabric.parts =
-          parseFloat(parsedCategoryData.width) / (parseFloat(fabric.width) - 6);
-        fabric.parts = (Math.floor(fabric.parts * 10) + 1) / 10;
+    //     //cloth calculation
+    //     fabric.parts =
+    //       parseFloat(parsedCategoryData.width) / (parseFloat(fabric.width) - 6);
+    //     fabric.parts = (Math.floor(fabric.parts * 10) + 1) / 10;
 
-        fabric.cloth = (parseFloat(parsedCategoryData.height) + 12) / 39.5;
-        fabric.cloth = (Math.floor(fabric.cloth * 10) + 1) / 10;
+    //     fabric.cloth = (parseFloat(parsedCategoryData.height) + 12) / 39.5;
+    //     fabric.cloth = (Math.floor(fabric.cloth * 10) + 1) / 10;
 
-        fabric.total_cloth = fabric.parts * fabric.cloth;
-        fabric.total_cloth_cost = fabric.total_cloth * fabric.cloth_cost;
+    //     fabric.total_cloth = fabric.parts * fabric.cloth;
+    //     fabric.total_cloth_cost = fabric.total_cloth * fabric.cloth_cost;
 
-        //astor calculation
-        fabric.astor = (parseFloat(parsedCategoryData.height) + 12) / 39.5;
-        fabric.astor = (Math.floor(fabric.astor * 10) + 1) / 10;
+    //     //astor calculation
+    //     fabric.astor = (parseFloat(parsedCategoryData.height) + 12) / 39.5;
+    //     fabric.astor = (Math.floor(fabric.astor * 10) + 1) / 10;
 
-        fabric.total_astor = fabric.parts * fabric.astor;
-        fabric.total_astor_cost = fabric.total_astor * fabric.astor_cost;
-      });
+    //     fabric.total_astor = fabric.parts * fabric.astor;
+    //     fabric.total_astor_cost = fabric.total_astor * fabric.astor_cost;
+    //   });
 
-      let all_fabric_total_amount = 0;
+    //   let all_fabric_total_amount = 0;
 
-      parsedCategoryData.fabrics.forEach((fabric) => {
-        all_fabric_total_amount =
-          all_fabric_total_amount +
-          fabric.fabric_total_amount +
-          fabric.total_cloth_cost +
-          fabric.total_astor_cost;
-      });
+    //   parsedCategoryData.fabrics.forEach((fabric) => {
+    //     all_fabric_total_amount =
+    //       all_fabric_total_amount +
+    //       fabric.fabric_total_amount +
+    //       fabric.total_cloth_cost +
+    //       fabric.total_astor_cost;
+    //   });
 
-      parsedCategoryData.total_amount =
-        all_fabric_total_amount +
-        parseFloat(parsedCategoryData.total_channel_cost) +
-        parseFloat(parsedCategoryData.labour_cost) +
-        parseFloat(parsedCategoryData.delivery_charges) +
-        parseFloat(parsedCategoryData.installation_charges);
+    //   parsedCategoryData.total_amount =
+    //     all_fabric_total_amount +
+    //     parseFloat(parsedCategoryData.total_channel_cost) +
+    //     parseFloat(parsedCategoryData.labour_cost) +
+    //     parseFloat(parsedCategoryData.delivery_charges) +
+    //     parseFloat(parsedCategoryData.installation_charges);
 
-      if (parsedCategoryData.include_gst) {
-        parsedCategoryData.tax_amount =
-          parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
-      } else {
-        parsedCategoryData.tax_amount = 0;
-      }
+    //   if (parsedCategoryData.include_gst) {
+    //     parsedCategoryData.tax_amount =
+    //       parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
+    //   } else {
+    //     parsedCategoryData.tax_amount = 0;
+    //   }
 
-      parsedCategoryData.total_amount =
-        parseFloat(parsedCategoryData.total_amount) +
-        parseFloat(parsedCategoryData.tax_amount);
+    //   parsedCategoryData.total_amount =
+    //     parseFloat(parsedCategoryData.total_amount) +
+    //     parseFloat(parsedCategoryData.tax_amount);
 
-      if (parsedCategoryData.isOverallDiscount) {
-        if (parsedCategoryData.discount_type === "flat") {
-          parsedCategoryData.discount_amount = parseFloat(
-            parsedCategoryData.discount_on_product
-          );
-          parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount) -
-            parseFloat(parsedCategoryData.discount_amount);
-        } else if (parsedCategoryData.discount_type === "percentage") {
-          parsedCategoryData.discount_amount =
-            (parseFloat(parsedCategoryData.total_amount) *
-              parseFloat(parsedCategoryData.discount_on_product)) /
-            100;
-          parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount) -
-            parseFloat(parsedCategoryData.discount_amount);
-        }
-      }
-    }
+    //   if (parsedCategoryData.isOverallDiscount) {
+    //     if (parsedCategoryData.discount_type === "flat") {
+    //       parsedCategoryData.discount_amount = parseFloat(
+    //         parsedCategoryData.discount_on_product
+    //       );
+    //       parsedCategoryData.total_amount =
+    //         parseFloat(parsedCategoryData.total_amount) -
+    //         parseFloat(parsedCategoryData.discount_amount);
+    //     } else if (parsedCategoryData.discount_type === "percentage") {
+    //       parsedCategoryData.discount_amount =
+    //         (parseFloat(parsedCategoryData.total_amount) *
+    //           parseFloat(parsedCategoryData.discount_on_product)) /
+    //         100;
+    //       parsedCategoryData.total_amount =
+    //         parseFloat(parsedCategoryData.total_amount) -
+    //         parseFloat(parsedCategoryData.discount_amount);
+    //     }
+    //   }
+    // }
 
     // calculation for other_blinds
-    if (parsedCategoryData.category_type === "Other Blinds") {
-      //labour cost calculation
-      parsedCategoryData.sqft =
-        (parseFloat(parsedCategoryData.height) *
-          parseFloat(parsedCategoryData.width)) /
-        144;
+    // if (parsedCategoryData.category_type === "Other Blinds") {
+    //   //labour cost calculation
+    //   parsedCategoryData.sqft =
+    //     (parseFloat(parsedCategoryData.height) *
+    //       parseFloat(parsedCategoryData.width)) /
+    //     144;
 
-      parsedCategoryData.sqft =
-        parseFloat(parsedCategoryData.sqft) *
-        Number(parsedCategoryData.quantity);
-      parsedCategoryData.labour_cost =
-        parseFloat(parsedCategoryData.sqft) *
-        parseFloat(parsedCategoryData.labour_rate);
+    //   parsedCategoryData.sqft =
+    //     parseFloat(parsedCategoryData.sqft) *
+    //     Number(parsedCategoryData.quantity);
+    //   parsedCategoryData.labour_cost =
+    //     parseFloat(parsedCategoryData.sqft) *
+    //     parseFloat(parsedCategoryData.labour_rate);
 
-      //fabric calculation
-      parsedCategoryData.fabrics.forEach((fabric) => {
-        fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
+    //   //fabric calculation
+    //   parsedCategoryData.fabrics.forEach((fabric) => {
+    //     fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
 
-        if (!fabric.isDiscount) {
-          fabric.fabric_total_amount = fabric.total_rate;
-        } else {
-          if (fabric.fabric_discount_type === "flat") {
-            fabric.fabric_discount_amount = parseFloat(
-              fabric.fabric_discount_on_product
-            );
-            fabric.fabric_total_amount =
-              fabric.total_rate - fabric.fabric_discount_amount;
-          } else if (fabric.fabric_discount_type === "percentage") {
-            fabric.fabric_discount_amount =
-              (parseFloat(fabric.total_rate) *
-                parseFloat(fabric.fabric_discount_on_product)) /
-              100;
-            fabric.fabric_total_amount =
-              fabric.total_rate - fabric.fabric_discount_amount;
-          }
-        }
-      });
+    //     if (!fabric.isDiscount) {
+    //       fabric.fabric_total_amount = fabric.total_rate;
+    //     } else {
+    //       if (fabric.fabric_discount_type === "flat") {
+    //         fabric.fabric_discount_amount = parseFloat(
+    //           fabric.fabric_discount_on_product
+    //         );
+    //         fabric.fabric_total_amount =
+    //           fabric.total_rate - fabric.fabric_discount_amount;
+    //       } else if (fabric.fabric_discount_type === "percentage") {
+    //         fabric.fabric_discount_amount =
+    //           (parseFloat(fabric.total_rate) *
+    //             parseFloat(fabric.fabric_discount_on_product)) /
+    //           100;
+    //         fabric.fabric_total_amount =
+    //           fabric.total_rate - fabric.fabric_discount_amount;
+    //       }
+    //     }
+    //   });
 
-      let all_fabric_total_amount = 0;
+    //   let all_fabric_total_amount = 0;
 
-      parsedCategoryData.fabrics.forEach((fabric) => {
-        all_fabric_total_amount =
-          all_fabric_total_amount + fabric.fabric_total_amount;
-      });
+    //   parsedCategoryData.fabrics.forEach((fabric) => {
+    //     all_fabric_total_amount =
+    //       all_fabric_total_amount + fabric.fabric_total_amount;
+    //   });
 
-      parsedCategoryData.total_amount =
-        all_fabric_total_amount +
-        parseFloat(parsedCategoryData.labour_cost) +
-        parseFloat(parsedCategoryData.delivery_charges) +
-        parseFloat(parsedCategoryData.installation_charges);
+    //   parsedCategoryData.total_amount =
+    //     all_fabric_total_amount +
+    //     parseFloat(parsedCategoryData.labour_cost) +
+    //     parseFloat(parsedCategoryData.delivery_charges) +
+    //     parseFloat(parsedCategoryData.installation_charges);
 
-      if (parsedCategoryData.include_gst) {
-        parsedCategoryData.tax_amount =
-          parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
-      } else {
-        parsedCategoryData.tax_amount = 0;
-      }
+    //   if (parsedCategoryData.include_gst) {
+    //     parsedCategoryData.tax_amount =
+    //       parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
+    //   } else {
+    //     parsedCategoryData.tax_amount = 0;
+    //   }
 
-      parsedCategoryData.total_amount =
-        parseFloat(parsedCategoryData.total_amount) +
-        parseFloat(parsedCategoryData.tax_amount);
+    //   parsedCategoryData.total_amount =
+    //     parseFloat(parsedCategoryData.total_amount) +
+    //     parseFloat(parsedCategoryData.tax_amount);
 
-      if (parsedCategoryData.isOverallDiscount) {
-        if (parsedCategoryData.discount_type === "flat") {
-          parsedCategoryData.discount_amount = parseFloat(
-            parsedCategoryData.discount_on_product
-          );
-          parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount) -
-            parseFloat(parsedCategoryData.discount_amount);
-        } else if (parsedCategoryData.discount_type === "percentage") {
-          parsedCategoryData.discount_amount =
-            (parseFloat(parsedCategoryData.total_amount) *
-              parseFloat(parsedCategoryData.discount_on_product)) /
-            100;
-          parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount) -
-            parseFloat(parsedCategoryData.discount_amount);
-        }
-      }
-    }
+    //   if (parsedCategoryData.isOverallDiscount) {
+    //     if (parsedCategoryData.discount_type === "flat") {
+    //       parsedCategoryData.discount_amount = parseFloat(
+    //         parsedCategoryData.discount_on_product
+    //       );
+    //       parsedCategoryData.total_amount =
+    //         parseFloat(parsedCategoryData.total_amount) -
+    //         parseFloat(parsedCategoryData.discount_amount);
+    //     } else if (parsedCategoryData.discount_type === "percentage") {
+    //       parsedCategoryData.discount_amount =
+    //         (parseFloat(parsedCategoryData.total_amount) *
+    //           parseFloat(parsedCategoryData.discount_on_product)) /
+    //         100;
+    //       parsedCategoryData.total_amount =
+    //         parseFloat(parsedCategoryData.total_amount) -
+    //         parseFloat(parsedCategoryData.discount_amount);
+    //     }
+    //   }
+    // }
 
     // calculation for flooring
-    if (parsedCategoryData.category_type === "Flooring") {
-      parsedCategoryData.sqft =
-        (parseFloat(parsedCategoryData.height) *
-          parseFloat(parsedCategoryData.width)) /
-        144;
+    // if (parsedCategoryData.category_type === "Flooring") {
+    //   parsedCategoryData.sqft =
+    //     (parseFloat(parsedCategoryData.height) *
+    //       parseFloat(parsedCategoryData.width)) /
+    //     144;
 
-      //catalog calculation
-      parsedCategoryData.catalogs.forEach((catalog) => {
-        catalog.rate =
-          parseFloat(catalog.price) * parseFloat(parsedCategoryData.sqft);
-      });
+    //   //catalog calculation
+    //   parsedCategoryData.catalogs.forEach((catalog) => {
+    //     catalog.rate =
+    //       parseFloat(catalog.price) * parseFloat(parsedCategoryData.sqft);
+    //   });
 
-      let all_catalog_total_amount = 0;
-      parsedCategoryData.catalogs.forEach((catalog) => {
-        all_catalog_total_amount = all_catalog_total_amount + catalog.rate;
-      });
+    //   let all_catalog_total_amount = 0;
+    //   parsedCategoryData.catalogs.forEach((catalog) => {
+    //     all_catalog_total_amount = all_catalog_total_amount + catalog.rate;
+    //   });
 
-      //misc calculation
-      parsedCategoryData.misc_items.forEach((misc_item) => {
-        misc_item.total_rate =
-          parseFloat(misc_item.rate) * Number(misc_item.quantity);
-      });
+    //   //misc calculation
+    //   parsedCategoryData.misc_items.forEach((misc_item) => {
+    //     misc_item.total_rate =
+    //       parseFloat(misc_item.rate) * Number(misc_item.quantity);
+    //   });
 
-      let all_misc_total_amount = 0;
-      parsedCategoryData.misc_items.forEach((misc_item) => {
-        all_misc_total_amount = all_misc_total_amount + misc_item.total_rate;
-      });
+    //   let all_misc_total_amount = 0;
+    //   parsedCategoryData.misc_items.forEach((misc_item) => {
+    //     all_misc_total_amount = all_misc_total_amount + misc_item.total_rate;
+    //   });
 
-      parsedCategoryData.installation_charges =
-        parseFloat(parsedCategoryData.installation_rate) *
-        parseFloat(parsedCategoryData.sqft);
+    //   parsedCategoryData.installation_charges =
+    //     parseFloat(parsedCategoryData.installation_rate) *
+    //     parseFloat(parsedCategoryData.sqft);
 
-      parsedCategoryData.total_amount =
-        all_catalog_total_amount +
-        all_misc_total_amount +
-        parseFloat(parsedCategoryData.installation_charges) +
-        parseFloat(parsedCategoryData.delivery_charges);
+    //   parsedCategoryData.total_amount =
+    //     all_catalog_total_amount +
+    //     all_misc_total_amount +
+    //     parseFloat(parsedCategoryData.installation_charges) +
+    //     parseFloat(parsedCategoryData.delivery_charges);
 
-      if (parsedCategoryData.include_gst) {
-        parsedCategoryData.tax_amount =
-          parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
-      } else {
-        parsedCategoryData.tax_amount = 0;
-      }
+    //   if (parsedCategoryData.include_gst) {
+    //     parsedCategoryData.tax_amount =
+    //       parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
+    //   } else {
+    //     parsedCategoryData.tax_amount = 0;
+    //   }
 
-      parsedCategoryData.total_amount =
-        parseFloat(parsedCategoryData.total_amount) +
-        parseFloat(parsedCategoryData.tax_amount);
+    //   parsedCategoryData.total_amount =
+    //     parseFloat(parsedCategoryData.total_amount) +
+    //     parseFloat(parsedCategoryData.tax_amount);
 
-      if (parsedCategoryData.isOverallDiscount) {
-        if (parsedCategoryData.discount_type === "flat") {
-          parsedCategoryData.discount_amount = parseFloat(
-            parsedCategoryData.discount_on_product
-          );
-          parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount) -
-            parseFloat(parsedCategoryData.discount_amount);
-        } else if (parsedCategoryData.discount_type === "percentage") {
-          parsedCategoryData.discount_amount =
-            (parseFloat(parsedCategoryData.total_amount) *
-              parseFloat(parsedCategoryData.discount_on_product)) /
-            100;
-          parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount) -
-            parseFloat(parsedCategoryData.discount_amount);
-        }
-      }
-    }
+    //   if (parsedCategoryData.isOverallDiscount) {
+    //     if (parsedCategoryData.discount_type === "flat") {
+    //       parsedCategoryData.discount_amount = parseFloat(
+    //         parsedCategoryData.discount_on_product
+    //       );
+    //       parsedCategoryData.total_amount =
+    //         parseFloat(parsedCategoryData.total_amount) -
+    //         parseFloat(parsedCategoryData.discount_amount);
+    //     } else if (parsedCategoryData.discount_type === "percentage") {
+    //       parsedCategoryData.discount_amount =
+    //         (parseFloat(parsedCategoryData.total_amount) *
+    //           parseFloat(parsedCategoryData.discount_on_product)) /
+    //         100;
+    //       parsedCategoryData.total_amount =
+    //         parseFloat(parsedCategoryData.total_amount) -
+    //         parseFloat(parsedCategoryData.discount_amount);
+    //     }
+    //   }
+    // }
 
     //calculation for wallpaper
-    if (parsedCategoryData.category_type === "Wallpaper") {
-      parsedCategoryData.description.forEach((description) => {
-        description.sqft =
-          (parseFloat(description.width) * parseFloat(description.height)) /
-          144;
+    // if (parsedCategoryData.category_type === "Wallpaper") {
+    //   parsedCategoryData.description.forEach((description) => {
+    //     description.sqft =
+    //       (parseFloat(description.width) * parseFloat(description.height)) /
+    //       144;
 
-        description.number_of_rolls = parseFloat(description.sqft) / 55;
-      });
+    //     description.number_of_rolls = parseFloat(description.sqft) / 55;
+    //   });
 
-      let all_number_of_rolls = 0;
-      parsedCategoryData.description.forEach((description) => {
-        all_number_of_rolls = all_number_of_rolls + description.number_of_rolls;
-      });
+    //   let all_number_of_rolls = 0;
+    //   parsedCategoryData.description.forEach((description) => {
+    //     all_number_of_rolls = all_number_of_rolls + description.number_of_rolls;
+    //   });
 
-      // upper round off all_number_of_rolls
-      all_number_of_rolls = (Math.floor(all_number_of_rolls * 10) + 1) / 10;
+    //   // upper round off all_number_of_rolls
+    //   all_number_of_rolls = (Math.floor(all_number_of_rolls * 10) + 1) / 10;
 
-      //product calculation
-      parsedCategoryData.products.forEach((product) => {
-        product.total_rate = parseFloat(product.rate) * Number(product.roll);
-      });
+    //   //product calculation
+    //   parsedCategoryData.products.forEach((product) => {
+    //     product.total_rate = parseFloat(product.rate) * Number(product.roll);
+    //   });
 
-      let all_product_total_rate = 0;
-      parsedCategoryData.products.forEach((product) => {
-        all_product_total_rate = all_product_total_rate + product.total_rate;
-      });
+    //   let all_product_total_rate = 0;
+    //   parsedCategoryData.products.forEach((product) => {
+    //     all_product_total_rate = all_product_total_rate + product.total_rate;
+    //   });
 
-      parsedCategoryData.installation_charges =
-        parseFloat(parsedCategoryData.installation_rate_per_roll) *
-        all_number_of_rolls;
+    //   parsedCategoryData.installation_charges =
+    //     parseFloat(parsedCategoryData.installation_rate_per_roll) *
+    //     all_number_of_rolls;
 
-      parsedCategoryData.total_amount =
-        all_product_total_rate +
-        parseFloat(parsedCategoryData.delivery_charges) +
-        parseFloat(parsedCategoryData.installation_charges);
+    //   parsedCategoryData.total_amount =
+    //     all_product_total_rate +
+    //     parseFloat(parsedCategoryData.delivery_charges) +
+    //     parseFloat(parsedCategoryData.installation_charges);
 
-      if (parsedCategoryData.include_gst) {
-        parsedCategoryData.tax_amount =
-          parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
-      } else {
-        parsedCategoryData.tax_amount = 0;
-      }
+    //   if (parsedCategoryData.include_gst) {
+    //     parsedCategoryData.tax_amount =
+    //       parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
+    //   } else {
+    //     parsedCategoryData.tax_amount = 0;
+    //   }
 
-      parsedCategoryData.total_amount =
-        parseFloat(parsedCategoryData.total_amount) +
-        parseFloat(parsedCategoryData.tax_amount);
+    //   parsedCategoryData.total_amount =
+    //     parseFloat(parsedCategoryData.total_amount) +
+    //     parseFloat(parsedCategoryData.tax_amount);
 
-      if (parsedCategoryData.isOverallDiscount) {
-        if (parsedCategoryData.discount_type === "flat") {
-          parsedCategoryData.discount_amount = parseFloat(
-            parsedCategoryData.discount_on_product
-          );
-          parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount) -
-            parseFloat(parsedCategoryData.discount_amount);
-        } else if (parsedCategoryData.discount_type === "percentage") {
-          parsedCategoryData.discount_amount =
-            (parseFloat(parsedCategoryData.total_amount) *
-              parseFloat(parsedCategoryData.discount_on_product)) /
-            100;
-          parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount) -
-            parseFloat(parsedCategoryData.discount_amount);
-        }
-      }
-    }
+    //   if (parsedCategoryData.isOverallDiscount) {
+    //     if (parsedCategoryData.discount_type === "flat") {
+    //       parsedCategoryData.discount_amount = parseFloat(
+    //         parsedCategoryData.discount_on_product
+    //       );
+    //       parsedCategoryData.total_amount =
+    //         parseFloat(parsedCategoryData.total_amount) -
+    //         parseFloat(parsedCategoryData.discount_amount);
+    //     } else if (parsedCategoryData.discount_type === "percentage") {
+    //       parsedCategoryData.discount_amount =
+    //         (parseFloat(parsedCategoryData.total_amount) *
+    //           parseFloat(parsedCategoryData.discount_on_product)) /
+    //         100;
+    //       parsedCategoryData.total_amount =
+    //         parseFloat(parsedCategoryData.total_amount) -
+    //         parseFloat(parsedCategoryData.discount_amount);
+    //     }
+    //   }
+    // }
 
     // calculation for curtains
 
-    if (parsedCategoryData.category_type === "Curtains") {
-      parsedCategoryData.total_parts =
-        parseFloat(parsedCategoryData.width) / 21;
+    // if (parsedCategoryData.category_type === "Curtains") {
+    //   parsedCategoryData.total_parts =
+    //     parseFloat(parsedCategoryData.width) / 21;
 
-      //channel
-      parsedCategoryData.channel_len =
-        parseFloat(parsedCategoryData.width) / 12;
-      parsedCategoryData.total_channel_cost =
-        parseFloat(parsedCategoryData.channel_len) *
-        parseFloat(parsedCategoryData.channel_cost);
+    //   //channel
+    //   parsedCategoryData.channel_len =
+    //     parseFloat(parsedCategoryData.width) / 12;
+    //   parsedCategoryData.total_channel_cost =
+    //     parseFloat(parsedCategoryData.channel_len) *
+    //     parseFloat(parsedCategoryData.channel_cost);
 
-      //labour
-      parsedCategoryData.labour_cost =
-        parseFloat(parsedCategoryData.labour_rate) *
-        parseFloat(parsedCategoryData.total_parts);
+    //   //labour
+    //   parsedCategoryData.labour_cost =
+    //     parseFloat(parsedCategoryData.labour_rate) *
+    //     parseFloat(parsedCategoryData.total_parts);
 
-      //fabric
-      parsedCategoryData.fabrics.forEach((fabric) => {
-        fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
+    //   //fabric
+    //   parsedCategoryData.fabrics.forEach((fabric) => {
+    //     fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
 
-        if (!fabric.isDiscount) {
-          fabric.total_amount = fabric.total_rate;
-        } else {
-          if (fabric.fabric_discount_type === "flat") {
-            fabric.fabric_discount_amount = parseFloat(
-              fabric.fabric_discount_on_product
-            );
-            fabric.total_amount =
-              fabric.total_rate - fabric.fabric_discount_amount;
-          } else if (fabric.fabric_discount_type === "percentage") {
-            fabric.fabric_discount_amount =
-              (fabric.total_rate * fabric.fabric_discount_on_product) / 100;
-            fabric.total_amount =
-              fabric.total_rate - fabric.fabric_discount_amount;
-          }
-        }
+    //     if (!fabric.isDiscount) {
+    //       fabric.total_amount = fabric.total_rate;
+    //     } else {
+    //       if (fabric.fabric_discount_type === "flat") {
+    //         fabric.fabric_discount_amount = parseFloat(
+    //           fabric.fabric_discount_on_product
+    //         );
+    //         fabric.total_amount =
+    //           fabric.total_rate - fabric.fabric_discount_amount;
+    //       } else if (fabric.fabric_discount_type === "percentage") {
+    //         fabric.fabric_discount_amount =
+    //           (fabric.total_rate * fabric.fabric_discount_on_product) / 100;
+    //         fabric.total_amount =
+    //           fabric.total_rate - fabric.fabric_discount_amount;
+    //       }
+    //     }
 
-        fabric.cloth = (parseFloat(parsedCategoryData.height) + 12) / 39.5;
-        fabric.cloth = (Math.floor(fabric.cloth * 10) + 1) / 10;
+    //     fabric.cloth = (parseFloat(parsedCategoryData.height) + 12) / 39.5;
+    //     fabric.cloth = (Math.floor(fabric.cloth * 10) + 1) / 10;
 
-        fabric.total_cloth =
-          parseFloat(parsedCategoryData.total_parts) * fabric.cloth;
-        fabric.total_cloth_cost = fabric.total_cloth * fabric.cloth_cost;
+    //     fabric.total_cloth =
+    //       parseFloat(parsedCategoryData.total_parts) * fabric.cloth;
+    //     fabric.total_cloth_cost = fabric.total_cloth * fabric.cloth_cost;
 
-        //astor calculation
-        fabric.astor = (parseFloat(parsedCategoryData.height) + 12) / 39.5;
-        fabric.astor = (Math.floor(fabric.astor * 10) + 1) / 10;
+    //     //astor calculation
+    //     fabric.astor = (parseFloat(parsedCategoryData.height) + 12) / 39.5;
+    //     fabric.astor = (Math.floor(fabric.astor * 10) + 1) / 10;
 
-        fabric.total_astor =
-          parseFloat(parsedCategoryData.total_parts) * fabric.astor;
-        fabric.total_astor_cost = fabric.total_astor * fabric.astor_cost;
-      });
+    //     fabric.total_astor =
+    //       parseFloat(parsedCategoryData.total_parts) * fabric.astor;
+    //     fabric.total_astor_cost = fabric.total_astor * fabric.astor_cost;
+    //   });
 
-      let all_fabric_total_amount = 0;
-      parsedCategoryData.fabrics.forEach((fabric) => {
-        all_fabric_total_amount =
-          all_fabric_total_amount +
-          fabric.total_amount +
-          fabric.total_cloth_cost +
-          fabric.total_astor_cost;
-      });
+    //   let all_fabric_total_amount = 0;
+    //   parsedCategoryData.fabrics.forEach((fabric) => {
+    //     all_fabric_total_amount =
+    //       all_fabric_total_amount +
+    //       fabric.total_amount +
+    //       fabric.total_cloth_cost +
+    //       fabric.total_astor_cost;
+    //   });
 
-      parsedCategoryData.total_amount =
-        all_fabric_total_amount +
-        parsedCategoryData.delivery_charges +
-        parsedCategoryData.total_channel_cost +
-        parsedCategoryData.labour_cost;
+    //   parsedCategoryData.total_amount =
+    //     all_fabric_total_amount +
+    //     parsedCategoryData.delivery_charges +
+    //     parsedCategoryData.total_channel_cost +
+    //     parsedCategoryData.labour_cost;
 
-      if (parsedCategoryData.include_gst) {
-        parsedCategoryData.tax_amount =
-          parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
-      } else {
-        parsedCategoryData.tax_amount = 0;
-      }
+    //   if (parsedCategoryData.include_gst) {
+    //     parsedCategoryData.tax_amount =
+    //       parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
+    //   } else {
+    //     parsedCategoryData.tax_amount = 0;
+    //   }
 
-      parsedCategoryData.total_amount =
-        parseFloat(parsedCategoryData.total_amount) +
-        parseFloat(parsedCategoryData.tax_amount);
+    //   parsedCategoryData.total_amount =
+    //     parseFloat(parsedCategoryData.total_amount) +
+    //     parseFloat(parsedCategoryData.tax_amount);
 
-      if (parsedCategoryData.isOverallDiscount) {
-        if (parsedCategoryData.discount_type === "flat") {
-          parsedCategoryData.discount_amount = parseFloat(
-            parsedCategoryData.discount_on_product
-          );
-          parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount) -
-            parseFloat(parsedCategoryData.discount_amount);
-        } else if (parsedCategoryData.discount_type === "percentage") {
-          parsedCategoryData.discount_amount =
-            (parseFloat(parsedCategoryData.total_amount) *
-              parseFloat(parsedCategoryData.discount_on_product)) /
-            100;
-          parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount) -
-            parseFloat(parsedCategoryData.discount_amount);
-        }
-      }
-    }
+    //   if (parsedCategoryData.isOverallDiscount) {
+    //     if (parsedCategoryData.discount_type === "flat") {
+    //       parsedCategoryData.discount_amount = parseFloat(
+    //         parsedCategoryData.discount_on_product
+    //       );
+    //       parsedCategoryData.total_amount =
+    //         parseFloat(parsedCategoryData.total_amount) -
+    //         parseFloat(parsedCategoryData.discount_amount);
+    //     } else if (parsedCategoryData.discount_type === "percentage") {
+    //       parsedCategoryData.discount_amount =
+    //         (parseFloat(parsedCategoryData.total_amount) *
+    //           parseFloat(parsedCategoryData.discount_on_product)) /
+    //         100;
+    //       parsedCategoryData.total_amount =
+    //         parseFloat(parsedCategoryData.total_amount) -
+    //         parseFloat(parsedCategoryData.discount_amount);
+    //     }
+    //   }
+    // }
 
     // calculations for sofa
-    if (parsedCategoryData.category_type === "Sofa") {
-      //sofa rate
-      parsedCategoryData.total_rate =
-        parseFloat(parsedCategoryData.rate_per_seater) *
-        parseFloat(parsedCategoryData.seater_count);
+    // if (parsedCategoryData.category_type === "Sofa") {
+    //   //sofa rate
+    //   parsedCategoryData.total_rate =
+    //     parseFloat(parsedCategoryData.rate_per_seater) *
+    //     parseFloat(parsedCategoryData.seater_count);
 
-      // fabric rate
-      parsedCategoryData.fabrics.forEach((fabric) => {
-        fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
+    //   // fabric rate
+    //   parsedCategoryData.fabrics.forEach((fabric) => {
+    //     fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
 
-        if (!fabric.isDiscount) {
-          fabric.total_amount = fabric.total_rate;
-        } else {
-          if (fabric.fabric_discount_type === "flat") {
-            fabric.fabric_discount_amount = parseFloat(
-              fabric.fabric_discount_on_product
-            );
-            fabric.total_amount =
-              fabric.total_rate - fabric.fabric_discount_amount;
-          } else if (fabric.fabric_discount_type === "percentage") {
-            fabric.fabric_discount_amount =
-              (fabric.total_rate * fabric.fabric_discount_on_product) / 100;
-            fabric.total_amount =
-              fabric.total_rate - fabric.fabric_discount_amount;
-          }
-        }
-      });
+    //     if (!fabric.isDiscount) {
+    //       fabric.total_amount = fabric.total_rate;
+    //     } else {
+    //       if (fabric.fabric_discount_type === "flat") {
+    //         fabric.fabric_discount_amount = parseFloat(
+    //           fabric.fabric_discount_on_product
+    //         );
+    //         fabric.total_amount =
+    //           fabric.total_rate - fabric.fabric_discount_amount;
+    //       } else if (fabric.fabric_discount_type === "percentage") {
+    //         fabric.fabric_discount_amount =
+    //           (fabric.total_rate * fabric.fabric_discount_on_product) / 100;
+    //         fabric.total_amount =
+    //           fabric.total_rate - fabric.fabric_discount_amount;
+    //       }
+    //     }
+    //   });
 
-      let all_fabric_total_amount = 0;
-      parsedCategoryData.fabrics.forEach((fabric) => {
-        all_fabric_total_amount = all_fabric_total_amount + fabric.total_amount;
-      });
+    //   let all_fabric_total_amount = 0;
+    //   parsedCategoryData.fabrics.forEach((fabric) => {
+    //     all_fabric_total_amount = all_fabric_total_amount + fabric.total_amount;
+    //   });
 
-      //misc_items calculation
+    //   //misc_items calculation
 
-      parsedCategoryData.misc_items.forEach((misc_item) => {
-        misc_item.total_rate =
-          parseFloat(misc_item.rate) * Number(misc_item.quantity);
-      });
+    //   parsedCategoryData.misc_items.forEach((misc_item) => {
+    //     misc_item.total_rate =
+    //       parseFloat(misc_item.rate) * Number(misc_item.quantity);
+    //   });
 
-      let all_misc_total_amount = 0;
-      parsedCategoryData.misc_items.forEach((misc_item) => {
-        all_misc_total_amount = all_misc_total_amount + misc_item.total_rate;
-      });
+    //   let all_misc_total_amount = 0;
+    //   parsedCategoryData.misc_items.forEach((misc_item) => {
+    //     all_misc_total_amount = all_misc_total_amount + misc_item.total_rate;
+    //   });
 
-      parsedCategoryData.total_amount =
-        parsedCategoryData.total_rate +
-        all_fabric_total_amount +
-        all_misc_total_amount +
-        parsedCategoryData.delivery_charges +
-        parsedCategoryData.labour_charges;
+    //   parsedCategoryData.total_amount =
+    //     parsedCategoryData.total_rate +
+    //     all_fabric_total_amount +
+    //     all_misc_total_amount +
+    //     parsedCategoryData.delivery_charges +
+    //     parsedCategoryData.labour_charges;
 
-      if (parsedCategoryData.include_gst) {
-        parsedCategoryData.tax_amount =
-          parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
-      } else {
-        parsedCategoryData.tax_amount = 0;
-      }
+    //   if (parsedCategoryData.include_gst) {
+    //     parsedCategoryData.tax_amount =
+    //       parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
+    //   } else {
+    //     parsedCategoryData.tax_amount = 0;
+    //   }
 
-      parsedCategoryData.total_amount =
-        parseFloat(parsedCategoryData.total_amount) +
-        parseFloat(parsedCategoryData.tax_amount);
+    //   parsedCategoryData.total_amount =
+    //     parseFloat(parsedCategoryData.total_amount) +
+    //     parseFloat(parsedCategoryData.tax_amount);
 
-      if (parsedCategoryData.isOverallDiscount) {
-        if (parsedCategoryData.discount_type === "flat") {
-          parsedCategoryData.discount_amount = parseFloat(
-            parsedCategoryData.discount_on_product
-          );
-          parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount) -
-            parseFloat(parsedCategoryData.discount_amount);
-        } else if (parsedCategoryData.discount_type === "percentage") {
-          parsedCategoryData.discount_amount =
-            (parseFloat(parsedCategoryData.total_amount) *
-              parseFloat(parsedCategoryData.discount_on_product)) /
-            100;
-          parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount) -
-            parseFloat(parsedCategoryData.discount_amount);
-        }
-      }
-    }
+    //   if (parsedCategoryData.isOverallDiscount) {
+    //     if (parsedCategoryData.discount_type === "flat") {
+    //       parsedCategoryData.discount_amount = parseFloat(
+    //         parsedCategoryData.discount_on_product
+    //       );
+    //       parsedCategoryData.total_amount =
+    //         parseFloat(parsedCategoryData.total_amount) -
+    //         parseFloat(parsedCategoryData.discount_amount);
+    //     } else if (parsedCategoryData.discount_type === "percentage") {
+    //       parsedCategoryData.discount_amount =
+    //         (parseFloat(parsedCategoryData.total_amount) *
+    //           parseFloat(parsedCategoryData.discount_on_product)) /
+    //         100;
+    //       parsedCategoryData.total_amount =
+    //         parseFloat(parsedCategoryData.total_amount) -
+    //         parseFloat(parsedCategoryData.discount_amount);
+    //     }
+    //   }
+    // }
 
     // calculations for Head Boards
-    if (parsedCategoryData.category_type === "Head Boards") {
-      parsedCategoryData.sqft =
-        (parseFloat(parsedCategoryData.width) *
-          parseFloat(parsedCategoryData.height)) /
-        144;
+    // if (parsedCategoryData.category_type === "Head Boards") {
+    //   parsedCategoryData.sqft =
+    //     (parseFloat(parsedCategoryData.width) *
+    //       parseFloat(parsedCategoryData.height)) /
+    //     144;
 
-      parsedCategoryData.total_rate =
-        parseFloat(parsedCategoryData.rate_per_sqft) * parsedCategoryData.sqft;
+    //   parsedCategoryData.total_rate =
+    //     parseFloat(parsedCategoryData.rate_per_sqft) * parsedCategoryData.sqft;
 
-      parsedCategoryData.fabrics.forEach((fabric) => {
-        fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
+    //   parsedCategoryData.fabrics.forEach((fabric) => {
+    //     fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
 
-        if (!fabric.isDiscount) {
-          fabric.total_amount = fabric.total_rate;
-        } else {
-          if (fabric.fabric_discount_type === "flat") {
-            fabric.fabric_discount_amount = parseFloat(
-              fabric.fabric_discount_on_product
-            );
-            fabric.total_amount =
-              fabric.total_rate - fabric.fabric_discount_amount;
-          } else if (fabric.fabric_discount_type === "percentage") {
-            fabric.fabric_discount_amount =
-              (fabric.total_rate * fabric.fabric_discount_on_product) / 100;
-            fabric.total_amount =
-              fabric.total_rate - fabric.fabric_discount_amount;
-          }
-        }
-      });
+    //     if (!fabric.isDiscount) {
+    //       fabric.total_amount = fabric.total_rate;
+    //     } else {
+    //       if (fabric.fabric_discount_type === "flat") {
+    //         fabric.fabric_discount_amount = parseFloat(
+    //           fabric.fabric_discount_on_product
+    //         );
+    //         fabric.total_amount =
+    //           fabric.total_rate - fabric.fabric_discount_amount;
+    //       } else if (fabric.fabric_discount_type === "percentage") {
+    //         fabric.fabric_discount_amount =
+    //           (fabric.total_rate * fabric.fabric_discount_on_product) / 100;
+    //         fabric.total_amount =
+    //           fabric.total_rate - fabric.fabric_discount_amount;
+    //       }
+    //     }
+    //   });
 
-      let all_fabric_total_amount = 0;
-      parsedCategoryData.fabrics.forEach((fabric) => {
-        all_fabric_total_amount = all_fabric_total_amount + fabric.total_amount;
-      });
+    //   let all_fabric_total_amount = 0;
+    //   parsedCategoryData.fabrics.forEach((fabric) => {
+    //     all_fabric_total_amount = all_fabric_total_amount + fabric.total_amount;
+    //   });
 
-      parsedCategoryData.misc_items.forEach((misc_item) => {
-        misc_item.total_rate =
-          parseFloat(misc_item.rate) * Number(misc_item.quantity);
-      });
+    //   parsedCategoryData.misc_items.forEach((misc_item) => {
+    //     misc_item.total_rate =
+    //       parseFloat(misc_item.rate) * Number(misc_item.quantity);
+    //   });
 
-      let all_misc_total_amount = 0;
+    //   let all_misc_total_amount = 0;
 
-      parsedCategoryData.misc_items.forEach((misc_item) => {
-        all_misc_total_amount = all_misc_total_amount + misc_item.total_rate;
-      });
+    //   parsedCategoryData.misc_items.forEach((misc_item) => {
+    //     all_misc_total_amount = all_misc_total_amount + misc_item.total_rate;
+    //   });
 
-      parsedCategoryData.total_amount =
-        parsedCategoryData.total_rate +
-        all_fabric_total_amount +
-        all_misc_total_amount +
-        parsedCategoryData.delivery_charges +
-        parsedCategoryData.other_charges;
+    //   parsedCategoryData.total_amount =
+    //     parsedCategoryData.total_rate +
+    //     all_fabric_total_amount +
+    //     all_misc_total_amount +
+    //     parsedCategoryData.delivery_charges +
+    //     parsedCategoryData.other_charges;
 
-      if (parsedCategoryData.include_gst) {
-        parsedCategoryData.tax_amount =
-          parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
-      } else {
-        parsedCategoryData.tax_amount = 0;
-      }
+    //   if (parsedCategoryData.include_gst) {
+    //     parsedCategoryData.tax_amount =
+    //       parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
+    //   } else {
+    //     parsedCategoryData.tax_amount = 0;
+    //   }
 
-      parsedCategoryData.total_amount =
-        parseFloat(parsedCategoryData.total_amount) +
-        parseFloat(parsedCategoryData.tax_amount);
+    //   parsedCategoryData.total_amount =
+    //     parseFloat(parsedCategoryData.total_amount) +
+    //     parseFloat(parsedCategoryData.tax_amount);
 
-      if (parsedCategoryData.isOverallDiscount) {
-        if (parsedCategoryData.discount_type === "flat") {
-          parsedCategoryData.discount_amount = parseFloat(
-            parsedCategoryData.discount_on_product
-          );
-          parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount) -
-            parseFloat(parsedCategoryData.discount_amount);
-        } else if (parsedCategoryData.discount_type === "percentage") {
-          parsedCategoryData.discount_amount =
-            (parseFloat(parsedCategoryData.total_amount) *
-              parseFloat(parsedCategoryData.discount_on_product)) /
-            100;
-          parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount) -
-            parseFloat(parsedCategoryData.discount_amount);
-        }
-      }
-    }
+    //   if (parsedCategoryData.isOverallDiscount) {
+    //     if (parsedCategoryData.discount_type === "flat") {
+    //       parsedCategoryData.discount_amount = parseFloat(
+    //         parsedCategoryData.discount_on_product
+    //       );
+    //       parsedCategoryData.total_amount =
+    //         parseFloat(parsedCategoryData.total_amount) -
+    //         parseFloat(parsedCategoryData.discount_amount);
+    //     } else if (parsedCategoryData.discount_type === "percentage") {
+    //       parsedCategoryData.discount_amount =
+    //         (parseFloat(parsedCategoryData.total_amount) *
+    //           parseFloat(parsedCategoryData.discount_on_product)) /
+    //         100;
+    //       parsedCategoryData.total_amount =
+    //         parseFloat(parsedCategoryData.total_amount) -
+    //         parseFloat(parsedCategoryData.discount_amount);
+    //     }
+    //   }
+    // }
 
     // //calculations for chair
-    if (parsedCategoryData.category_type === "Chair") {
-      parsedCategoryData.total_rate =
-        parseFloat(parsedCategoryData.rate) *
-        Number(parsedCategoryData.quantity);
-      parsedCategoryData.fabrics.forEach((fabric) => {
-        // Default to 0 if missing
-        fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
-        if (!fabric.isDiscount) {
-          fabric.total_amount = fabric.total_rate || 0;
-        } else {
-          if (fabric.fabric_discount_type === "flat") {
-            console.log("flat");
-            fabric.fabric_discount_amount = parseFloat(
-              fabric.fabric_discount_on_product || 0
-            );
-            fabric.total_amount =
-              (fabric.total_rate || 0) - (fabric.fabric_discount_amount || 0);
-          } else if (fabric.fabric_discount_type === "percentage") {
-            fabric.fabric_discount_amount =
-              ((fabric.total_rate || 0) *
-                (fabric.fabric_discount_on_product || 0)) /
-              100;
-            fabric.total_amount =
-              (fabric.total_rate || 0) - (fabric.fabric_discount_amount || 0);
-          }
-        }
+    // if (parsedCategoryData.category_type === "Chair") {
+    //   parsedCategoryData.total_rate =
+    //     parseFloat(parsedCategoryData.rate) *
+    //     Number(parsedCategoryData.quantity);
+    //   parsedCategoryData.fabrics.forEach((fabric) => {
+    //     // Default to 0 if missing
+    //     fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
+    //     if (!fabric.isDiscount) {
+    //       fabric.total_amount = fabric.total_rate || 0;
+    //     } else {
+    //       if (fabric.fabric_discount_type === "flat") {
+    //         console.log("flat");
+    //         fabric.fabric_discount_amount = parseFloat(
+    //           fabric.fabric_discount_on_product || 0
+    //         );
+    //         fabric.total_amount =
+    //           (fabric.total_rate || 0) - (fabric.fabric_discount_amount || 0);
+    //       } else if (fabric.fabric_discount_type === "percentage") {
+    //         fabric.fabric_discount_amount =
+    //           ((fabric.total_rate || 0) *
+    //             (fabric.fabric_discount_on_product || 0)) /
+    //           100;
+    //         fabric.total_amount =
+    //           (fabric.total_rate || 0) - (fabric.fabric_discount_amount || 0);
+    //       }
+    //     }
 
-        // Ensure no NaN sneaks in
-        if (isNaN(fabric.total_amount)) {
-          fabric.total_amount = 0;
-        }
-      });
+    //     // Ensure no NaN sneaks in
+    //     if (isNaN(fabric.total_amount)) {
+    //       fabric.total_amount = 0;
+    //     }
+    //   });
 
-      let all_fabric_total_amount = 0;
-      parsedCategoryData.fabrics.forEach((fabric) => {
-        all_fabric_total_amount = all_fabric_total_amount + fabric.total_amount;
-      });
-      console.log("parsedCategory.total_rate", parsedCategoryData.total_rate);
-      console.log("all_fabric_total_amount", all_fabric_total_amount);
-      console.log(
-        "parsedCategoryData.delivery_charges",
-        parsedCategoryData.delivery_charges
-      );
-      // console.log("parsedCategoryData.installation_charges", parsedCategoryData.installation_charges);
+    //   let all_fabric_total_amount = 0;
+    //   parsedCategoryData.fabrics.forEach((fabric) => {
+    //     all_fabric_total_amount = all_fabric_total_amount + fabric.total_amount;
+    //   });
+    //   console.log("parsedCategory.total_rate", parsedCategoryData.total_rate);
+    //   console.log("all_fabric_total_amount", all_fabric_total_amount);
+    //   console.log(
+    //     "parsedCategoryData.delivery_charges",
+    //     parsedCategoryData.delivery_charges
+    //   );
+    //   // console.log("parsedCategoryData.installation_charges", parsedCategoryData.installation_charges);
 
-      parsedCategoryData.total_amount =
-        parsedCategoryData.total_rate +
-        all_fabric_total_amount +
-        parsedCategoryData.delivery_charges +
-        parsedCategoryData.other_charges;
+    //   parsedCategoryData.total_amount =
+    //     parsedCategoryData.total_rate +
+    //     all_fabric_total_amount +
+    //     parsedCategoryData.delivery_charges +
+    //     parsedCategoryData.other_charges;
 
-      if (parsedCategoryData.include_gst) {
-        parsedCategoryData.tax_amount =
-          parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
-      } else {
-        parsedCategoryData.tax_amount = 0;
-      }
+    //   if (parsedCategoryData.include_gst) {
+    //     parsedCategoryData.tax_amount =
+    //       parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
+    //   } else {
+    //     parsedCategoryData.tax_amount = 0;
+    //   }
 
-      parsedCategoryData.total_amount =
-        parseFloat(parsedCategoryData.total_amount || 0) +
-        parseFloat(parsedCategoryData.tax_amount || 0);
+    //   parsedCategoryData.total_amount =
+    //     parseFloat(parsedCategoryData.total_amount || 0) +
+    //     parseFloat(parsedCategoryData.tax_amount || 0);
 
-      if (parsedCategoryData.isOverallDiscount) {
-        if (parsedCategoryData.discount_type === "flat") {
-          parsedCategoryData.discount_amount = parseFloat(
-            parsedCategoryData.discount_on_product || 0
-          );
-          parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount || 0) -
-            parseFloat(parsedCategoryData.discount_amount || 0);
-        } else if (parsedCategoryData.discount_type === "percentage") {
-          parsedCategoryData.discount_amount =
-            (parseFloat(parsedCategoryData.total_amount || 0) *
-              parseFloat(parsedCategoryData.discount_on_product || 0)) /
-            100;
-          parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount || 0) -
-            parseFloat(parsedCategoryData.discount_amount || 0);
-        }
-      }
-    }
+    //   if (parsedCategoryData.isOverallDiscount) {
+    //     if (parsedCategoryData.discount_type === "flat") {
+    //       parsedCategoryData.discount_amount = parseFloat(
+    //         parsedCategoryData.discount_on_product || 0
+    //       );
+    //       parsedCategoryData.total_amount =
+    //         parseFloat(parsedCategoryData.total_amount || 0) -
+    //         parseFloat(parsedCategoryData.discount_amount || 0);
+    //     } else if (parsedCategoryData.discount_type === "percentage") {
+    //       parsedCategoryData.discount_amount =
+    //         (parseFloat(parsedCategoryData.total_amount || 0) *
+    //           parseFloat(parsedCategoryData.discount_on_product || 0)) /
+    //         100;
+    //       parsedCategoryData.total_amount =
+    //         parseFloat(parsedCategoryData.total_amount || 0) -
+    //         parseFloat(parsedCategoryData.discount_amount || 0);
+    //     }
+    //   }
+    // }
     // console.log("parsedCategoryData", parsedCategoryData);
 
     //calculation for panels
-    if (parsedCategoryData.category_type === "Panels") {
-      parsedCategoryData.total_rate =
-        parseFloat(parsedCategoryData.rate) *
-        Number(parsedCategoryData.quantity);
+    // if (parsedCategoryData.category_type === "Panels") {
+    //   parsedCategoryData.total_rate =
+    //     parseFloat(parsedCategoryData.rate) *
+    //     Number(parsedCategoryData.quantity);
 
-      parsedCategoryData.fabrics.forEach((fabric) => {
-        fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
+    //   parsedCategoryData.fabrics.forEach((fabric) => {
+    //     fabric.total_rate = parseFloat(fabric.rate) * Number(fabric.quantity);
 
-        if (!fabric.isDiscount) {
-          fabric.total_amount = fabric.total_rate;
-        } else {
-          if (fabric.fabric_discount_type === "flat") {
-            fabric.fabric_discount_amount = parseFloat(
-              fabric.fabric_discount_on_product
-            );
-            fabric.total_amount =
-              fabric.total_rate - fabric.fabric_discount_amount;
-          } else if (fabric.fabric_discount_type === "percentage") {
-            fabric.fabric_discount_amount =
-              (fabric.total_rate * fabric.fabric_discount_on_product) / 100;
-            fabric.total_amount =
-              fabric.total_rate - fabric.fabric_discount_amount;
-          }
-        }
-      });
+    //     if (!fabric.isDiscount) {
+    //       fabric.total_amount = fabric.total_rate;
+    //     } else {
+    //       if (fabric.fabric_discount_type === "flat") {
+    //         fabric.fabric_discount_amount = parseFloat(
+    //           fabric.fabric_discount_on_product
+    //         );
+    //         fabric.total_amount =
+    //           fabric.total_rate - fabric.fabric_discount_amount;
+    //       } else if (fabric.fabric_discount_type === "percentage") {
+    //         fabric.fabric_discount_amount =
+    //           (fabric.total_rate * fabric.fabric_discount_on_product) / 100;
+    //         fabric.total_amount =
+    //           fabric.total_rate - fabric.fabric_discount_amount;
+    //       }
+    //     }
+    //   });
 
-      let all_fabric_total_amount = 0;
-      parsedCategoryData.fabrics.forEach((fabric) => {
-        all_fabric_total_amount = all_fabric_total_amount + fabric.total_amount;
-      });
+    //   let all_fabric_total_amount = 0;
+    //   parsedCategoryData.fabrics.forEach((fabric) => {
+    //     all_fabric_total_amount = all_fabric_total_amount + fabric.total_amount;
+    //   });
 
-      parsedCategoryData.total_amount =
-        parsedCategoryData.total_rate +
-        all_fabric_total_amount +
-        parsedCategoryData.delivery_charges +
-        parsedCategoryData.installation_charges;
+    //   parsedCategoryData.total_amount =
+    //     parsedCategoryData.total_rate +
+    //     all_fabric_total_amount +
+    //     parsedCategoryData.delivery_charges +
+    //     parsedCategoryData.installation_charges;
 
-      if (parsedCategoryData.include_gst) {
-        parsedCategoryData.tax_amount =
-          parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
-      } else {
-        parsedCategoryData.tax_amount = 0;
-      }
+    //   if (parsedCategoryData.include_gst) {
+    //     parsedCategoryData.tax_amount =
+    //       parsedCategoryData.total_amount * (parsedCategoryData.gst_rate / 100);
+    //   } else {
+    //     parsedCategoryData.tax_amount = 0;
+    //   }
 
-      parsedCategoryData.total_amount =
-        parseFloat(parsedCategoryData.total_amount) +
-        parseFloat(parsedCategoryData.tax_amount);
+    //   parsedCategoryData.total_amount =
+    //     parseFloat(parsedCategoryData.total_amount) +
+    //     parseFloat(parsedCategoryData.tax_amount);
 
-      if (parsedCategoryData.isOverallDiscount) {
-        if (parsedCategoryData.discount_type === "flat") {
-          parsedCategoryData.discount_amount = parseFloat(
-            parsedCategoryData.discount_on_product
-          );
-          parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount) -
-            parseFloat(parsedCategoryData.discount_amount);
-        } else if (parsedCategoryData.discount_type === "percentage") {
-          parsedCategoryData.discount_amount =
-            (parseFloat(parsedCategoryData.total_amount) *
-              parseFloat(parsedCategoryData.discount_on_product)) /
-            100;
-          parsedCategoryData.total_amount =
-            parseFloat(parsedCategoryData.total_amount) -
-            parseFloat(parsedCategoryData.discount_amount);
-        }
-      }
-    }
+    //   if (parsedCategoryData.isOverallDiscount) {
+    //     if (parsedCategoryData.discount_type === "flat") {
+    //       parsedCategoryData.discount_amount = parseFloat(
+    //         parsedCategoryData.discount_on_product
+    //       );
+    //       parsedCategoryData.total_amount =
+    //         parseFloat(parsedCategoryData.total_amount) -
+    //         parseFloat(parsedCategoryData.discount_amount);
+    //     } else if (parsedCategoryData.discount_type === "percentage") {
+    //       parsedCategoryData.discount_amount =
+    //         (parseFloat(parsedCategoryData.total_amount) *
+    //           parseFloat(parsedCategoryData.discount_on_product)) /
+    //         100;
+    //       parsedCategoryData.total_amount =
+    //         parseFloat(parsedCategoryData.total_amount) -
+    //         parseFloat(parsedCategoryData.discount_amount);
+    //     }
+    //   }
+    // }
 
     // Determine the correct discriminator schema for the category type
     // This is crucial for Mongoose to understand the structure of the subdocument
