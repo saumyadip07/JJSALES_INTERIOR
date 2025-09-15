@@ -622,7 +622,7 @@ export const addCustomer = asyncHandler(async (req, res) => {
   // Flatten reference
   const formattedCustomer = {
     ...customerData,
-    reference_name: customerData.reference_name?.full_name || null,
+    reference_name: customerData.reference_name|| null,
     reference_phone: customerData.reference_phone || null,
     interior_designer_name: customerData.interior_designer_name || null,
     interior_designer_phone: customerData.interior_designer_phone || null,
