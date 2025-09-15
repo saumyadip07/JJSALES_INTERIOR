@@ -19,7 +19,7 @@ import { generateInvoiceNo } from "../helper/randomNumberGenerator.js";
  */
 export const createInvoice = asyncHandler(async (req, res) => {
   const { quotation_id } = req.params;
-  const { amount_paid, total_amount, invoice_date, due_date, paydate } = req.body;
+  const { amount_paid, total_amount, invoice_date, due_date, payment_date } = req.body;
 
   if (!quotation_id) {
     res.status(400);
@@ -34,6 +34,11 @@ export const createInvoice = asyncHandler(async (req, res) => {
   if (!invoice_date || !due_date) {
     res.status(400);
     throw new Error("invoice date and due date is required");
+  }
+
+  if (!payment_date) {
+    res.status(400);
+    throw new Error("payment date is required");
   }
 
   const quotation = await QuotationModel.findOne({
@@ -73,7 +78,7 @@ export const createInvoice = asyncHandler(async (req, res) => {
   let invoice_no = await generateInvoiceNo();
 
   let payment_history = [
-    { date: paydate, subject: "Amount Paid", amount: amount_paid },
+    { date: payment_date, subject: "Amount Paid", amount: amount_paid },
   ];
 
   const invoice = new InvoiceModel({
@@ -426,7 +431,7 @@ export const getAllInvoices = asyncHandler(async (req, res) => {
 
 export const updateInvoice = asyncHandler(async (req, res) => {
   const { invoice_id } = req.params;
-  const { amount_paid, payment_terms, due_date, paydate } = req.body;
+  const { amount_paid, payment_terms, due_date, payment_date } = req.body;
 
   const invoice = await InvoiceModel.findOne({
     _id: invoice_id,
@@ -457,7 +462,7 @@ export const updateInvoice = asyncHandler(async (req, res) => {
       invoice.isComplete = true;
     }
     invoice.payment_history.push({
-      date: paydate,
+      date: payment_date,
       subject: "Amount Paid",
       amount: amount_paid,
     });
