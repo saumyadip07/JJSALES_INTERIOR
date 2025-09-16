@@ -768,6 +768,7 @@ export const getInvoiceOverview = asyncHandler(async (req, res) => {
        roomGroup = {
          room_name: roomName,
          items: [],
+         total_rate: 0,
          sub_total: 0,
          total_channel_cost: 0,
          discount_amount: 0,
@@ -805,6 +806,7 @@ export const getInvoiceOverview = asyncHandler(async (req, res) => {
       });
 
       // update room totals
+      roomGroup.total_rate += restCat.total_rate ?? 0;
       roomGroup.sub_total += restCat.sub_total ?? 0;
       roomGroup.total_channel_cost += restCat.total_channel_cost ?? 0;
       roomGroup.discount_amount += restCat.discount_amount ?? 0;
@@ -824,6 +826,7 @@ export const getInvoiceOverview = asyncHandler(async (req, res) => {
     // calculate category totals
     const categoryTotals = rooms.reduce(
       (acc, room) => {
+        acc.total_rate += room.total_rate;
         acc.sub_total += room.sub_total;
         acc.total_channel_cost += room.total_channel_cost;
         acc.discount_amount += room.discount_amount;
@@ -837,6 +840,7 @@ export const getInvoiceOverview = asyncHandler(async (req, res) => {
         return acc;
       },
       {
+        total_rate: 0,
         sub_total: 0,
         total_channel_cost: 0,
         discount_amount: 0,
