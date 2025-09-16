@@ -39,6 +39,9 @@ export const flooringSchema = new mongoose.Schema(
         price: {
           type: Number,
         },
+        total_rate: {
+          type:Number
+        },
         photo: {
           type: String,
         },

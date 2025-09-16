@@ -19,6 +19,8 @@ import filesModel from "../models/file.model.js";
 import { generateQuotationId } from "../helper/randomNumberGenerator.js";
 import ProductModel from "../models/product.model.js";
 import InvoiceModel from "../models/invoice.model.js";
+import { channel } from "diagnostics_channel";
+import { quotationAndInvoiceFormatData } from "../utils/formattedOverview.js";
 
 /*
 @desc delete each object of category_data or delete the room
@@ -3270,6 +3272,235 @@ export const changeRoomName = asyncHandler(async (req, res) => {
 //   });
 // });
 
+
+
+
+//--------------------------------------------------------------------------------
+
+
+
+// export const getQuotationOverview = asyncHandler(async (req, res) => {
+//   const { quotation_id } = req.params;
+
+//   const quotation = await QuotationModel.findOne({
+//     _id: quotation_id,
+//     isDeleted: false,
+//   }).lean();
+
+//   if (!quotation) {
+//     res.status(404);
+//     throw new Error("Quotation not found");
+//   }
+
+//   const groupedData = {};
+
+//   quotation.rooms?.forEach((room) => {
+//     const roomName = room.room_name;
+
+//     room.category_data?.forEach((cat) => {
+//       const category = cat.category_type;
+
+//       if (!groupedData[category]) {
+//         groupedData[category] = [];
+//       }
+
+//       let roomGroup = groupedData[category].find(
+//         (r) => r.room_name === roomName
+//       );
+
+//       if (!roomGroup) {
+//         roomGroup = {
+//           room_name: roomName,
+//           items: [],
+//           // initialize totals at room level
+//           sub_total: 0,
+//           total_channel_cost: 0,
+//           discount_amount: 0,
+//           delivery_charges: 0,
+//           installation_charges: 0,
+//           labour_cost: 0,
+//           total_amount: 0,
+//           tax_amount: 0,
+         
+        
+//         };
+//         groupedData[category].push(roomGroup);
+//       }
+
+//       //excluding fields
+//       const {
+//         _id,
+//         createdAt,
+//         updatedAt,
+//         category_type,
+//         unit,
+//         brand,
+//         type,
+//         width,
+//         height,
+//         notes,
+//         category_id,
+//         ...restCat
+//       } = cat;
+
+//       const labour_cost = cat.labour_cost ?? cat.labour_charges ?? 0;
+
+//       roomGroup.items.push({ ...restCat, labour_cost });
+
+//       // update room totals
+//       roomGroup.sub_total += restCat.sub_total ?? 0;
+//       roomGroup.total_channel_cost += restCat.total_channel_cost ?? 0;
+//       roomGroup.discount_amount += restCat.discount_amount ?? 0;
+//       roomGroup.delivery_charges += restCat.delivery_charges ?? 0;
+//       roomGroup.installation_charges += restCat.installation_charges ?? 0;
+//       roomGroup.labour_cost += labour_cost;
+//       roomGroup.total_amount += restCat.total_amount ?? 0;
+//       roomGroup.tax_amount += restCat.tax_amount ?? 0;
+  
+//     });
+//   });
+
+//   // Convert groupedData object → array
+//   const formattedData = Object.keys(groupedData).map((category) => {
+//     const rooms = groupedData[category];
+
+//     // calculate category totals
+//     const categoryTotals = rooms.reduce(
+//       (acc, room) => {
+//         acc.sub_total += room.sub_total;
+//         acc.total_channel_cost += room.total_channel_cost;
+//         acc.discount_amount += room.discount_amount;
+//         acc.delivery_charges += room.delivery_charges;
+//         acc.installation_charges += room.installation_charges;
+//         acc.labour_cost += room.labour_cost;
+//         acc.total_amount += room.total_amount;
+//         acc.tax_amount += room.tax_amount;
+//         acc.category_count += room.items.length;
+//         return acc;
+//       },
+//       {
+//         sub_total: 0,
+//         total_channel_cost: 0,
+//         discount_amount: 0,
+//         delivery_charges: 0,
+//         installation_charges: 0,
+//         labour_cost: 0,
+//         total_amount: 0,
+//         tax_amount: 0,
+//         category_count: 0,
+//       }
+//     );
+
+//     return {
+//       category,
+//       category_count: categoryTotals.category_count,
+//       tax_amount: categoryTotals.tax_amount,
+      
+//       ...categoryTotals,
+//       rooms,
+//     };
+//   });
+
+//   const details = await QuotationModel.aggregate([
+//     {
+//       $match: {
+//         _id: new mongoose.Types.ObjectId(quotation_id),
+//       },
+//     },
+//     {
+//       $lookup: {
+//         from: "customers",
+//         localField: "customer_id",
+//         foreignField: "_id",
+//         as: "customer_doc",
+//       },
+//     },
+//     {
+//       $unwind: {
+//         path: "$customer_doc",
+//         preserveNullAndEmptyArrays: true,
+//       },
+//     },
+//     {
+//       $project: {
+//         _id: 0,
+//         quotationId: "$quotationId",
+//         delivery_address: 1,
+//         isOpen: 1,
+//         isInvoiced: 1,
+//         customer: {
+//           name: "$customer_doc.full_name",
+//           email: "$customer_doc.email",
+//           phone: "$customer_doc.phone",
+//         },
+//         reference: {
+//           name: "$reference_name",
+//           phone: "$reference_phone",
+//         },
+//         contact_person: {
+//           name: "$contact_person_name",
+//           phone: "$contact_phone",
+//         },
+//       },
+//     },
+//   ]);
+
+//   const invoice = await QuotationModel.aggregate([
+//     {
+//       $match: {
+//         _id: new mongoose.Types.ObjectId(quotation_id),
+//         isDeleted: false,
+//       },
+//     },
+//     {
+//       $lookup: {
+//         from: "invoices",
+//         localField: "_id",
+//         foreignField: "quotation_id",
+//         as: "invoice_doc",
+//       },
+//     },
+//     {
+//       $unwind: {
+//         path: "$invoice_doc",
+//         preserveNullAndEmptyArrays: true,
+//       },
+//     },
+//     {
+//       $project: {
+//         _id: 0,
+//         invoice: {
+//           $cond: [
+//             { $eq: ["$isInvoiced", true] },
+//             {
+//               _id: "$invoice_doc._id",
+//               invoice_no: "$invoice_doc.invoice_no",
+//               due_date: "$invoice_doc.due_date",
+//               invoice_date: "$invoice_doc.invoice_date",
+//             },
+//             null,
+//           ],
+//         },
+//       },
+//     },
+//   ]);
+
+//   const responseData = {
+//     overview: formattedData,
+//     details: details[0],
+//     invoice: invoice[0].invoice,
+//   };
+
+//   res.status(200).json({
+//     success: true,
+//     data: responseData,
+//   });
+// });
+
+
+
+//-------------------------------------------------------------------------
+
 export const getQuotationOverview = asyncHandler(async (req, res) => {
   const { quotation_id } = req.params;
 
@@ -3303,21 +3534,20 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
         roomGroup = {
           room_name: roomName,
           items: [],
-          // initialize totals at room level
           sub_total: 0,
+          total_channel_cost: 0,
           discount_amount: 0,
           delivery_charges: 0,
           installation_charges: 0,
           labour_cost: 0,
           total_amount: 0,
           tax_amount: 0,
-         
-        
+          other_charges: 0,
         };
         groupedData[category].push(roomGroup);
       }
 
-      //excluding fields
+      // excluding unwanted fields
       const {
         _id,
         createdAt,
@@ -3339,13 +3569,14 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
 
       // update room totals
       roomGroup.sub_total += restCat.sub_total ?? 0;
+      roomGroup.total_channel_cost += restCat.total_channel_cost ?? 0;
       roomGroup.discount_amount += restCat.discount_amount ?? 0;
       roomGroup.delivery_charges += restCat.delivery_charges ?? 0;
       roomGroup.installation_charges += restCat.installation_charges ?? 0;
       roomGroup.labour_cost += labour_cost;
       roomGroup.total_amount += restCat.total_amount ?? 0;
       roomGroup.tax_amount += restCat.tax_amount ?? 0;
-  
+      roomGroup.other_charges += restCat.other_charges ?? 0;
     });
   });
 
@@ -3357,36 +3588,42 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
     const categoryTotals = rooms.reduce(
       (acc, room) => {
         acc.sub_total += room.sub_total;
+        acc.total_channel_cost += room.total_channel_cost;
         acc.discount_amount += room.discount_amount;
         acc.delivery_charges += room.delivery_charges;
         acc.installation_charges += room.installation_charges;
         acc.labour_cost += room.labour_cost;
         acc.total_amount += room.total_amount;
         acc.tax_amount += room.tax_amount;
+        acc.other_charges += room.other_charges;
         acc.category_count += room.items.length;
         return acc;
       },
       {
         sub_total: 0,
+        total_channel_cost: 0,
         discount_amount: 0,
         delivery_charges: 0,
         installation_charges: 0,
         labour_cost: 0,
         total_amount: 0,
         tax_amount: 0,
+        other_charges: 0,
         category_count: 0,
       }
     );
 
     return {
       category,
-      category_count: categoryTotals.category_count,
-      tax_amount: categoryTotals.tax_amount,
       ...categoryTotals,
       rooms,
     };
   });
 
+  // 🔹 Apply your formatter here
+  const overview = quotationAndInvoiceFormatData(formattedData);
+
+  // fetch details
   const details = await QuotationModel.aggregate([
     {
       $match: {
@@ -3401,12 +3638,7 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
         as: "customer_doc",
       },
     },
-    {
-      $unwind: {
-        path: "$customer_doc",
-        preserveNullAndEmptyArrays: true,
-      },
-    },
+    { $unwind: { path: "$customer_doc", preserveNullAndEmptyArrays: true } },
     {
       $project: {
         _id: 0,
@@ -3431,6 +3663,7 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
     },
   ]);
 
+  // fetch invoice if exists
   const invoice = await QuotationModel.aggregate([
     {
       $match: {
@@ -3446,12 +3679,7 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
         as: "invoice_doc",
       },
     },
-    {
-      $unwind: {
-        path: "$invoice_doc",
-        preserveNullAndEmptyArrays: true,
-      },
-    },
+    { $unwind: { path: "$invoice_doc", preserveNullAndEmptyArrays: true } },
     {
       $project: {
         _id: 0,
@@ -3471,14 +3699,12 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
     },
   ]);
 
-  const responseData = {
-    overview: formattedData,
-    details: details[0],
-    invoice: invoice[0].invoice,
-  };
-
   res.status(200).json({
     success: true,
-    data: responseData,
+    data: {
+      overview, // 👈 this is now in your nested structured format
+      details: details[0],
+      invoice: invoice[0]?.invoice || null,
+    },
   });
 });

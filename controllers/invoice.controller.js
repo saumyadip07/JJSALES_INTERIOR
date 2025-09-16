@@ -10,6 +10,7 @@ dayjs.extend(timezone);
 import InvoiceModel from "../models/invoice.model.js";
 import QuotationModel from "../models/quotation.model.js";
 import { generateInvoiceNo } from "../helper/randomNumberGenerator.js";
+import { quotationAndInvoiceFormatData } from "../utils/formattedOverview.js";
 
 
 /**
@@ -764,18 +765,19 @@ export const getInvoiceOverview = asyncHandler(async (req, res) => {
       );
 
       if (!roomGroup) {
-        roomGroup = {
-          room_name: roomName,
-          items: [],
-          // initialize totals at room level
-          sub_total: 0,
-          discount_amount: 0,
-          delivery_charges: 0,
-          installation_charges: 0,
-          labour_cost: 0,
-          total_amount: 0,
-          tax_amount: 0,
-        };
+       roomGroup = {
+         room_name: roomName,
+         items: [],
+         sub_total: 0,
+         total_channel_cost: 0,
+         discount_amount: 0,
+         delivery_charges: 0,
+         installation_charges: 0,
+         labour_cost: 0,
+         total_amount: 0,
+         tax_amount: 0,
+         other_charges: 0,
+       };
         groupedData[category].push(roomGroup);
       }
 
@@ -804,12 +806,14 @@ export const getInvoiceOverview = asyncHandler(async (req, res) => {
 
       // update room totals
       roomGroup.sub_total += restCat.sub_total ?? 0;
+      roomGroup.total_channel_cost += restCat.total_channel_cost ?? 0;
       roomGroup.discount_amount += restCat.discount_amount ?? 0;
       roomGroup.delivery_charges += restCat.delivery_charges ?? 0;
       roomGroup.installation_charges += restCat.installation_charges ?? 0;
       roomGroup.labour_cost += labour_cost;
       roomGroup.total_amount += restCat.total_amount ?? 0;
       roomGroup.tax_amount += restCat.tax_amount ?? 0;
+      roomGroup.other_charges += restCat.other_charges ?? 0;
     });
   });
 
@@ -821,35 +825,41 @@ export const getInvoiceOverview = asyncHandler(async (req, res) => {
     const categoryTotals = rooms.reduce(
       (acc, room) => {
         acc.sub_total += room.sub_total;
+        acc.total_channel_cost += room.total_channel_cost;
         acc.discount_amount += room.discount_amount;
         acc.delivery_charges += room.delivery_charges;
         acc.installation_charges += room.installation_charges;
         acc.labour_cost += room.labour_cost;
         acc.total_amount += room.total_amount;
         acc.tax_amount += room.tax_amount;
+        acc.other_charges += room.other_charges;
         acc.category_count += room.items.length;
         return acc;
       },
       {
         sub_total: 0,
+        total_channel_cost: 0,
         discount_amount: 0,
         delivery_charges: 0,
         installation_charges: 0,
         labour_cost: 0,
         total_amount: 0,
         tax_amount: 0,
+        other_charges: 0,
         category_count: 0,
       }
     );
 
     return {
       category,
-      category_count: categoryTotals.category_count,
-      tax_amount: categoryTotals.tax_amount,
+ 
       ...categoryTotals,
       rooms,
     };
   });
+
+    // 🔹 Apply your formatter here
+ const overview = quotationAndInvoiceFormatData(formattedData);
 
   const details = await QuotationModel.aggregate([
     {
@@ -909,21 +919,21 @@ export const getInvoiceOverview = asyncHandler(async (req, res) => {
         },
         contact_person: {
           name: "$contact_person_name",
-          phone: "$contact_person_phone",
+          phone: "$contact_phone",
         },
       },
     },
   ]);
 
-  const responseData = {
-    overview: formattedData,
-    details: details[0],
-  };
+ 
 
   res.status(200).json({
     success: true,
     message: "Invoice overview fetched successfully",
-    data: responseData,
+    data: {
+      overview,
+      details: details[0],
+    },
   });
 });
 
