@@ -42,7 +42,7 @@ export function quotationAndInvoiceFormatData(overview) {
         children: [
           ...(item.fabrics || []).map((fabric, fIdx) => ({
             key: `cat-${cIdx}-room-${rIdx}-item-${iIdx}-fab-${fIdx}`,
-            category: fabric.name || fabric.code || `Fabric ${fIdx + 1}`,
+            category: fabric.name || `Fabric ${fIdx + 1}`,
             total_quantity: fabric.quantity,
             rate: `₹ ${fabric.rate?.toFixed(2) || 0}`,
             total_rate: `₹ ${fabric.total_rate?.toFixed(2) || 0}`,
@@ -55,7 +55,7 @@ export function quotationAndInvoiceFormatData(overview) {
           })),
           ...(item.catalogs || []).map((catalog, catIdx) => ({
             key: `cat-${cIdx}-room-${rIdx}-item-${iIdx}-cat-${catIdx}`,
-            category: catalog.catalog || catalog.code || `Catalog ${catIdx + 1}`,
+            category: catalog.catalog || `Catalog ${catIdx + 1}`,
             total_quantity: catalog.quantity,
             rate: `₹ ${catalog.rate?.toFixed(2) || 0}`,
             price: `₹ ${catalog.price?.toFixed(2) || 0}`,
@@ -67,7 +67,7 @@ export function quotationAndInvoiceFormatData(overview) {
           })),
           ...(item.products || []).map((product, pIdx) => ({
             key: `cat-${cIdx}-room-${rIdx}-item-${iIdx}-prod-${pIdx}`,
-            category: product.name || product.code || `Product ${pIdx + 1}`,
+            category: product.name || `Product ${pIdx + 1}`,
             total_quantity: product.quantity,
             total_roll: product.roll,
             rate: `₹ ${product.rate?.toFixed(2) || 0}`,
@@ -79,7 +79,7 @@ export function quotationAndInvoiceFormatData(overview) {
           })),
           ...(item.misc_items || []).map((misc, mIdx) => ({
             key: `cat-${cIdx}-room-${rIdx}-item-${iIdx}-misc-${mIdx}`,
-            category: misc.name || misc.code || `Misc ${mIdx + 1}`,
+            category: misc.name  || `Misc ${mIdx + 1}`,
             total_quantity: misc.quantity,
             rate: `- ₹${misc.rate?.toFixed(2) || 0}`,
             total_rate: `₹ ${misc.total_rate?.toFixed(2) || 0}`,
