@@ -1139,44 +1139,45 @@ export const createQuotation = asyncHandler(async (req, res) => {
 
   const quotationId = await generateQuotationId();
 
+  let modified_delivery_address = {};
   //saving delivery address as in quotation model delivery address saving in object
+  if (delivery_address) {
+    // Format delivery address
+     modified_delivery_address = {
+      address_type: quotationId,
+      street_address: delivery_address?.street_address,
+      map_location: delivery_address?.map_location,
+      city: delivery_address?.city,
+      state: delivery_address?.state,
+      pinCode: delivery_address?.pinCode,
+    };
 
-  // Format delivery address
-  let modified_delivery_address = {
-    address_type: quotationId,
-    street_address: delivery_address?.street_address,
-    map_location: delivery_address?.map_location,
-    city: delivery_address?.city,
-    state: delivery_address?.state,
-    pinCode: delivery_address?.pinCode,
-  };
+    //check if delivery address is present in customer address or not and if not saved , save it in customer address and in address_type give quotationId
 
-  //check if delivery address is present in customer address or not and if not saved , save it in customer address and in address_type give quotationId
+    // Save new address to customer if not duplicate
+    const isDuplicateAddress = customer?.address?.some(
+      (address) =>
+        address.street_address?.trim().toLowerCase() ===
+        modified_delivery_address.street_address?.trim().toLowerCase() &&
+        address.pinCode === modified_delivery_address.pinCode &&
+        address.city?.trim().toLowerCase() ===
+        modified_delivery_address.city?.trim().toLowerCase() &&
+        address.state?.trim().toLowerCase() ===
+        modified_delivery_address.state?.trim().toLowerCase()
+    );
 
-  // Save new address to customer if not duplicate
-  const isDuplicateAddress = customer?.address?.some(
-    (address) =>
-      address.street_address.trim().toLowerCase() ===
-        modified_delivery_address.street_address.trim().toLowerCase() &&
-      address.pinCode === modified_delivery_address.pinCode &&
-      address.city.trim().toLowerCase() ===
-        modified_delivery_address.city.trim().toLowerCase() &&
-      address.state.trim().toLowerCase() ===
-        modified_delivery_address.state.trim().toLowerCase()
-  );
-
-  if (!isDuplicateAddress) {
-    customer.address.push(modified_delivery_address);
-    await customer.save();
+    if (!isDuplicateAddress) {
+      customer.address.push(modified_delivery_address);
+      await customer.save();
+    }
   }
-
   // Create quotation
   let newQuotation = await QuotationModel.create({
     customer_id,
     full_name: customer?.full_name,
     reference_name: reference_name,
     reference_phone: reference_phone, // store relation
-    delivery_address,
+    delivery_address: modified_delivery_address,
     delivery_address_option,
     delivery_date,
     contact_person_name: contact_person_name, // store relation
@@ -1700,13 +1701,13 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     if (customer) {
        const isDuplicateAddress = customer?.address?.some(
          (address) =>
-           address.street_address.trim().toLowerCase() ===
-             modified_delivery_address.street_address.trim().toLowerCase() &&
+           address.street_address?.trim().toLowerCase() ===
+             modified_delivery_address.street_address?.trim().toLowerCase() &&
            address.pinCode === modified_delivery_address.pinCode &&
-           address.city.trim().toLowerCase() ===
-             modified_delivery_address.city.trim().toLowerCase() &&
-           address.state.trim().toLowerCase() ===
-             modified_delivery_address.state.trim().toLowerCase()
+           address.city?.trim().toLowerCase() ===
+             modified_delivery_address.city?.trim().toLowerCase() &&
+           address.state?.trim().toLowerCase() ===
+             modified_delivery_address.state?.trim().toLowerCase()
        );
 
        if (!isDuplicateAddress) {
