@@ -51,7 +51,7 @@ router.put(
   "/update/:id",
   isAuthenticated,
   isEmployee,
-  validateRequest(updateCustomerValidator),
+  // validateRequest(updateCustomerValidator),
   updateCustomer
 );
 

@@ -118,6 +118,7 @@ export const addCustomerValidator = Joi.object({
 // validation for updating customer
 
 export const updateCustomerValidator = Joi.object({
+  _id: Joi.string().empty("").allow(null).optional(),
   full_name: Joi.string().required().messages({
     "string.empty": "Full name is required",
   }),
@@ -137,6 +138,7 @@ export const updateCustomerValidator = Joi.object({
     .items(
       Joi.object({
         address_type: Joi.string().empty("").allow(null).optional(),
+        _id: Joi.string().empty("").allow(null).optional(),
         street_address: Joi.string().empty("").allow(null).optional(),
         map_location: Joi.string().empty("").allow(null).optional(),
         city: Joi.string().empty("").allow(null).optional(),
@@ -203,6 +205,7 @@ export const updateCustomerValidator = Joi.object({
         .messages({
           "string.pattern.base": "Phone number must be a 10-digit number",
         }),
+      _id: Joi.string().empty("").allow(null).optional(),
     }).optional()
   ),
 
