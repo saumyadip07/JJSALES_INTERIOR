@@ -565,7 +565,7 @@ export const getAllQuotations = asyncHandler(async (req, res) => {
         total_amount: { $sum: "$categoryAmount" }, // 👈 sum all category amounts
       },
     },
- 
+
     {
       $project: {
         _id: "$_id.quotationDocId", // expose MongoDB _id
@@ -1143,7 +1143,7 @@ export const createQuotation = asyncHandler(async (req, res) => {
   //saving delivery address as in quotation model delivery address saving in object
   if (delivery_address) {
     // Format delivery address
-     modified_delivery_address = {
+    modified_delivery_address = {
       address_type: quotationId,
       street_address: delivery_address?.street_address,
       map_location: delivery_address?.map_location,
@@ -1158,12 +1158,12 @@ export const createQuotation = asyncHandler(async (req, res) => {
     const isDuplicateAddress = customer?.address?.some(
       (address) =>
         address.street_address?.trim().toLowerCase() ===
-        modified_delivery_address.street_address?.trim().toLowerCase() &&
+          modified_delivery_address.street_address?.trim().toLowerCase() &&
         address.pinCode === modified_delivery_address.pinCode &&
         address.city?.trim().toLowerCase() ===
-        modified_delivery_address.city?.trim().toLowerCase() &&
+          modified_delivery_address.city?.trim().toLowerCase() &&
         address.state?.trim().toLowerCase() ===
-        modified_delivery_address.state?.trim().toLowerCase()
+          modified_delivery_address.state?.trim().toLowerCase()
     );
 
     if (!isDuplicateAddress) {
@@ -1680,7 +1680,6 @@ export const updateQuotation = asyncHandler(async (req, res) => {
   // if (delivery_address !== undefined)
   //   quotation.set("delivery_address", delivery_address);
 
-
   if (delivery_address !== undefined) {
     let modified_delivery_address = {
       address_type: quotation?.quotationId,
@@ -1689,36 +1688,35 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       city: delivery_address?.city,
       state: delivery_address?.state,
       pinCode: delivery_address?.pinCode,
-    }
+    };
 
     quotation.set("delivery_address", modified_delivery_address);
-    
+
     let customer = await CustomerModel.findOne({
       _id: customer_id,
       isDeleted: false,
-    })
+    });
 
     if (customer) {
-       const isDuplicateAddress = customer?.address?.some(
-         (address) =>
-           address.street_address?.trim().toLowerCase() ===
-             modified_delivery_address.street_address?.trim().toLowerCase() &&
-           address.pinCode === modified_delivery_address.pinCode &&
-           address.city?.trim().toLowerCase() ===
-             modified_delivery_address.city?.trim().toLowerCase() &&
-           address.state?.trim().toLowerCase() ===
-             modified_delivery_address.state?.trim().toLowerCase()
-       );
+      const isDuplicateAddress = customer?.address?.some(
+        (address) =>
+          address.address_type?.trim().toLowerCase() ===
+            modified_delivery_address.address_type?.trim().toLowerCase() &&
+          address.street_address?.trim().toLowerCase() ===
+            modified_delivery_address.street_address?.trim().toLowerCase() &&
+          address.pinCode === modified_delivery_address.pinCode &&
+          address.city?.trim().toLowerCase() ===
+            modified_delivery_address.city?.trim().toLowerCase() &&
+          address.state?.trim().toLowerCase() ===
+            modified_delivery_address.state?.trim().toLowerCase()
+      );
 
-       if (!isDuplicateAddress) {
-         customer.address.push(modified_delivery_address);
-         await customer.save();
-       }
+      if (!isDuplicateAddress) {
+        customer.address.push(modified_delivery_address);
+        await customer.save();
+      }
     }
   }
-
-
-
 
   if (delivery_address_option !== undefined)
     quotation.set("delivery_address_option", delivery_address_option);
@@ -1870,7 +1868,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
               product.name = fabric.name;
               product.color = fabric.color;
               product.rate = fabric.rate || 0;
-            
+
               await product.save();
             }
           } else {
@@ -2900,8 +2898,11 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       invoice.payment_history.push({
         date: Date.now(),
         subject: "Quotation Updated",
-        amount: total>invoice.total_amount ? total-invoice.total_amount : invoice.total_amount-total
-      })
+        amount:
+          total > invoice.total_amount
+            ? total - invoice.total_amount
+            : invoice.total_amount - total,
+      });
       invoice.total_amount = total;
       await invoice.save();
     }
@@ -3353,12 +3354,7 @@ export const changeRoomName = asyncHandler(async (req, res) => {
 //   });
 // });
 
-
-
-
 //--------------------------------------------------------------------------------
-
-
 
 // export const getQuotationOverview = asyncHandler(async (req, res) => {
 //   const { quotation_id } = req.params;
@@ -3402,8 +3398,7 @@ export const changeRoomName = asyncHandler(async (req, res) => {
 //           labour_cost: 0,
 //           total_amount: 0,
 //           tax_amount: 0,
-         
-        
+
 //         };
 //         groupedData[category].push(roomGroup);
 //       }
@@ -3437,7 +3432,7 @@ export const changeRoomName = asyncHandler(async (req, res) => {
 //       roomGroup.labour_cost += labour_cost;
 //       roomGroup.total_amount += restCat.total_amount ?? 0;
 //       roomGroup.tax_amount += restCat.tax_amount ?? 0;
-  
+
 //     });
 //   });
 
@@ -3476,7 +3471,7 @@ export const changeRoomName = asyncHandler(async (req, res) => {
 //       category,
 //       category_count: categoryTotals.category_count,
 //       tax_amount: categoryTotals.tax_amount,
-      
+
 //       ...categoryTotals,
 //       rooms,
 //     };
@@ -3578,8 +3573,6 @@ export const changeRoomName = asyncHandler(async (req, res) => {
 //   });
 // });
 
-
-
 //-------------------------------------------------------------------------
 
 export const getQuotationOverview = asyncHandler(async (req, res) => {
@@ -3615,7 +3608,7 @@ export const getQuotationOverview = asyncHandler(async (req, res) => {
         roomGroup = {
           room_name: roomName,
           items: [],
-          total_rate:0,
+          total_rate: 0,
           sub_total: 0,
           total_channel_cost: 0,
           discount_amount: 0,
