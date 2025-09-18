@@ -763,6 +763,8 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
         alternate_phone: 1,
         reference_name: 1,
         reference_phone: 1,
+        interior_designer_name: 1,
+        interior_designer_phone: 1,
         createdAt: 1,
         openQuotation: 1,
         closedQuotation: 1,
