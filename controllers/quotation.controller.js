@@ -1868,6 +1868,8 @@ export const updateQuotation = asyncHandler(async (req, res) => {
             if (product && product.name !== fabric.name) {
               product.name = fabric.name;
               product.color = fabric.color;
+              product.rate = fabric.rate || 0;
+            
               await product.save();
             }
           } else {
@@ -1876,6 +1878,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
               code: fabric.code,
               name: fabric.name,
               color: fabric.color,
+              rate: fabric.rate || 0,
             });
 
             if (!newProduct) {
@@ -1925,6 +1928,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           if (productData) {
             if (productData && productData.name !== product.name) {
               productData.name = product.name;
+              productData.rate = product.rate || 0;
               await productData.save();
             }
           }
@@ -1933,6 +1937,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
               type: "products",
               code: product.code,
               name: product.name,
+              rate: product.rate || 0,
             });
 
             if (!newProduct) {
@@ -1958,6 +1963,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           if (productData) {
             if (productData && productData.name !== catalog.catalog) {
               productData.name = catalog.catalog;
+              productData.rate = catalog.rate || 0;
               await productData.save();
             }
           }
@@ -1966,6 +1972,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
               type: "catalogs",
               code: catalog.code,
               name: catalog.catalog,
+              rate: catalog.rate || 0,
             });
             if (!newProduct) {
               res.status(400);
