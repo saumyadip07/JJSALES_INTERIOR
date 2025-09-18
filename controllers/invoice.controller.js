@@ -27,10 +27,10 @@ export const createInvoice = asyncHandler(async (req, res) => {
     throw new Error("quotation_id is required");
   }
 
-  if (!amount_paid) {
-    res.status(400);
-    throw new Error("Amount paid is required");
-  }
+  // if (!amount_paid) {
+  //   res.status(400);
+  //   throw new Error("Amount paid is required");
+  // }
 
   if (!invoice_date || !due_date) {
     res.status(400);
