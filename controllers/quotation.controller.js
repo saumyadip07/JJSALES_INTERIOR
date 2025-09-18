@@ -1060,9 +1060,10 @@ export const createQuotation = asyncHandler(async (req, res) => {
     timeZone,
   } = req.body;
 
-  const customer = await CustomerModel.findById(customer_id).select(
-    "+full_name"
-  );
+  const customer = await CustomerModel.findOne({
+    _id: customer_id,
+    isDeleted: false,
+  }).select("+full_name");
 
   // if reference person is not registered, create them
   // let reference_id = null;
@@ -1137,6 +1138,37 @@ export const createQuotation = asyncHandler(async (req, res) => {
   // }
 
   const quotationId = await generateQuotationId();
+
+  //saving delivery address as in quotation model delivery address saving in object
+
+  // Format delivery address
+  let modified_delivery_address = {
+    address_type: quotationId,
+    street_address: delivery_address?.street_address,
+    map_location: delivery_address?.map_location,
+    city: delivery_address?.city,
+    state: delivery_address?.state,
+    pinCode: delivery_address?.pinCode,
+  };
+
+  //check if delivery address is present in customer address or not and if not saved , save it in customer address and in address_type give quotationId
+
+  // Save new address to customer if not duplicate
+  const isDuplicateAddress = customer?.address?.some(
+    (address) =>
+      address.street_address.trim().toLowerCase() ===
+        modified_delivery_address.street_address.trim().toLowerCase() &&
+      address.pinCode === modified_delivery_address.pinCode &&
+      address.city.trim().toLowerCase() ===
+        modified_delivery_address.city.trim().toLowerCase() &&
+      address.state.trim().toLowerCase() ===
+        modified_delivery_address.state.trim().toLowerCase()
+  );
+
+  if (!isDuplicateAddress) {
+    customer.address.push(modified_delivery_address);
+    await customer.save();
+  }
 
   // Create quotation
   let newQuotation = await QuotationModel.create({
@@ -1644,8 +1676,49 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     quotation.set("reference_phone", reference_phone);
   if (delivery_date !== undefined)
     quotation.set("delivery_date", delivery_date);
-  if (delivery_address !== undefined)
-    quotation.set("delivery_address", delivery_address);
+  // if (delivery_address !== undefined)
+  //   quotation.set("delivery_address", delivery_address);
+
+
+  if (delivery_address !== undefined) {
+    let modified_delivery_address = {
+      address_type: quotation?.quotationId,
+      street_address: delivery_address?.street_address,
+      map_location: delivery_address?.map_location,
+      city: delivery_address?.city,
+      state: delivery_address?.state,
+      pinCode: delivery_address?.pinCode,
+    }
+
+    quotation.set("delivery_address", modified_delivery_address);
+    
+    let customer = await CustomerModel.findOne({
+      _id: customer_id,
+      isDeleted: false,
+    })
+
+    if (customer) {
+       const isDuplicateAddress = customer?.address?.some(
+         (address) =>
+           address.street_address.trim().toLowerCase() ===
+             modified_delivery_address.street_address.trim().toLowerCase() &&
+           address.pinCode === modified_delivery_address.pinCode &&
+           address.city.trim().toLowerCase() ===
+             modified_delivery_address.city.trim().toLowerCase() &&
+           address.state.trim().toLowerCase() ===
+             modified_delivery_address.state.trim().toLowerCase()
+       );
+
+       if (!isDuplicateAddress) {
+         customer.address.push(modified_delivery_address);
+         await customer.save();
+       }
+    }
+  }
+
+
+
+
   if (delivery_address_option !== undefined)
     quotation.set("delivery_address_option", delivery_address_option);
   if (contact_person_name !== undefined)

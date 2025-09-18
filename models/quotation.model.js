@@ -1,5 +1,3 @@
-
-
 import mongoose from "mongoose";
 
 // Import subschemas
@@ -53,16 +51,41 @@ const quotationSchema = new mongoose.Schema(
       ref: "Customer",
       required: true,
     },
-    
+
     reference_name: {
-     type:String
+      type: String,
     },
-    reference_phone:String,
+    reference_phone: String,
     delivery_date: Date,
-    delivery_address: String,
+    delivery_address: {
+      address_type: {
+        type: String,
+      },
+      street_address: {
+        type: String,
+        default: null,
+      },
+      map_location: {
+        type: String,
+        default: null,
+      },
+      city: {
+        type: String,
+        default: null,
+      },
+      state: {
+        type: String,
+        default: null,
+      },
+      pinCode: {
+        type: Number,
+        default: null,
+      },
+    },
+
     delivery_address_option: String,
-    contact_person_name:  {
-      type:String
+    contact_person_name: {
+      type: String,
     },
     contact_phone: String,
     timeZone: {
@@ -71,16 +94,15 @@ const quotationSchema = new mongoose.Schema(
     },
     quotationId: {
       type: String,
-      
     },
     rooms: [roomSchema],
     isOpen: { type: Boolean, default: true },
     final_total_amount: { type: Number, default: 0 },
     isInvoiced: { type: Boolean, default: false },
-   
+
     isDeleted: { type: Boolean, default: false },
   },
-  { timestamps: true , versionKey: false}
+  { timestamps: true, versionKey: false }
 );
 
 // Step 5: Register discriminators directly on embedded array
