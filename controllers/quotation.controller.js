@@ -1730,22 +1730,23 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     
 
     if (customer) {
-      // const isDuplicateAddress = customer?.address?.some(
-      //   (address) =>
-      //     address.address_type?.trim().toLowerCase() ===
-      //       modified_delivery_address.address_type?.trim().toLowerCase() &&
-      //     address.street_address?.trim().toLowerCase() ===
-      //       modified_delivery_address.street_address?.trim().toLowerCase() &&
-      //     address.pinCode === modified_delivery_address.pinCode &&
-      //     address.city?.trim().toLowerCase() ===
-      //       modified_delivery_address.city?.trim().toLowerCase() &&
-      //     address.state?.trim().toLowerCase() ===
-      //       modified_delivery_address.state?.trim().toLowerCase()
-      // );
+      const isDuplicateAddress = customer?.address?.some(
+        (address) =>
+          address.address_type?.trim().toLowerCase() ===
+            modified_delivery_address.address_type?.trim().toLowerCase() &&
+          address.street_address?.trim().toLowerCase() ===
+            modified_delivery_address.street_address?.trim().toLowerCase() &&
+          address.pinCode === modified_delivery_address.pinCode &&
+          address.city?.trim().toLowerCase() ===
+            modified_delivery_address.city?.trim().toLowerCase() &&
+          address.state?.trim().toLowerCase() ===
+            modified_delivery_address.state?.trim().toLowerCase()
+      );
 
-     
+      if (!isDuplicateAddress) {
         customer.address.push(modified_delivery_address);
         await customer.save();
+      }
       
     }
   }
