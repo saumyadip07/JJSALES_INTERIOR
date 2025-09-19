@@ -1,3 +1,4 @@
+
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
@@ -6,7 +7,7 @@ import errorHandler from "./middlewares/errorHandler.js";
 import path from "path";
 import { fileURLToPath } from "url";
 import cookieParser from "cookie-parser";
-import multer from "multer";
+
 dotenv.config();
 
 const app = express();
@@ -48,6 +49,7 @@ import quotationRouter from "./routes/quotation.routes.js";
 import productRouter from "./routes/product.routes.js"
 import fileRouter from "./routes/file.routes.js";
 import invoiceRouter from "./routes/invoice.routes.js";
+import addressRouter from "./routes/address.routes.js";
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/role", roleRouter);
 app.use("/api/v1/employee", employeeRouter);
@@ -59,6 +61,7 @@ app.use("/api/v1/quotation", quotationRouter);
 app.use("/api/v1/product",productRouter)
 app.use("/api/v1/file", fileRouter);
 app.use("/api/v1/invoice", invoiceRouter);
+app.use("/api/v1/address", addressRouter);
 
 
 
