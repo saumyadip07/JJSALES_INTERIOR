@@ -1698,58 +1698,80 @@ export const updateQuotation = asyncHandler(async (req, res) => {
   // if (delivery_address !== undefined)
   //   quotation.set("delivery_address", delivery_address);
 
-  if (delivery_address !== undefined) {
-    let customer = await CustomerModel.findOne({
-      _id: customer_id,
-      isDeleted: false,
-    });
+ if (delivery_address !== undefined) {
+   let customer = await CustomerModel.findOne({
+     _id: customer_id,
+     isDeleted: false,
+   });
 
-    let baseType = delivery_address?.address_type;
-    let newType = baseType;
-    let counter = 0;
+   let baseType = delivery_address?.address_type;
+   let newType = baseType;
 
-    while(customer ?.address?.some((addr) => addr.address_type?.trim().toLowerCase() === newType?.trim().toLowerCase())) {
-      counter++;
-      newType = `${baseType} ${counter}`;
-    
-    }
+   if (customer) {
+     // STEP 1: Check if exact same address already exists → reuse address_type
+     const existingAddress = customer.address.find(
+       (addr) =>
+         addr.street_address?.trim().toLowerCase() ===
+           delivery_address.street_address?.trim().toLowerCase() &&
+         addr.pinCode === delivery_address.pinCode &&
+         addr.city?.trim().toLowerCase() ===
+           delivery_address.city?.trim().toLowerCase() &&
+         addr.state?.trim().toLowerCase() ===
+           delivery_address.state?.trim().toLowerCase()
+     );
 
-    delivery_address.address_type = newType;
-    
-    let modified_delivery_address = {
-      address_type: delivery_address?.address_type,
-      street_address: delivery_address?.street_address,
-      map_location: delivery_address?.map_location,
-      city: delivery_address?.city,
-      state: delivery_address?.state,
-      pinCode: delivery_address?.pinCode,
-    };
+     if (existingAddress) {
+       // Reuse the existing address_type
+       newType = existingAddress.address_type;
+     } else {
+       // STEP 2: Ensure unique address_type if this is a new address
+       let counter = 0;
+       while (
+         customer.address.some(
+           (addr) =>
+             addr.address_type?.trim().toLowerCase() ===
+             newType?.trim().toLowerCase()
+         )
+       ) {
+         counter++;
+         newType = `${baseType}-${counter}`; // <-- hyphen instead of space
+       }
+     }
+   }
 
-    quotation.set("delivery_address", modified_delivery_address);
+   delivery_address.address_type = newType;
 
-    
+   // Format delivery address
+   let modified_delivery_address = {
+     address_type: delivery_address?.address_type,
+     street_address: delivery_address?.street_address,
+     map_location: delivery_address?.map_location,
+     city: delivery_address?.city,
+     state: delivery_address?.state,
+     pinCode: delivery_address?.pinCode,
+   };
 
-    if (customer) {
-      const isDuplicateAddress = customer?.address?.some(
-        (address) =>
-          address.address_type?.trim().toLowerCase() ===
-            modified_delivery_address.address_type?.trim().toLowerCase() &&
-          address.street_address?.trim().toLowerCase() ===
-            modified_delivery_address.street_address?.trim().toLowerCase() &&
-          address.pinCode === modified_delivery_address.pinCode &&
-          address.city?.trim().toLowerCase() ===
-            modified_delivery_address.city?.trim().toLowerCase() &&
-          address.state?.trim().toLowerCase() ===
-            modified_delivery_address.state?.trim().toLowerCase()
-      );
+   quotation.set("delivery_address", modified_delivery_address);
 
-      if (!isDuplicateAddress) {
-        customer.address.push(modified_delivery_address);
-        await customer.save();
-      }
-      
-    }
-  }
+   // Save new address to customer if it's not a duplicate
+   if (customer) {
+     const isDuplicateAddress = customer.address.some(
+       (addr) =>
+         addr.street_address?.trim().toLowerCase() ===
+           modified_delivery_address.street_address?.trim().toLowerCase() &&
+         addr.pinCode === modified_delivery_address.pinCode &&
+         addr.city?.trim().toLowerCase() ===
+           modified_delivery_address.city?.trim().toLowerCase() &&
+         addr.state?.trim().toLowerCase() ===
+           modified_delivery_address.state?.trim().toLowerCase()
+     );
+
+     if (!isDuplicateAddress) {
+       customer.address.push(modified_delivery_address);
+       await customer.save();
+     }
+   }
+ }
 
   if (delivery_address_option !== undefined)
     quotation.set("delivery_address_option", delivery_address_option);
