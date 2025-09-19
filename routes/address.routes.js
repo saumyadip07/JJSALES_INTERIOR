@@ -1,6 +1,10 @@
 import express from "express";
 
-import {createAddress, deleteAddress } from "../controllers/address.controller.js";
+import {
+  createAddress,
+  deleteAddress,
+  updateAddress,
+} from "../controllers/address.controller.js";
 import { isAuthenticated, isEmployee } from "../middlewares/auth.middleware.js";
 
 const router = express.Router();
@@ -11,6 +15,13 @@ router.delete(
   isAuthenticated,
   isEmployee,
   deleteAddress
+);
+
+router.put(
+  "/update/:customerId/:addressId",
+  isAuthenticated,
+  isEmployee,
+  updateAddress
 );
 
 

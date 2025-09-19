@@ -101,3 +101,59 @@ export const deleteAddress=asyncHandler(async(req,res)=>{
     data: customer,
   });
 })
+
+
+export const updateAddress = asyncHandler(async (req, res) => {
+  const { customerId, addressId } = req.params;
+  const updatedAddress = req.body.address || req.body.delivery_address;
+
+  const customer = await CustomerModel.findOne({
+    _id: customerId,
+    isDeleted: false,
+  });
+  if (!customer) {
+    res.status(400);
+    throw new Error("Customer not found");
+  }
+
+  // Find the address to update
+  const address = customer?.address?.find(
+    (addr) => String(addr._id) === String(addressId)
+  );
+  if (!address) {
+    res.status(400);
+    throw new Error("Address not found");
+  }
+
+  // Duplicate check (exclude the current address itself)
+  if (updatedAddress?.address_type) {
+    const isDuplicateAddressType = customer?.address?.some(
+      (addr) =>
+        addr.address_type?.trim().toLowerCase() ===
+          updatedAddress.address_type?.trim().toLowerCase() &&
+        String(addr._id) !== String(addressId) // exclude the current one
+    );
+
+    if (isDuplicateAddressType) {
+      res.status(400);
+      throw new Error("Address type already exists for another address");
+    }
+  }
+
+  // Update fields
+  address.address_type = updatedAddress?.address_type || address.address_type;
+  address.street_address =
+    updatedAddress?.street_address || address.street_address;
+  address.pinCode = updatedAddress?.pinCode || address.pinCode;
+  address.map_location = updatedAddress?.map_location || address.map_location;
+  address.city = updatedAddress?.city || address.city;
+  address.state = updatedAddress?.state || address.state;
+
+  await customer.save();
+
+  res.status(200).json({
+    success: true,
+    message: "Address updated successfully",
+    data: customer,
+  });
+});
