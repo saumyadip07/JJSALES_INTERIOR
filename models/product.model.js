@@ -2,6 +2,9 @@ import mongoose from "mongoose";
 
 const productSchema = mongoose.Schema(
   {
+    category: {
+      type:String
+    },
     type: {
       type: String,
     },

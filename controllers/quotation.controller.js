@@ -1858,6 +1858,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       parsedCategoryData.fabrics.forEach(async (fabric) => {
         if (fabric.code !== "") {
           const product = await ProductModel.findOne({
+            category : parsedCategoryData.category_type,
             type: "fabrics",
             code: fabric.code,
             // name: fabric.name,
@@ -1865,6 +1866,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
 
           if (product) {
             if (product && product.name !== fabric.name) {
+              product.category = parsedCategoryData.category_type;
               product.name = fabric.name;
               product.color = fabric.color;
               product.rate = fabric.rate || 0;
@@ -1873,6 +1875,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
             }
           } else {
             const newProduct = await ProductModel.create({
+              category : parsedCategoryData.category_type,
               type: "fabrics",
               code: fabric.code,
               name: fabric.name,
@@ -1893,6 +1896,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
     if (parsedCategoryData.pharma) {
       if (parsedCategoryData.pharma.name !== "") {
         const product = await ProductModel.findOne({
+          category: parsedCategoryData.category_type,
           type: "pharma",
 
           name: parsedCategoryData.pharma.name,
@@ -1900,6 +1904,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
 
         if (!product) {
           const newProduct = await ProductModel.create({
+            category: parsedCategoryData.category_type,
             type: "pharma",
 
             name: parsedCategoryData.pharma.name,
@@ -1918,6 +1923,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       parsedCategoryData.products.forEach(async (product) => {
         if (product.code !== "") {
           const productData = await ProductModel.findOne({
+            category: parsedCategoryData.category_type,
             type: "products",
             code: product.code,
             // name: product.name,
@@ -1926,6 +1932,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           // sending error for same code but different name
           if (productData) {
             if (productData && productData.name !== product.name) {
+              productData.category = parsedCategoryData.category_type;
               productData.name = product.name;
               productData.rate = product.rate || 0;
               await productData.save();
@@ -1933,6 +1940,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           }
           if (!productData) {
             const newProduct = await ProductModel.create({
+              category: parsedCategoryData.category_type,
               type: "products",
               code: product.code,
               name: product.name,
@@ -1953,6 +1961,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
       parsedCategoryData.catalogs.forEach(async (catalog) => {
         if (catalog.code !== "") {
           const productData = await ProductModel.findOne({
+            category: parsedCategoryData.category_type,
             type: "catalogs",
             code: catalog.code,
             // name: catalog.catalog,
@@ -1961,6 +1970,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           // sending error for same code but different name
           if (productData) {
             if (productData && productData.name !== catalog.catalog) {
+              productData.category = parsedCategoryData.category_type;
               productData.name = catalog.catalog;
               productData.rate = catalog.rate || 0;
               await productData.save();
@@ -1968,6 +1978,7 @@ export const updateQuotation = asyncHandler(async (req, res) => {
           }
           if (!productData) {
             const newProduct = await ProductModel.create({
+              category: parsedCategoryData.category_type,
               type: "catalogs",
               code: catalog.code,
               name: catalog.catalog,

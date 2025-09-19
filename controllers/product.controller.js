@@ -37,7 +37,7 @@ export const saveProduct = asyncHandler(async (req, res) => {
  */
 
 export const getAllProducts = asyncHandler(async (req, res) => {
-  const { name, type } = req.query;
+  const { name, type ,category} = req.query;
 
   const query = { isDeleted: false };
 
@@ -52,9 +52,14 @@ export const getAllProducts = asyncHandler(async (req, res) => {
     query.type = { $regex: type, $options: "i" };
   }
 
+  if(category){
+    query.category = { $regex: category, $options: "i" };
+  }
+
   const products = await ProductModel.find(query)
     .select("-isDeleted -createdAt -updatedAt")
     .limit(5);
+  
   if (!products) {
     products = [];
   }
