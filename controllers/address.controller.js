@@ -4,11 +4,14 @@ import asyncHandler from "express-async-handler";
 
 //create address
 export const createAddress = asyncHandler(async (req, res) => {
-  const { id } = req.params;
+  const { customerId } = req.params;
 
   const address = req.body.address || req.body.delivery_address;
 
-  const customer = await CustomerModel.findOne({ _id: id, isDeleted: false });
+  const customer = await CustomerModel.findOne({
+    _id: customerId,
+    isDeleted: false,
+  });
 
   if (!customer) {
     res.status(400);
