@@ -11,7 +11,7 @@ export const createAddress = asyncHandler(async (req, res) => {
   const customer = await CustomerModel.findOne({
     _id: customerId,
     isDeleted: false,
-  });
+  }).select("-password");
 
   if (!customer) {
     res.status(400);
@@ -86,7 +86,7 @@ export const createAddress = asyncHandler(async (req, res) => {
 export const deleteAddress=asyncHandler(async(req,res)=>{
   
   const {customerId, addressId} = req.params;
-  const customer = await CustomerModel.findOne({ _id: customerId, isDeleted: false });
+  const customer = await CustomerModel.findOne({ _id: customerId, isDeleted: false }).select("-password");
   if (!customer) {
     res.status(400);
     throw new Error("Customer not found");
@@ -119,7 +119,7 @@ export const updateAddress = asyncHandler(async (req, res) => {
   const customer = await CustomerModel.findOne({
     _id: customerId,
     isDeleted: false,
-  });
+  }).select("-password");
   if (!customer) {
     res.status(400);
     throw new Error("Customer not found");
@@ -171,7 +171,7 @@ export const updateAddress = asyncHandler(async (req, res) => {
 // get all addresses of a customer
 export const getAllAddresses = asyncHandler(async (req, res) => {
   const { customerId } = req.params;
-  const customer = await CustomerModel.findOne({ _id: customerId, isDeleted: false });
+  const customer = await CustomerModel.findOne({ _id: customerId, isDeleted: false }).select("-password");
   if (!customer) {
     res.status(400);
     throw new Error("Customer not found");
