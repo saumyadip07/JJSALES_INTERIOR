@@ -566,12 +566,12 @@ export const addCustomer = asyncHandler(async (req, res) => {
   //   .filter((member) => member.family_member_name);
 
   //   // ===== Filter family members with at least one field filled =====
-    if (family_members) {
-      family_members = family_members.filter(
-        (member) =>
-          member.family_member_name?.trim() && member.family_member_phone?.trim()
-      );
-    }
+  if (family_members) {
+    family_members = family_members.filter(
+      (member) =>
+        member.family_member_name?.trim() && member.family_member_phone?.trim()
+    );
+  }
 
   // ===== 6. Create the Main Customer Document =====
   const hashedPassword = await hashPassword(password || "123456");
@@ -622,7 +622,7 @@ export const addCustomer = asyncHandler(async (req, res) => {
   // Flatten reference
   const formattedCustomer = {
     ...customerData,
-    reference_name: customerData.reference_name|| null,
+    reference_name: customerData.reference_name || null,
     reference_phone: customerData.reference_phone || null,
     interior_designer_name: customerData.interior_designer_name || null,
     interior_designer_phone: customerData.interior_designer_phone || null,
@@ -696,12 +696,29 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
         as: "quotation",
       },
     },
+
+    {
+      $lookup: {
+        from: "invoices",
+        let: { customerId: "$_id" },
+        pipeline: [
+          {
+            $match: {
+              $expr: { $eq: ["$customer_id", "$$customerId"] },
+              isDeleted: false,
+            },
+          },
+        ],
+        as: "invoice",
+      },
+    },
+
     {
       $addFields: {
         openQuotation: {
           $size: {
             $filter: {
-              input: "$quotation",
+              input: { $ifNull: ["$quotation", []] },
               as: "q",
               cond: { $eq: ["$$q.isOpen", true] },
             },
@@ -710,9 +727,18 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
         closedQuotation: {
           $size: {
             $filter: {
-              input: "$quotation",
+              input: { $ifNull: ["$quotation", []] },
               as: "q",
               cond: { $eq: ["$$q.isOpen", false] },
+            },
+          },
+        },
+        totalInvoices: {
+          $size: {
+            $filter: {
+              input: { $ifNull: ["$invoice", []] }, // ✅ safe guard
+              as: "inv",
+              cond: { $eq: ["$$inv.isDeleted", false] },
             },
           },
         },
@@ -768,6 +794,7 @@ export const getAllCustomers = asyncHandler(async (req, res) => {
         createdAt: 1,
         openQuotation: 1,
         closedQuotation: 1,
+        totalInvoices: 1,
       },
     },
     { $sort: sortCriteria },
@@ -1594,7 +1621,6 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     data: updatedCustomer,
   });
 });
-
 
 /**
  * @desc delete customer
