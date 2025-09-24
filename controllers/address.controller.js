@@ -1,6 +1,8 @@
 import CustomerModel from "../models/customer.model.js";
 import asyncHandler from "express-async-handler";
 
+
+//create address
 export const createAddress = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
@@ -76,6 +78,8 @@ export const createAddress = asyncHandler(async (req, res) => {
 
 
 
+
+//delete address
 export const deleteAddress=asyncHandler(async(req,res)=>{
   
   const {customerId, addressId} = req.params;
@@ -103,6 +107,8 @@ export const deleteAddress=asyncHandler(async(req,res)=>{
 })
 
 
+
+//update address
 export const updateAddress = asyncHandler(async (req, res) => {
   const { customerId, addressId } = req.params;
   const updatedAddress = req.body.address || req.body.delivery_address;
@@ -157,3 +163,25 @@ export const updateAddress = asyncHandler(async (req, res) => {
     data: customer,
   });
 });
+
+
+// get all addresses of a customer
+export const getAllAddresses = asyncHandler(async (req, res) => {
+  const { customerId } = req.params;
+  const customer = await CustomerModel.findOne({ _id: customerId, isDeleted: false });
+  if (!customer) {
+    res.status(400);
+    throw new Error("Customer not found");
+  }
+
+  let address = customer?.address;
+  if (!customer.address || customer.address.length === 0) { 
+      address = [];
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Addresses fetched successfully",
+    data: address,
+  });
+})

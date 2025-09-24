@@ -3,6 +3,7 @@ import express from "express";
 import {
   createAddress,
   deleteAddress,
+  getAllAddresses,
   updateAddress,
 } from "../controllers/address.controller.js";
 import { isAuthenticated, isEmployee } from "../middlewares/auth.middleware.js";
@@ -22,6 +23,13 @@ router.put(
   isAuthenticated,
   isEmployee,
   updateAddress
+);
+
+
+router.get("/:customerId",
+  isAuthenticated,
+  isEmployee,
+  getAllAddresses
 );
 
 
