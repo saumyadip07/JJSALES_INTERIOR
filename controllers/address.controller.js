@@ -1,8 +1,15 @@
-import CustomerModel from "../models/customer.model.js";
+// Packages
 import asyncHandler from "express-async-handler";
+// Models
+import CustomerModel from "../models/customer.model.js";
 
+// --------------------------------------------------------------
 
-//create address
+/**
+ * @desc    Create a new address for a customer
+ * @route   POST /api/addresses/add/:customerId
+ * @access  Private
+ */
 export const createAddress = asyncHandler(async (req, res) => {
   const { customerId } = req.params;
 
@@ -55,27 +62,24 @@ export const createAddress = asyncHandler(async (req, res) => {
   // }
 
   // address.address_type =newType;
- 
+
   if (address) {
-    let isDuplicateAddressType = customer?.address?.some(addr => {
-      return addr?.address_type?.trim().toLowerCase() === address?.address_type?.trim().toLowerCase()
-    })
+    let isDuplicateAddressType = customer?.address?.some((addr) => {
+      return (
+        addr?.address_type?.trim().toLowerCase() ===
+        address?.address_type?.trim().toLowerCase()
+      );
+    });
 
     if (isDuplicateAddressType) {
       res.status(400);
       throw new Error("Address type already exists");
     }
-   
-      
-   customer.address.push(address);
-   await customer.save();
 
-
+    customer.address.push(address);
+    await customer.save();
   }
- 
 
-
-  
   res.status(200).json({
     success: true,
     message: "Address added successfully",
@@ -85,42 +89,39 @@ export const createAddress = asyncHandler(async (req, res) => {
 
 
 
-
-//delete address
-export const deleteAddress=asyncHandler(async(req,res)=>{
-  
-  const {customerId, addressId} = req.params;
-  const customer = await CustomerModel.findOne({ _id: customerId, isDeleted: false }).select("-password");
+/**
+ * @desc    Get all addresses for a customer
+ * @route   GET /api/addresses/:customerId
+ * @access  Private
+ */
+export const getAllAddresses = asyncHandler(async (req, res) => {
+  const { customerId } = req.params;
+  const customer = await CustomerModel.findOne({
+    _id: customerId,
+    isDeleted: false,
+  }).select("-password");
   if (!customer) {
     res.status(400);
     throw new Error("Customer not found");
   }
-  
-  const address = customer?.address?.find(addr => {
-    return addr._id == addressId
-  })
 
-  if(!address){
-    res.status(400);
-    throw new Error("Address not found");
+  let address = customer?.address;
+  if (!customer.address || customer.address.length === 0) {
+    address = [];
   }
-  if (address.address_type.toLowerCase() === "personal" || address.address_type.toLowerCase() === "site") {
-    res.status(400);
-    throw new Error(`Cannot delete ${address.address_type} address`);
-  }
-  customer.address = customer.address.filter(addr => addr._id != addressId);
-  
-  await customer.save();
+
   res.status(200).json({
     success: true,
-    message: "Address deleted successfully",
-    data: customer,
+    message: "Addresses fetched successfully",
+    data: address,
   });
-})
+});
 
-
-
-//update address
+/**
+ * @desc    Update an address for a customer
+ * @route   PUT /api/addresses/update/:customerId/:addressId
+ * @access  Private
+ */
 export const updateAddress = asyncHandler(async (req, res) => {
   const { customerId, addressId } = req.params;
   const updatedAddress = req.body.address || req.body.delivery_address;
@@ -144,7 +145,10 @@ export const updateAddress = asyncHandler(async (req, res) => {
     throw new Error("Address not found");
   }
 
-  if(address.address_type.toLowerCase() === "personal" || address.address_type.toLowerCase() === "site"){
+  if (
+    address.address_type.toLowerCase() === "personal" ||
+    address.address_type.toLowerCase() === "site"
+  ) {
     res.status(400);
     throw new Error(`Cannot update ${address.address_type} address`);
   }
@@ -173,10 +177,6 @@ export const updateAddress = asyncHandler(async (req, res) => {
   address.city = updatedAddress?.city || address.city;
   address.state = updatedAddress?.state || address.state;
 
- 
-
- 
-
   await customer.save();
 
   res.status(200).json({
@@ -186,24 +186,43 @@ export const updateAddress = asyncHandler(async (req, res) => {
   });
 });
 
-
-// get all addresses of a customer
-export const getAllAddresses = asyncHandler(async (req, res) => {
-  const { customerId } = req.params;
-  const customer = await CustomerModel.findOne({ _id: customerId, isDeleted: false }).select("-password");
+/**
+ * @desc    Delete an address for a customer
+ * @route   DELETE /api/addresses/delete/:customerId/:addressId
+ * @access  Private
+ */
+export const deleteAddress = asyncHandler(async (req, res) => {
+  const { customerId, addressId } = req.params;
+  const customer = await CustomerModel.findOne({
+    _id: customerId,
+    isDeleted: false,
+  }).select("-password");
   if (!customer) {
     res.status(400);
     throw new Error("Customer not found");
   }
 
-  let address = customer?.address;
-  if (!customer.address || customer.address.length === 0) { 
-      address = [];
-  }
+  const address = customer?.address?.find((addr) => {
+    return addr._id == addressId;
+  });
 
+  if (!address) {
+    res.status(400);
+    throw new Error("Address not found");
+  }
+  if (
+    address.address_type.toLowerCase() === "personal" ||
+    address.address_type.toLowerCase() === "site"
+  ) {
+    res.status(400);
+    throw new Error(`Cannot delete ${address.address_type} address`);
+  }
+  customer.address = customer.address.filter((addr) => addr._id != addressId);
+
+  await customer.save();
   res.status(200).json({
     success: true,
-    message: "Addresses fetched successfully",
-    data: address,
+    message: "Address deleted successfully",
+    data: customer,
   });
-})
+});

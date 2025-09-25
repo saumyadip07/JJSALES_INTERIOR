@@ -1035,6 +1035,10 @@ export const getSidebarInvoice = asyncHandler(async (req, res) => {
     }
   );
 
+  // count unique rooms directly from quotation
+  const uniqueRooms = new Set(quotation.rooms?.map((r) => String(r._id)));
+  totalSummary.total_rooms = uniqueRooms.size;
+
   res.status(200).json({
     success: true,
     data: {
