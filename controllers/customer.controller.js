@@ -578,9 +578,9 @@ export const addCustomer = asyncHandler(async (req, res) => {
   const validAddress = Array.isArray(address)
     ? address.filter(
         (addr) =>
-          addr.address_type?.trim() ||
-          addr.street_address?.trim() ||
-          addr.city?.trim()
+          addr.address_type?.trim().toLowerCase() ||
+          addr.street_address?.trim().toLowerCase() ||
+          addr.city?.trim().toLowerCase() 
       )
     : [];
 
@@ -1577,12 +1577,25 @@ export const updateCustomer = asyncHandler(async (req, res) => {
     if (Array.isArray(address)) {
       validAddress = address.filter(
         (addr) =>
-          addr.address_type?.trim() ||
-          addr.street_address?.trim() ||
-          addr.city?.trim()
+          addr.address_type?.trim().toLowerCase() ||
+          addr.street_address?.trim().toLowerCase() ||
+          addr.city?.trim().toLowerCase() 
       );
     }
     updateData.address = validAddress;
+  }
+
+  //check if address type personal and site is same or not
+  if( address && Array.isArray(address)){
+    const personalAddress = address.find(addr => addr.address_type?.trim().toLowerCase() === 'personal');
+    const siteAddress = address.find(addr => addr.address_type?.trim().toLowerCase() === 'site');
+    if(personalAddress && siteAddress){
+      if(JSON.stringify(personalAddress) === JSON.stringify(siteAddress)){
+        updateData.isSameAddress = true;
+      }
+    } else {
+      updateData.isSameAddress = false;
+    }
   }
 
   if (family_members !== undefined) {

@@ -7,6 +7,10 @@ export const createAddress = asyncHandler(async (req, res) => {
   const { customerId } = req.params;
 
   const address = req.body.address || req.body.delivery_address;
+  address.address_type = address?.address_type?.trim().toLowerCase();
+  address.street_address = address?.street_address?.trim().toLowerCase();
+  address.city = address?.city?.trim().toLowerCase();
+  address.state = address?.state?.trim().toLowerCase();
 
   const customer = await CustomerModel.findOne({
     _id: customerId,
@@ -100,7 +104,11 @@ export const deleteAddress=asyncHandler(async(req,res)=>{
     res.status(400);
     throw new Error("Address not found");
   }
-  customer.address = customer.address.filter(addr=>addr._id!=addressId);
+  if (address.address_type.toLowerCase() === "personal" || address.address_type.toLowerCase() === "site") {
+    customer.isSameAddress = false;
+  }
+  customer.address = customer.address.filter(addr => addr._id != addressId);
+  
   await customer.save();
   res.status(200).json({
     success: true,
@@ -120,6 +128,7 @@ export const updateAddress = asyncHandler(async (req, res) => {
     _id: customerId,
     isDeleted: false,
   }).select("-password");
+
   if (!customer) {
     res.status(400);
     throw new Error("Customer not found");
@@ -157,6 +166,24 @@ export const updateAddress = asyncHandler(async (req, res) => {
   address.map_location = updatedAddress?.map_location || address.map_location;
   address.city = updatedAddress?.city || address.city;
   address.state = updatedAddress?.state || address.state;
+
+  //check if address type personal or site is same or not
+
+  let personalAddress = customer?.address?.find(addr => addr.address_type.toLowerCase() === "personal")
+  let siteAddress = customer?.address?.find(addr => addr.address_type.toLowerCase() === "site")
+ let isTrue= false;
+  if (personalAddress && siteAddress) {
+     isTrue = personalAddress?.street_address?.trim().toLowerCase() === siteAddress?.street_address?.trim().toLowerCase() &&
+      personalAddress?.pinCode === siteAddress?.pinCode &&
+      personalAddress?.city?.trim().toLowerCase() === siteAddress?.city?.trim().toLowerCase() &&
+      personalAddress?.state?.trim().toLowerCase() === siteAddress?.state?.trim().toLowerCase();
+  }
+
+  if(isTrue){
+    customer.isSameAddress = true;
+  }else{
+    customer.isSameAddress = false;
+  }
 
   await customer.save();
 
