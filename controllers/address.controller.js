@@ -7,10 +7,10 @@ export const createAddress = asyncHandler(async (req, res) => {
   const { customerId } = req.params;
 
   const address = req.body.address || req.body.delivery_address;
-  address.address_type = address?.address_type?.trim().toLowerCase();
-  address.street_address = address?.street_address?.trim().toLowerCase();
-  address.city = address?.city?.trim().toLowerCase();
-  address.state = address?.state?.trim().toLowerCase();
+  // address.address_type = address?.address_type?.trim().toLowerCase();
+  // address.street_address = address?.street_address?.trim().toLowerCase();
+  // address.city = address?.city?.trim().toLowerCase();
+  // address.state = address?.state?.trim().toLowerCase();
 
   const customer = await CustomerModel.findOne({
     _id: customerId,
@@ -105,7 +105,8 @@ export const deleteAddress=asyncHandler(async(req,res)=>{
     throw new Error("Address not found");
   }
   if (address.address_type.toLowerCase() === "personal" || address.address_type.toLowerCase() === "site") {
-    customer.isSameAddress = false;
+    res.status(400);
+    throw new Error(`Cannot delete ${address.address_type} address`);
   }
   customer.address = customer.address.filter(addr => addr._id != addressId);
   
@@ -143,6 +144,11 @@ export const updateAddress = asyncHandler(async (req, res) => {
     throw new Error("Address not found");
   }
 
+  if(address.address_type.toLowerCase() === "personal" || address.address_type.toLowerCase() === "site"){
+    res.status(400);
+    throw new Error(`Cannot update ${address.address_type} address`);
+  }
+
   // Duplicate check (exclude the current address itself)
   if (updatedAddress?.address_type) {
     const isDuplicateAddressType = customer?.address?.some(
@@ -167,23 +173,9 @@ export const updateAddress = asyncHandler(async (req, res) => {
   address.city = updatedAddress?.city || address.city;
   address.state = updatedAddress?.state || address.state;
 
-  //check if address type personal or site is same or not
+ 
 
-  let personalAddress = customer?.address?.find(addr => addr.address_type.toLowerCase() === "personal")
-  let siteAddress = customer?.address?.find(addr => addr.address_type.toLowerCase() === "site")
- let isTrue= false;
-  if (personalAddress && siteAddress) {
-     isTrue = personalAddress?.street_address?.trim().toLowerCase() === siteAddress?.street_address?.trim().toLowerCase() &&
-      personalAddress?.pinCode === siteAddress?.pinCode &&
-      personalAddress?.city?.trim().toLowerCase() === siteAddress?.city?.trim().toLowerCase() &&
-      personalAddress?.state?.trim().toLowerCase() === siteAddress?.state?.trim().toLowerCase();
-  }
-
-  if(isTrue){
-    customer.isSameAddress = true;
-  }else{
-    customer.isSameAddress = false;
-  }
+ 
 
   await customer.save();
 
