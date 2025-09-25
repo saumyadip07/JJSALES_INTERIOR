@@ -443,10 +443,10 @@ export const updateInvoice = asyncHandler(async (req, res) => {
     throw new Error("Invoice not found");
   }
 
-  if (invoice.isComplete) {
-    res.status(400);
-    throw new Error("Invoice is already completed and cannot be updated");
-  }
+  // if (invoice.isComplete) {
+  //   res.status(400);
+  //   throw new Error("Invoice is already completed and cannot be updated");
+  // }
 
   if (invoice.total_amount === invoice.amount_paid) {
     res.status(400);
