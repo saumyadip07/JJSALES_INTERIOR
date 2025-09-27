@@ -1,26 +1,35 @@
 //----------------------------------------------------------------------------------------------
 // Full working code
+
+//packages
 import asyncHandler from "express-async-handler";
 import QuotationModel from "../models/quotation.model.js";
-import CategoryModel from "../models/category.model.js";
-import CustomerModel from "../models/customer.model.js";
-import {
-  uploadToCloudinary,
-  deleteFromCloudinary,
-} from "../utils/uploadToCloudinary.js";
-
 import mongoose from "mongoose";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc.js";
 import timezone from "dayjs/plugin/timezone.js";
 dayjs.extend(utc);
 dayjs.extend(timezone);
+
+//models
+import CategoryModel from "../models/category.model.js";
+import CustomerModel from "../models/customer.model.js";
 import filesModel from "../models/file.model.js";
-import { generateQuotationId } from "../helper/randomNumberGenerator.js";
 import ProductModel from "../models/product.model.js";
 import InvoiceModel from "../models/invoice.model.js";
 
+//utils
+import {
+  uploadToCloudinary,
+  deleteFromCloudinary,
+} from "../utils/uploadToCloudinary.js";
 import { quotationAndInvoiceFormatData } from "../utils/formattedOverview.js";
+
+//helper
+import { generateQuotationId } from "../helper/randomNumberGenerator.js";
+
+
+
 
 /*
 @desc delete each object of category_data or delete the room
