@@ -25,6 +25,9 @@ import { isAuthenticated, isEmployee } from "../middlewares/auth.middleware.js";
 //routes
 const router = express.Router();
 
+//-----------------------------------------------------------------------------------
+
+
 // create or update quotation
 // Dynamic field generation
 const fabricPhotoFields = Array.from({ length: 10 }).map((_, i) => ({
@@ -52,10 +55,14 @@ const uploadFields = [
   ...productsPhotoFields,
 ];
 
+
+//POST
 // create quotation
 
 router.post("/create", isAuthenticated, isEmployee, createQuotation);
 
+
+//PUT
 //update quotation
 router.put(
   "/update/:quotation_id",
@@ -65,6 +72,8 @@ router.put(
   updateQuotation
 );
 
+
+//DELETE
 // delete category object or room
 router.delete(
   "/delete/:quotation_id/:room_id",
@@ -73,15 +82,23 @@ router.delete(
   deleteCategoryObjectOrRoom
 );
 
+
+//DELETE
 //delete quotation
 router.delete("/delete", isAuthenticated, isEmployee, deleteQuotation);
 
+
+//GET
 //get-all quotations
 router.get("/get-all", isAuthenticated, isEmployee, getAllQuotations);
 
+
+//GET
 // single quotation
 router.get("/:quotation_id", isAuthenticated, isEmployee, getSingleQuotation);
 
+
+//PUT
 //change room name
 router.put(
   "/change-room-name/:quotation_id/:room_id",
@@ -90,9 +107,13 @@ router.put(
   changeRoomName
 );
 
+
+//GET
 // quotation overview
 router.get("/overview/:quotation_id", isAuthenticated, isEmployee, getQuotationOverview);
 
+
+//GET
 //get category data or particular object data of quotation
 router.get(
   "/:quotation_id/:room_id",

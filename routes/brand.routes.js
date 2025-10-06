@@ -57,8 +57,8 @@ router.put("/update/:id",
   validateRequest(updateBrandValidator),
   updateBrand);
 
-//delete brand
-// DELETE by id
+// DELETE
+// delete brand by id
 router.delete("/delete/:id",
   isAuthenticated,
   isEmployee,
