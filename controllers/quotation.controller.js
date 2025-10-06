@@ -3,7 +3,6 @@
 
 //packages
 import asyncHandler from "express-async-handler";
-import QuotationModel from "../models/quotation.model.js";
 import mongoose from "mongoose";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc.js";
@@ -12,6 +11,7 @@ dayjs.extend(utc);
 dayjs.extend(timezone);
 
 //models
+import QuotationModel from "../models/quotation.model.js";
 import CategoryModel from "../models/category.model.js";
 import CustomerModel from "../models/customer.model.js";
 import filesModel from "../models/file.model.js";
@@ -932,6 +932,11 @@ export const getCategoryData = asyncHandler(async (req, res) => {
   });
 });
 
+
+//@desc    create new quotation with default room
+//@route   POST /quotation/create
+//@access  Private
+
 // quotation create
 // export const createQuotation = asyncHandler(async (req, res) => {
 //   const {
@@ -1272,6 +1277,12 @@ export const createQuotation = asyncHandler(async (req, res) => {
     },
   });
 });
+
+
+
+//@desc    update quotation details
+//@route   PUT /quotation/update/:quotation_id
+//@access  Private
 
 const applyIncomingData = async (
   targetMongooseDoc,

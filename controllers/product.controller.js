@@ -1,6 +1,7 @@
 //packages
 import asyncHandler from "express-async-handler";
 
+//models
 import ProductModel from "../models/product.model.js";
 
 /**

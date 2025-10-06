@@ -1,10 +1,15 @@
-// controllers/fileController.js
+// Models
 import filesModel from "../models/file.model.js"; // Adjust path if needed
+
+
+//utils
 import {
   uploadToCloudinary,
   deleteFromCloudinary,
-} from "../utils/uploadToCloudinary.js"; // Adjust path if needed, assuming 'utils' folder
-// You will import the 'upload' middleware directly in your routes, not here.
+} from "../utils/uploadToCloudinary.js"; 
+
+// -------------------------------------------------------------------------------------------
+
 
 // @desc    Upload a new photo
 // @route   POST /api/files/upload
