@@ -1,6 +1,7 @@
+//packages
 import mongoose from "mongoose";
 import crypto from "crypto";
-import { type } from "os";
+
 
 const customerSchema = new mongoose.Schema(
   {
