@@ -24,6 +24,7 @@ app.use(
       "http://localhost:5176",
       "https://jj-sales.netlify.app",
       "http://192.168.1.4:5173",
+      "http://192.168.1.5:5173"
     ], // Replace with your client's origin
     credentials: true, // Allow credentials
   })
